@@ -47,7 +47,7 @@ def page(site, language, catalog, home, inner):
     t = {**TEXTS, **catalog}
     header = site.header(language, catalog, root, path,
                          links=[("nav_features", f"{base}#features"), ("nav_docs", f"{base}inner/")],
-                         cta=("nav_try", f"{base}#install"), github="https://github.com/JigSawFr/boreale-site",
+                         cta=("nav_try", f"{base}#install"), github="https://github.com/boreale-labs/boreale-site",
                          current="nav_docs" if inner else None, label="Sample")
     if home:
         hero = f"""  <section class="hero">
@@ -86,7 +86,7 @@ def page(site, language, catalog, home, inner):
   </section>"""
         body = f"""    <section class="section narrow"><h2>{t['inner_title']}</h2><p>{t['inner_text']}</p></section>"""
     footer = site.footer(language, catalog, root,
-                         columns=[(t["footer_project"], [(t["nav_features"], f"{base}#features"), ("GitHub", "https://github.com/JigSawFr/boreale-site")])],
+                         columns=[(t["footer_project"], [(t["nav_features"], f"{base}#features"), ("GitHub", "https://github.com/boreale-labs/boreale-site")])],
                          about=[t["footer_license"]], fine=t["footer_fine"])
     title = f"{t['inner_title'] if inner else 'Sample'} · {site.name}"
     return f"""<!doctype html>

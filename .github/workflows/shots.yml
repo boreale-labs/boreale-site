@@ -2,7 +2,7 @@ name: shots
 
 # The sites' screenshots (tools/capture_shots.py), taken from the web simulators of PlayGuard and PlayShelf as they are
 # published: `playguard.webp` and `playshelf.webp`, 960x540, kept as the artifact `shots`. A release workflow of an app
-# calls it once the new simulator is up (`uses: JigSawFr/boreale-site/.github/workflows/shots.yml@<ref>`, with the
+# calls it once the new simulator is up (`uses: boreale-labs/boreale-site/.github/workflows/shots.yml@<ref>`, with the
 # release in `playguard_version`/`playshelf_version`), and the files go into the pages that show them. It reaches the
 # network, so it never runs on a pull request.
 on:

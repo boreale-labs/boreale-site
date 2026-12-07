@@ -292,13 +292,14 @@ def ours(url: str) -> bool:
 
 def own_site(url: str) -> bool:
     """A link that keeps the page's origin (workbench's "liens sortants
-    anonymes"): boreale.dev, its subdomains, and github.com/JigSawFr, the
-    account and its repositories (that account's alone: another owner, a
-    gist or GitHub's own pages are third parties)."""
+    anonymes"): boreale.dev, its subdomains, and github.com/JigSawFr and
+    github.com/boreale-labs, the accounts and their repositories (those
+    accounts' alone: another owner, a gist or GitHub's own pages are third
+    parties)."""
     u = urlparse(url)
     path = u.path.lower()
     return ours(url) or (u.scheme == "https" and (u.hostname or "").lower() == "github.com" and
-                         (path in ("/jigsawfr", "/jigsawfr/") or path.startswith("/jigsawfr/")))
+                         any(path == f"/{o}" or path.startswith(f"/{o}/") for o in ("jigsawfr", "boreale-labs")))
 
 
 LINK_OUT = re.compile(r'<a\b[^<>]*?\bhref="(https?://[^"]*)"[^<>]*>')
@@ -396,7 +397,7 @@ class Site:
     def link_out(tag: str, url: str) -> str:
         """An <a> tag by the rule "liens sortants anonymes": rel="noreferrer"
         to a third party; referrerpolicy="strict-origin" and no noreferrer to
-        our sites and github.com/JigSawFr."""
+        our sites, github.com/JigSawFr and github.com/boreale-labs."""
         tag = re.sub(r'\sreferrerpolicy="[^"]*"', "", tag)
         rel = re.search(r'\srel="([^"]*)"', tag)
         words = [w for w in (rel.group(1).split() if rel else []) if w != "noreferrer"]

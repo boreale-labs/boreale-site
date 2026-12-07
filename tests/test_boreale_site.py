@@ -19,11 +19,12 @@ from boreale_site import check  # noqa: E402
 
 class Links(unittest.TestCase):
     def test_own_site(self):
-        for url in ("https://boreale.dev/", "https://shelf.boreale.dev/fr/", "https://github.com/JigSawFr/PlayShelf",
+        for url in ("https://boreale.dev/", "https://shelf.boreale.dev/fr/", "https://github.com/boreale-labs/PlayShelf",
+                    "https://github.com/boreale-labs", "https://github.com/JigSawFr/workbench",
                     "https://github.com/jigsawfr/boreale/releases", "https://github.com/JigSawFr"):
             self.assertTrue(boreale.own_site(url), url)
         for url in ("https://store.example.com/app/1", "https://github.com/jigsawfrx/x",
-                    "https://github.com/someone/JigSawFr", "https://gist.github.com/JigSawFr/1",
+                    "https://github.com/someone/JigSawFr", "https://github.com/boreale-labsx/x", "https://gist.github.com/JigSawFr/1",
                     "https://boreale.dev.example.com/", "https://notboreale.dev/", "http://boreale.dev/"):
             self.assertFalse(boreale.own_site(url), url)
 
@@ -35,7 +36,7 @@ class Links(unittest.TestCase):
         self.assertEqual(site.utm("https://atlas.boreale.dev/?utm_source=github&amp;utm_medium=readme", "link"),
                          "https://atlas.boreale.dev/")
         # Anyone else, GitHub included: as it is.
-        for url in ("https://github.com/JigSawFr/Atlas", "https://example.org/?a=1"):
+        for url in ("https://github.com/boreale-labs/Atlas", "https://example.org/?a=1"):
             self.assertEqual(site.utm(url, "footer"), url)
 
     def test_links_out(self):
@@ -275,10 +276,10 @@ class Checks(unittest.TestCase):
     def test_llms(self):
         site = boreale.Site("atlas")
         text = site.llms("Atlas", "A map of every game,\n on every platform.", {"en-US": "English page", "fr": "La page"},
-                         links=[("Source", "https://github.com/JigSawFr/Atlas", "The code")])
+                         links=[("Source", "https://github.com/boreale-labs/Atlas", "The code")])
         self.assertTrue(text.startswith("# Atlas\n\n> A map of every game, on every platform.\n\n## Pages\n\n- [English]("))
         self.assertIn("- [Français](" + site.url + "fr/): La page\n", text)
-        self.assertIn("## Elsewhere\n\n- [Source](https://github.com/JigSawFr/Atlas): The code\n", text)
+        self.assertIn("## Elsewhere\n\n- [Source](https://github.com/boreale-labs/Atlas): The code\n", text)
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
             self.assertEqual(check.llms(out, site), [])

@@ -9,7 +9,7 @@ name: site (reusable)
 #   jobs:
 #     build:
 #       permissions: { contents: read, pages: read }
-#       uses: JigSawFr/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
+#       uses: boreale-labs/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
 #       with:
 #         build: python3 tools/build_site.py build
 #         check: python3 tools/check_site.py build

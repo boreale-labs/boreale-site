@@ -20,7 +20,7 @@ CATALOG = {**boreale.common_catalogs()["en-US"], "nav_a": "Features", "nav_b": "
 
 
 def header(site, **kw):
-    args = dict(links=[("nav_a", "#a"), ("nav_b", "docs/")], cta=("nav_c", "try/"), github="https://github.com/JigSawFr/Atlas")
+    args = dict(links=[("nav_a", "#a"), ("nav_b", "docs/")], cta=("nav_c", "try/"), github="https://github.com/boreale-labs/Atlas")
     args.update(kw)
     return site.header("en-US", CATALOG, "", "", **args)
 
@@ -32,7 +32,7 @@ class Header(unittest.TestCase):
         self.assertLess(out.index('class="switcher"'), out.index('<nav class="nav" aria-label="Atlas">'))
         self.assertLess(out.index("</nav>"), out.index('class="settings"'))
         links = re.findall(r'<a href="([^"]*)"( class="[^"]*")?', out[out.index('<nav'):out.index("</nav>")])
-        self.assertEqual([h for h, _ in links], ["#a", "docs/", "try/", "https://github.com/JigSawFr/Atlas"])
+        self.assertEqual([h for h, _ in links], ["#a", "docs/", "try/", "https://github.com/boreale-labs/Atlas"])
         self.assertEqual([c for _, c in links], ["", "", ' class="nav-cta"', ' class="nav-gh"'])
 
     def test_current(self):
@@ -120,11 +120,11 @@ class Footer(unittest.TestCase):
         self.assertIn('<li><a href="docs/">Repo</a></li>', out)
 
     def test_columns_about_fine_support(self):
-        out = self.footer(columns=[("Docs", [("Start", "docs/"), ("Repo", "https://github.com/JigSawFr/PlayGuard")])],
+        out = self.footer(columns=[("Docs", [("Start", "docs/"), ("Repo", "https://github.com/boreale-labs/PlayGuard")])],
                           about=["Free software."], fine="Fine print.")
         self.assertIn("<h2>Docs</h2>", out)
         self.assertIn('<li><a href="docs/">Start</a></li>', out)
-        self.assertIn('href="https://github.com/JigSawFr/PlayGuard" referrerpolicy="strict-origin">Repo', out)
+        self.assertIn('href="https://github.com/boreale-labs/PlayGuard" referrerpolicy="strict-origin">Repo', out)
         self.assertIn("<p>Free software.</p>", out)
         self.assertIn('<p class="footer-fine">Fine print.</p>', out)
         self.assertIn('href="https://ko-fi.com/jigsawfr" rel="noreferrer"', out)
