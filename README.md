@@ -200,7 +200,7 @@ gives its content and nothing of the header, sky, buttons, cards or footer.
 header = site.header(language, catalog, root, path,
                      links=[("nav_features", f"{home}#features"), ("nav_docs", f"{home}docs/")],
                      cta=("nav_try", f"{home}simulator/"),      # the pill, in the aurora's gradient
-                     github="https://github.com/JigSawFr/PlayGuard",
+                     github="https://github.com/boreale-labs/PlayGuard",
                      current="nav_docs")                          # aria-current="page" on that link
 footer = site.footer(language, catalog, root,
                      columns=[(catalog["docs_title"], [(catalog["doc_start"], f"{home}docs/")])],
@@ -356,7 +356,7 @@ Atlas's `.cards .way` single-column rules (use `.stack`), a `minmax(...)` re-dec
 
 - **Links out say nothing of the visit**: every page sends no referrer; a link
   to a third party has `rel="noreferrer"`; one to `boreale.dev`, its
-  sub-domains or `github.com/JigSawFr` keeps the origin alone
+  sub-domains, `github.com/JigSawFr` or `github.com/boreale-labs` keeps the origin alone
   (`referrerpolicy="strict-origin"`), so GitHub's traffic insights still see
   where visits come from.
 - **The audience**, counted by Umami Cloud without cookie: the tracker is
@@ -382,7 +382,7 @@ it from its own `site.yml`:
 jobs:
   build:
     permissions: { contents: read, pages: read }   # a called workflow cannot raise them
-    uses: JigSawFr/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
     with:
       build: python3 tools/build_site.py build
       check: python3 tools/check_site.py build
@@ -466,7 +466,7 @@ downloads what the first one kept:
   layout:
     needs: build
     permissions: { contents: read, pages: read }
-    uses: JigSawFr/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@<sha> # v1.0.0
     with:
       library_only: true
       download_artifact: site

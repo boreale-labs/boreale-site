@@ -11,7 +11,7 @@ tools/check_site.py:
   followed;
 - links out by the rule "liens sortants anonymes": every page sends no
   referrer, a link to a third party has rel="noreferrer", one to
-  *.boreale.dev or github.com/JigSawFr has referrerpolicy="strict-origin";
+  *.boreale.dev, github.com/JigSawFr or github.com/boreale-labs has referrerpolicy="strict-origin";
   one to another of our sites has the site's utm_source and a utm_medium, no
   other link has utm_ parameters;
 - nothing the Content-Security-Policy blocks: no inline script (but data, by
