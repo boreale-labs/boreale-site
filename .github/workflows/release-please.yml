@@ -20,12 +20,19 @@ jobs:
       pull-requests: write
     timeout-minutes: 10
     steps:
-      # GITHUB_TOKEN: nothing here needs the release PR to trigger other
-      # workflows (it only touches CHANGELOG.md and the manifest) or a tag
-      # ruleset bypass. Repository setting needed: Settings > Actions > General >
-      # "Allow GitHub Actions to create and approve pull requests".
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      # A token of the release GitHub App, not GITHUB_TOKEN: a push made with
+      # GITHUB_TOKEN does not trigger the required checks, so the release pull
+      # request could never be merged (and GITHUB_TOKEN cannot create the tag
+      # behind the tag ruleset). Without the app, nothing is released.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != '' || vars.RELEASE_APP_ID != ''
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        if: vars.RELEASE_APP_CLIENT_ID != '' || vars.RELEASE_APP_ID != ''
+        with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
