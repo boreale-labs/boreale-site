@@ -225,6 +225,11 @@ class Stylesheet(unittest.TestCase):
         self.assertIn(".sky-home:not(.no-veils) ~ main::before", self.css)
         self.assertNotIn(".sky-home ~ main::", self.css)
 
+    def test_footer_links_are_32px_targets(self):
+        rules = " ".join(m.group(1) for m in re.finditer(r"\.footer a\s*\{([^}]*)\}", self.css))
+        self.assertIn("display: inline-block", rules)
+        self.assertIn("min-height: 32px", rules)
+
     def test_eyebrow_in_a_section_head_stays_aurora(self):
         self.assertIn(".section-head p:not(.eyebrow)", self.css)
 
