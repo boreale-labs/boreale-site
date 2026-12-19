@@ -51,7 +51,11 @@
   // The site's path (/, /Atlas/): where this file is, in its assets/.
   const script = document.currentScript && document.currentScript.src;
   const site = script ? new URL("..", script).pathname : "/";
-  const lost = root.getAttribute("data-lost");
+  // data-lost is the site's path, written by the build ({{root}}): only a
+  // plain path of this origin is kept, anything else counts as absent.
+  const lostAttr = root.getAttribute("data-lost");
+  const lost = lostAttr !== null && /^\/[A-Za-z0-9._~/-]*$/.test(lostAttr) && !lostAttr.startsWith("//")
+    ? lostAttr : null;
   // The language folder of an address, if it is in one.
   const folderOf = (base) => {
     if (!location.pathname.startsWith(base)) return null;
@@ -80,7 +84,9 @@
   if (lost !== null) {
     const wanted = folderOf(lost) || (SITE.includes(chosen) ? chosen : browser());
     if (wanted && wanted !== SITE[0]) {
-      location.replace(`${lost}${wanted}/404.html`);
+      // The target is resolved against this origin, so it stays on the site.
+      const target = new URL(`${wanted}/404.html`, new URL(lost, location.origin));
+      if (target.origin === location.origin) location.replace(target.href);
       return;
     }
   }
