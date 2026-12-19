@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/boreale-labs/boreale-site/compare/v1.3.0...v1.3.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **chrome:** give footer links a 32px target ([#39](https://github.com/boreale-labs/boreale-site/issues/39)) ([a6a4f09](https://github.com/boreale-labs/boreale-site/commit/a6a4f0984d3b241b6c84a29aa9a1ef9af7536603))
+* **security:** resolve code scanning alerts ([#42](https://github.com/boreale-labs/boreale-site/issues/42)) ([4681533](https://github.com/boreale-labs/boreale-site/commit/4681533b82391fe7d1c07335f0a9ca49c32dc7dd))
+
 ## [1.3.0](https://github.com/boreale-labs/boreale-site/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
