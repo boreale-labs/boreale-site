@@ -94,7 +94,11 @@ def certificate(host: str, minimum: float, timeout: float) -> list[str]:
     """What is wrong with a host's certificate: it does not hold, or it ends within `minimum` days."""
     try:
         with socket.create_connection((host, 443), timeout=timeout) as raw:
-            with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as tls:
+            # TLS 1.3 only: the default context still accepts 1.0 and 1.1, and
+            # the sites checked here (GitHub Pages) all speak 1.3.
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_3
+            with context.wrap_socket(raw, server_hostname=host) as tls:
                 left = days_left(tls.getpeercert()["notAfter"])
     except (ssl.SSLError, OSError) as error:
         return [f"certificate: {type(error).__name__}: {str(error)[:100]}"]
