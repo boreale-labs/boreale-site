@@ -161,6 +161,26 @@ def watch(site: dict, minimum: float, timeout: float) -> tuple[list[str], dict]:
     return problems, out
 
 
+def moved_repos(data: dict) -> dict[str, str]:
+    """{"old-name": "owner/Name"} for each repository of sites.json, to find a link that still names a former owner."""
+    return {s["repo"].split("/", 1)[1].lower(): s["repo"] for g in data["groups"] for s in g["sites"] if "/" in s.get("repo", "")}
+
+
+def canonical(url: str, repos: dict[str, str]) -> str:
+    """The address a github.com link to one of the repositories of sites.json lands on: under its current owner.
+
+    A changelog written before a repository changed owner keeps the old owner in its links; GitHub redirects them for a
+    reader, but not for every request of a program (the issue links answered 404 from the runner, the owner's own did not).
+    The link is asked where it lands, and reported under the address the page holds."""
+    parts = urlparse(url)
+    segments = parts.path.split("/")
+    if (parts.hostname or "").lower() == "github.com" and len(segments) > 2 and segments[2].lower() in repos:
+        owner, name = repos[segments[2].lower()].split("/", 1)
+        if segments[1].lower() != owner.lower():
+            return parts._replace(path="/".join(["", owner, name] + segments[3:])).geturl()
+    return url
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--sites", type=Path, default=ROOT / "sites.json")
@@ -173,6 +193,7 @@ def main(argv: list[str]) -> int:
     if data.get("schema") != 1:
         print(f"check_live: {args.sites} has a schema this script does not know, nothing watched")
         return 1
+    repos = moved_repos(data)
     sites = [s for g in data["groups"] for s in g["sites"] if (not args.only or s["key"] in args.only) and s["key"] not in args.skip]
     failed = 0
     links: dict[str, list[str]] = {}
@@ -184,12 +205,12 @@ def main(argv: list[str]) -> int:
             failed += len(problems)
             for link, holders in out.items():
                 links.setdefault(link, []).extend(holders)
-        results = dict(zip(links, pool.map(lambda u: check_links.verdict(u, args.timeout), links)))
+        results = dict(zip(links, pool.map(lambda u: check_links.verdict(canonical(u, repos), args.timeout), links)))
     # A busy server (GitHub's 503 when four thousand addresses are asked) is not a dead link: the 5xx are asked again, one at
     # a time, after a pause, and only those that stay are broken.
     for url in [u for u, r in results.items() if r[0] == "broken" and r[1][:1] == "5"]:
         time.sleep(RETRY_PAUSE)
-        results[url] = check_links.verdict(url, args.timeout)
+        results[url] = check_links.verdict(canonical(url, repos), args.timeout)
     broken = {u: r for u, r in results.items() if r[0] == "broken"}
     for url, (_, seen) in broken.items():
         print(f"broken: {url} ({seen}), on {', '.join(links[url][:3])}" + (" …" if len(links[url]) > 3 else ""))

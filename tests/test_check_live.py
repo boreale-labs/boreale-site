@@ -54,5 +54,20 @@ class FollowTest(unittest.TestCase):
         self.assertEqual(live.same_site_pages(base, links), ["https://guard.boreale.dev/fr/", "https://guard.boreale.dev/faq.html"])
 
 
+class CanonicalTest(unittest.TestCase):
+    REPOS = live.moved_repos({"groups": [{"sites": [{"repo": "boreale-labs/Aurore"}, {"url": "x"}]}]})
+
+    def test_a_former_owner_is_replaced_by_the_current_one(self):
+        self.assertEqual(live.canonical("https://github.com/JigSawFr/Aurore/issues/16", self.REPOS),
+                         "https://github.com/boreale-labs/Aurore/issues/16")
+        self.assertEqual(live.canonical("https://github.com/jigsawfr/aurore/commit/abc", self.REPOS),
+                         "https://github.com/boreale-labs/Aurore/commit/abc")
+
+    def test_other_links_are_left_alone(self):
+        for url in ("https://github.com/boreale-labs/Aurore/pull/1", "https://github.com/JigSawFr/workbench",
+                    "https://example.net/JigSawFr/Aurore/x", "https://github.com/JigSawFr"):
+            self.assertEqual(live.canonical(url, self.REPOS), url)
+
+
 if __name__ == "__main__":
     unittest.main()
