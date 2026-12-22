@@ -6,7 +6,7 @@
     ]},
     {"title": "sites_homebrew", "sites": [
       {"key": "playguard", "name": "PlayGuard", "url": "https://guard.boreale.dev/", "utm": "guard", "repo": "boreale-labs/PlayGuard"},
-      {"key": "playshelf", "name": "PlayShelf", "url": "https://shelf.boreale.dev/", "utm": "shelf", "repo": "boreale-labs/PlayShelf", "status": "soon"}
+      {"key": "pulka", "name": "Pulka", "url": "https://shelf.boreale.dev/", "utm": "pulka", "repo": "boreale-labs/Pulka", "status": "soon"}
     ]},
     {"title": "sites_integrations", "sites": [
       {"key": "ha", "name": "Home Assistant", "url": "https://ha.boreale.dev/", "utm": "ha", "repo": "boreale-labs/boreale-ha", "status": "preview"}

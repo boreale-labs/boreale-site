@@ -171,21 +171,21 @@ many pages chooses fewer:
 ## The screenshots
 
 `tools/capture_shots.py <out-dir>` takes the screenshots of the home pages
-from the web simulators of PlayGuard and PlayShelf as they are published
+from the web simulators of PlayGuard and Pulka as they are published
 (`guard.boreale.dev/simulator/`, `shelf.boreale.dev/simulator/`): the app's
 canvas, in English and the dark theme, its first tab chosen, the focus without
 its glow, no seasonal decoration and a frozen console time, so that two runs of
 the same build give the same picture. It writes `playguard.webp` and
-`playshelf.webp`, 960x540, the size the pages give their `<img>`. Playwright
+`pulka.webp`, 960x540, the size the pages give their `<img>`. Playwright
 for Python with Chromium and Pillow are needed (`PLAYWRIGHT_CHROMIUM=<path>` for
 a browser of its own).
 
 | Option | What |
 |---|---|
-| `--only <shot>` | One shot (`playguard`, `playshelf`); both without it. |
+| `--only <shot>` | One shot (`playguard`, `pulka`); both without it. |
 | `--version <shot>=1.4.0` | The version the badge shows (a release's, without a commit); the build's own without it. |
 | `--base <shot>=<url>` | Another simulator: a pull request's (`.../pr-<n>/simulator/`) or a local build. |
-| `--tab <shot>=console` | Another first tab than the shot's own (Today for PlayGuard, Catalogue for PlayShelf). |
+| `--tab <shot>=console` | Another first tab than the shot's own (Today for PlayGuard, Catalogue for Pulka). |
 
 `.github/workflows/shots.yml` runs it (`workflow_call` for an app's release
 workflow, once the new simulator is published, `workflow_dispatch` by hand) and
@@ -415,7 +415,7 @@ both.
   the same group in both workflows would cancel the run itself.
 - **The deployment** (`actions/deploy-pages`): the `github-pages`
   environment, `pages: write` and `id-token: write` are one repository's, and
-  a site's previews (PlayGuard, PlayShelf publish pull requests under
+  a site's previews (PlayGuard, Pulka publish pull requests under
   `pr-<number>/` from a `workflow_run`) deploy differently. It is a job of
   five lines that finds the artifact the called job kept, in the same run.
 - Whatever builds the site and is not shared: a simulator, Doxygen, a data
@@ -459,7 +459,7 @@ screenshots with it installs it in its own job.
 
 ### A site that builds elsewhere
 
-PlayGuard, PlayShelf and Aurore build a simulator or a demo that takes
+PlayGuard, Pulka and Aurore build a simulator or a demo that takes
 minutes. Their job stays; what is shared is the check, in a job that
 downloads what the first one kept:
 

@@ -23,7 +23,7 @@ class UrlTest(unittest.TestCase):
 
     def test_the_first_screen_is_the_shots_own(self):
         self.assertNotIn("tab", query(shots.simulator_url("playguard")))
-        self.assertEqual(query(shots.simulator_url("playshelf"))["tab"], "catalogue")
+        self.assertEqual(query(shots.simulator_url("pulka"))["tab"], "catalogue")
         self.assertEqual(query(shots.simulator_url("playguard", tab="console"))["tab"], "console")
 
     def test_a_release_has_no_commit(self):
@@ -37,7 +37,7 @@ class UrlTest(unittest.TestCase):
 
 class ArgumentsTest(unittest.TestCase):
     def test_a_value_per_shot(self):
-        self.assertEqual(shots.per_shot(["playguard=1.4.0", "playshelf=2.0.0"], "--version"), {"playguard": "1.4.0", "playshelf": "2.0.0"})
+        self.assertEqual(shots.per_shot(["playguard=1.4.0", "pulka=2.0.0"], "--version"), {"playguard": "1.4.0", "pulka": "2.0.0"})
 
     def test_an_unknown_shot_or_no_value_is_refused(self):
         for bad in ("atlas=1", "playguard", "playguard="):

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The sites' screenshots, taken from the web simulators (README.md, "The screenshots").
 
-Opens the simulator of PlayGuard (guard.boreale.dev/simulator/) and of PlayShelf
+Opens the simulator of PlayGuard (guard.boreale.dev/simulator/) and of Pulka
 (shelf.boreale.dev/simulator/) in headless Chromium (Playwright), waits for the
 app's first screen, and saves its canvas as a 960x540 WebP: the `playguard.webp`
-and `playshelf.webp` of boreale.dev's home page and of the sites' own pages.
+and `pulka.webp` of boreale.dev's home page and of the sites' own pages.
 
 Everything that moves is held still, so that two runs of the same build give
 the same picture: the dark theme, English, the focus without its glow
@@ -15,7 +15,7 @@ pictures come in after the first screen).
 
 Usage:
 
-    tools/capture_shots.py <out-dir> [--only playguard|playshelf]...
+    tools/capture_shots.py <out-dir> [--only playguard|pulka]...
         [--version playguard=1.4.0]... [--base playguard=<simulator-url>]...
         [--tab playguard=console]...
 
@@ -52,7 +52,7 @@ SHOTS = {
         "tab": "",
         "params": {"still_focus": "1", "no_festive": "1"},
     },
-    "playshelf": {
+    "pulka": {
         "base": "https://shelf.boreale.dev/simulator/",
         "tab": "catalogue",
         "params": {"still_focus": "1", "no_festive": "1"},
@@ -98,7 +98,7 @@ def to_webp(png: bytes) -> bytes:
 def capture(page, name: str, url: str) -> bytes:
     """The canvas of one simulator once its first screen is up and it has stopped changing."""
     page.goto(url, wait_until="load")
-    # The page marks itself when the app's first screen is ready (data-playguard, data-playshelf);
+    # The page marks itself when the app's first screen is ready (data-playguard, data-pulka);
     # 'error' is its failure. A selector, not a script: the page's policy forbids eval.
     page.locator(f"body[data-{name}=ready], body[data-{name}=running], body[data-{name}=error]").wait_for(
         state="attached", timeout=START_UP * 1000
