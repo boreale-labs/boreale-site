@@ -19,7 +19,7 @@ from boreale_site import check  # noqa: E402
 
 class Links(unittest.TestCase):
     def test_own_site(self):
-        for url in ("https://boreale.dev/", "https://shelf.boreale.dev/fr/", "https://github.com/boreale-labs/PlayShelf",
+        for url in ("https://boreale.dev/", "https://shelf.boreale.dev/fr/", "https://github.com/boreale-labs/Pulka",
                     "https://github.com/boreale-labs", "https://github.com/JigSawFr/workbench",
                     "https://github.com/jigsawfr/boreale/releases", "https://github.com/JigSawFr"):
             self.assertTrue(boreale.own_site(url), url)
@@ -133,7 +133,7 @@ class Releases(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SITE_OFFLINE": "1"}):
             got = boreale.latest_versions()
         self.assertEqual(dict(got), {})
-        self.assertIn("playshelf", got.unknown)
+        self.assertIn("pulka", got.unknown)
 
     def test_read(self):
         def fake(repo, timeout):
@@ -144,15 +144,15 @@ class Releases(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SITE_OFFLINE": "0"}), mock.patch.object(boreale, "fetch_releases", fake):
             got = boreale.latest_versions()
         self.assertEqual(got["playguard"], "1.3.0")
-        self.assertNotIn("playshelf", got)
-        self.assertNotIn("playshelf", got.unknown)
+        self.assertNotIn("pulka", got)
+        self.assertNotIn("pulka", got.unknown)
         self.assertEqual(got.unknown, {"sdk"})
 
     def switcher(self, latest):
         return boreale.Site("atlas").switcher("en-US", boreale.common_catalogs()["en-US"], "../", latest)
 
     def test_soon_deduced(self):
-        html = self.switcher(boreale.Releases({"playguard": "1.3.0", "playshelf": "0.9.0"}))
+        html = self.switcher(boreale.Releases({"playguard": "1.3.0", "pulka": "0.9.0"}))
         shelf = html[html.index('shelf.boreale.dev'):]
         self.assertNotIn("Coming soon", shelf[:shelf.index("</li>")])
         sdk = html[html.index('sdk.lantern'):]
@@ -165,7 +165,7 @@ class Releases(unittest.TestCase):
         self.assertIn('<em class="status soon">Coming soon</em>', html)
 
     def test_unknown_keeps_last_known(self):
-        html = self.switcher(boreale.Releases({}, unknown=("playguard", "playshelf", "sdk", "bridge", "aurore", "ha")))
+        html = self.switcher(boreale.Releases({}, unknown=("playguard", "pulka", "sdk", "bridge", "aurore", "ha")))
         self.assertEqual(html.count("Coming soon"), 3)
         self.assertNotIn("sites-version", html)
 
