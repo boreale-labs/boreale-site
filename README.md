@@ -528,7 +528,8 @@ a scope (`pr-title`), and the release one stays pending (`release-ready`) until
 it carries the label of that name. The actions and the changelog's sections are
 the organisation's ([boreale-labs/.github](https://github.com/boreale-labs/.github#releases)).
 
-The reusable workflow is called at that tag's commit (`uses: ...site.yml@<sha> # vX.Y.Z`);
+The reusable workflow is called at a release tag's commit
+(`uses: ...site.yml@<sha> # vX.Y.Z`);
 Dependabot moves the sha and the comment together.
 
 ## Changing it
