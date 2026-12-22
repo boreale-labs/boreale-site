@@ -522,8 +522,14 @@ Nothing on the sites calls an AI service. More on
 
 release-please keeps a `chore(main): release X.Y.Z` pull request up to date from
 the conventional commits; merging it creates the `vX.Y.Z` tag and the GitHub
-release (`feat` bumps the minor, `fix` the patch, a `!` the major). The reusable
-workflow is called at that tag's commit (`uses: ...site.yml@<sha> # vX.Y.Z`);
+release (`feat` bumps the minor, `fix` the patch, a `!` the major). A pull
+request's title becomes the changelog's line, so it is a conventional commit with
+a scope (`pr-title`), and the release one stays pending (`release-ready`) until
+it carries the label of that name. The actions and the changelog's sections are
+the organisation's ([boreale-labs/.github](https://github.com/boreale-labs/.github#releases)).
+
+The reusable workflow is called at a release tag's commit
+(`uses: ...site.yml@<sha> # vX.Y.Z`);
 Dependabot moves the sha and the comment together.
 
 ## Changing it
