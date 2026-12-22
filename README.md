@@ -21,6 +21,7 @@ pages, texts, `site.css` and `site.js`.
 | `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page, in the fifteen languages) built with the helpers. Not copied to a site. |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
 | `tools/site_layout.py` | Each page on phones, a tablet and a desktop (Playwright), and axe-core against WCAG 2.2 AA (below). |
+| `tools/doc_stamp.py` | Stamps a translated page of a project's `docs/` with the hash of the English page it was translated from, for the site to say when the English one has changed since. Run from the project: `python3 library/boreale-site/tools/doc_stamp.py docs/<language>/<page>.md`. |
 
 ## In a site
 
