@@ -95,9 +95,9 @@ FOLDERS = [d for _, d, _, _ in LANGUAGES if d]
 # Images and videos not loaded: their boxes are in the pages.
 MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
 REFRESH = re.compile(r"<meta\b[^>]*http-equiv=[\"']?refresh", re.IGNORECASE)
-# The page's look with two themes (README.md, "The landscape").
+# The page's look with two themes (docs/reference.md, "The landscape").
 LANDSCAPE = re.compile(r"<link\b[^>]*\bassets/landscape\.css\b", re.IGNORECASE)
-# A home page's scene, which moves (README.md, "Motion").
+# A home page's scene, which moves (docs/reference.md, "Motion").
 SCENE = re.compile(r"<div\b[^>]*\bclass=\"scene\b")
 # The page's menus (Boréale's sites, the languages), wherever its look puts them.
 MENUS = "button[popovertarget]:visible"

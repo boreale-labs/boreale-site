@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The landscape"): what moves in a home page's
+// boreale-site (docs/reference.md, "The landscape"): what moves in a home page's
 // scene. chrome.js loads it once the page is there, and never for a visitor
 // who asked for less motion. The page is whole without it.
 //

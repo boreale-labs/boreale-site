@@ -1,0 +1,15 @@
+/* The README's banner (tools/readme_banner.py), over card.css: the same card,
+   wider than high, in both of GitHub's themes, its corners round. On a phone
+   it is about 340 wide: the name and one sentence, nothing else. */
+html, body { width: 1280px; height: 560px; background: transparent; }
+.share { height: 560px; border-radius: 36px; }
+.share .scene { bottom: calc(84px - 0.2636 * var(--share-h)); }
+.share::before { inset: 0 0 38%; }
+.share-words { top: 34px; }
+.share-name { font-size: 100px; }
+.share-line { margin-top: 8px; }
+@media (prefers-color-scheme: light) {
+  .share::before { background: radial-gradient(62% 100% at 50% 32%, rgb(243 247 252 / 0.62), transparent); }
+  .share-words { text-shadow: 0 1px 18px rgb(243 247 252 / 0.7); }
+  .share-name, .share-line { color: var(--text); }
+}

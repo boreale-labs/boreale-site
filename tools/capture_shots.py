@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sites' screenshots, taken from the web simulators (README.md, "The screenshots").
+"""The sites' screenshots, taken from the web simulators (docs/reference.md, "The screenshots").
 
 Opens the simulator of PlayGuard (guard.boreale.dev/simulator/) and of Pulka
 (shelf.boreale.dev/simulator/) in headless Chromium (Playwright), waits for the

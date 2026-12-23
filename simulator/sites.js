@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The simulators' page"): the menu of Boréale's
+// boreale-site (docs/reference.md, "The simulators' page"): the menu of Boréale's
 // sites, for a page that no build makes: an app's simulator, in the visitor's
 // language only once it runs. With it, the words these pages have in common:
 // an element's data-boreale (its text) or data-boreale-label (its aria-label)

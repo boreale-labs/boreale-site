@@ -4,7 +4,7 @@ name: site (reusable)
 # repository out with its submodules, build the site, check it, run
 # library/boreale-site's layout check (Playwright and axe-core, pinned here
 # once) and keep the built folder as a GitHub Pages artifact. Deploying stays
-# in the caller (README.md, "Reusable workflow").
+# in the caller (docs/reference.md, "Reusable workflow").
 #
 #   jobs:
 #     build:
