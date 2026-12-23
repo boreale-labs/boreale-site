@@ -60,6 +60,7 @@
   --scene-h: clamp(max(430px, 25.8vw), min(45.83vw, 76svh), max(660px, 25.8vw));
 }
 @media (max-width: 1200px) { :root { --top: 64px; } }
+@media (max-width: 600px) { :root { --rhythm: 64px; } }
 @media (prefers-color-scheme: light) {
   :root {
     --bg: #f3f7fc;
@@ -264,6 +265,7 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .section-head p, .section-text { max-width: 56ch; color: var(--muted); font-size: 1.125rem; }
 .section > * + * { margin-top: clamp(32px, 4vw, 56px); }
 .section > h2 + p { margin-top: 18px; }
+@media (max-width: 600px) { .section > * + * { margin-top: 26px; } .section > h2 + p, .section-head { gap: 14px; } }
 /* The title at the left, what it announces at the right; `flip`, the other
    way; `middle`, one facing the other's middle (a text and its screenshot). */
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 6vw, 88px); align-items: start; }
@@ -294,6 +296,8 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 28px clamp(28px, 4vw, 56px); }
 .facts dt { font: 600 1.1875rem/1.35 var(--display); letter-spacing: -0.02em; }
 .facts dd { margin-top: 6px; color: var(--muted); }
+
+@media (max-width: 600px) { .facts { gap: 20px; } }
 
 /* What to do, in order (landscape.steps()). */
 .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 3vw, 40px); padding: 0; list-style: none; counter-reset: step; }
@@ -329,6 +333,44 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
 .card > img:first-child, .card > .icon { width: 44px; height: 44px; margin-bottom: 14px; }
 .card > .icon { color: var(--accent); }
 
+/* ---- What a phone shows in less height; a wider screen sees nothing of it.
+   `swipe`, on a list of equal things (.rows, .facts, .cards, any grid): one row to
+   swipe through, the next thing showing at its edge. */
+@media (max-width: 600px) {
+  /* Twice its class: over the grid the list has in the site's own style. */
+  .swipe.swipe { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 340px); gap: 12px; align-items: stretch; margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1); padding: 2px var(--gutter-r) 2px var(--gutter-l); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter-l) var(--gutter-r); scrollbar-width: none; }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > * { min-width: 0; scroll-snap-align: start; }
+  .swipe:focus-visible { outline-offset: -2px; }
+  :is(.rows, .facts).swipe > div { align-content: start; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: var(--round-card); background: var(--surface); }
+  .swipe :is(dt, h3) { text-wrap: balance; }
+  .swipe > .card { padding: 22px; }
+  /* Whole sections: each picture over its words, the pictures on one line and the titles on another. */
+  .swipe.swipe:has(> .section) { grid-template-rows: auto 1fr; gap: 24px 16px; margin: 0 0 -40px; padding-block: var(--rhythm) 40px; }
+  .swipe > .section { grid-row: span 2; grid-template-rows: subgrid; align-items: start; align-content: start; margin: 0; padding: 0; }
+  .swipe > .section > .shot { order: -1; }
+  /* Over the picture's shadow. */
+  .swipe > .section > .section-head { position: relative; }
+}
+/* `fold`, on .rows or .steps (`fold-one`, on a title and what follows it),
+   and the footer's columns: each name a button that opens its text (chrome.js:
+   .folds). Without script, all of it is open. */
+.fold-button { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; min-height: 56px; padding: 14px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.fold-button::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 6px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
+.fold-button[aria-expanded="true"]::after { rotate: 225deg; margin-top: 4px; }
+/* Closed but still found, a text keeps its box: nothing of it shows. */
+.folds > [hidden] { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+@media screen { .folds > [hidden=""] { display: none !important; } } /* Whatever a site makes of it. */
+.rows > .folds { gap: 0; padding: 0; }
+.rows > .folds dd:not([hidden]) { padding-bottom: 20px; }
+.steps:has(> .folds) { gap: 12px; }
+.steps > .folds { gap: 0; }
+.steps > .folds .fold-button { min-height: 44px; padding: 4px 0; }
+.steps > .folds::before { top: 2px; }
+.steps > .folds:not(:last-child)::after { top: 50px; bottom: -6px; }
+.steps > .folds > :nth-child(2) { margin-top: 6px; }
+.steps > .folds > :last-child:not([hidden]) { margin-bottom: 16px; }
+
 /* ---- Reading: code, questions, tables. */
 code, pre { font-family: var(--mono); font-size: 0.9em; }
 :not(pre) > code { padding: 0.15em 0.4em; border-radius: 6px; background: var(--hover); overflow-wrap: anywhere; }
@@ -336,6 +378,7 @@ pre { max-width: 100%; padding: 22px 24px; overflow-x: auto; border: 1px solid v
 .questions { border-bottom: 1px solid var(--line); }
 .questions details { border-top: 1px solid var(--line); }
 .questions summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; font: 600 1.125rem/1.4 var(--display); letter-spacing: -0.015em; cursor: pointer; list-style: none; }
+@media (max-width: 600px) { .questions summary { padding: 17px 0; } }
 .questions summary::-webkit-details-marker { display: none; }
 .questions summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 6px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
 .questions details[open] summary::after { rotate: 225deg; margin-top: 4px; }
@@ -384,14 +427,29 @@ main:has(> .ground:last-child) + .footer .footer-head { padding-top: 56px; borde
   .footer-family ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+  .footer-inner { padding-top: 44px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  main:has(> .ground:last-child) + .footer .footer-head { padding-top: 36px; }
+  .footer-head { gap: 24px; }
+  .footer-name { margin-bottom: 8px; }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-cols :is(a, li > span) { min-height: 44px; padding: 9px 0; }
-  .footer-family ul { gap: 8px; }
-  .footer-family a { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 60px; padding: 12px; border-radius: 16px; }
-  .footer-family img { width: 28px; height: 28px; }
+  /* Its columns folded, one under the other. */
+  .footer-cols:has(> .folds) { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
+  .footer-cols > .folds { border-top: 1px solid var(--line); }
+  .footer-cols > .folds h2 { margin: 0; color: var(--text); font-size: 16px; }
+  .footer-cols > .folds .fold-button { min-height: 50px; padding: 10px 0; }
+  .footer-cols > .folds ul:not([hidden]) { padding-bottom: 12px; }
+  /* The other sites as a phone shows its apps: the mark, its name under it. */
+  .footer-family { margin-top: 30px; }
+  .footer-family h2 { margin-bottom: 12px; }
+  .footer-family ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; }
+  .footer-family a { grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; justify-items: center; padding: 4px 0; background: none; text-align: center; }
+  .footer-family img { width: 34px; height: 34px; }
+  .footer-family strong { font: 500 14px/1.25 var(--body); letter-spacing: 0; }
   .footer-family small { display: none; }
+  .footer-end { margin-top: 28px; padding-top: 22px; }
 }
-@media (max-width: 340px) { .footer-cols, .footer-family ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 340px) { .footer-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Line breaks as each script wants them: Japanese between phrases,
    Korean between words, Chinese without a punctuation mark opening a line;
@@ -446,4 +504,5 @@ main:has(> .ground:last-child) + .footer .footer-head { padding-top: 56px; borde
 @media print {
   .top, .scene, .footer, .skip, .ground::before, .sky::before { display: none !important; }
   .sky, .ground, body { background: #fff !important; color: #000; }
+  .folds > [hidden] { display: block !important; content-visibility: visible; }
 }

@@ -278,6 +278,11 @@ Both looks are served until every site has moved; then `chrome.css` goes.
   stops the build. `check.pages()` follows every file a `<picture>` names.
 - **`landscape.facts([(name, text), ...])`**, three or four things to know at once; **`landscape.rows([(name, text), ...])`**, a list;
   **`landscape.steps([(title, text), ...])`**, what to do in order.
+- **Less height on a phone** (600px and under; a wider screen shows no difference): `phone="fold"` on `rows()` and `steps()` makes each name a
+  button that opens its text, as the footer's columns do; `phone="swipe"` on `rows()` and `facts()` makes them one row to swipe through, the next one
+  showing at the edge. In a site's own markup: `class="fold"` on the list, `class="fold-one"` on a title and what follows it, `class="swipe"` on
+  any list or grid, or around whole `.section`s (each picture then goes over its words). `chrome.js` folds, and gives a row the keyboard; without script everything
+  is open, and a browser that can still finds the words of a closed text.
 - **Classes**: `.hero` (`.hero-inner`), `.lede`, `.actions` (with `<small>` for a line under the buttons), `.button` (`.primary`), `.section`
   (`.narrow`; `.split`: title left, content right, `.flip` the other way, `.middle` centred on each other), `.section-head`,
   `.section-text`, `.ground` (a panel of night in both themes; the footer goes on from one that ends the page), `.cards`/`.card` (`.wide`;

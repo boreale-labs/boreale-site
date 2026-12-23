@@ -34,6 +34,14 @@ and what to press. The wide sky, the light and the lake make the impression; eve
 Drop what the project has nothing true to say for; never reorder 1, 2 and 9. Under nine phone screens in all: long
 reference (tables, options, every call of an API) has a page of its own, under `Site.sky()` and `.hero-inner`.
 
+**On a phone**, before cutting a text, choose what shows at once and what waits for a finger:
+
+- what decides stays open: the opening, the three facts, the proof, the way to start of an app;
+- a list whose names say enough alone is folded: `phone="fold"`;
+- things of equal rank, with a picture or a link in their name, are one row to swipe through: `phone="swipe"`. Three such rows to a page at most;
+  never around code that scrolls sideways itself;
+- a picture is cut on what the text says, not made smaller; what the page already said higher up goes.
+
 **The header**: three to five links, to sections of the page or pages of the site, in the page's order; one call to
 action, the opening's main action in one or two words. Nothing that leaves the site but GitHub.
 
@@ -88,7 +96,8 @@ Not by another accent colour, another font, or another shape of button.
 - A colour written by hand: use the tokens, or both themes will not hold. `--snow`, `--night` and the brand's others do not follow the theme.
 - Cards inside cards, a frame around a screenshot that has one, a line between two sections already apart.
 - Text over the scene's lower half, or a place drawn so high that it meets the text.
-- Sections that appear as one scrolls, things that move by themselves, a carousel, a video that starts alone.
+- Sections that appear as one scrolls, things that move by themselves, a video that starts alone.
+- A carousel: one thing at a time behind arrows. A phone's row to swipe is another thing: nothing moves by itself, the next one shows.
 - Rules in `site.css` that restyle `.top`, `.footer`, `.button`, `.hero` or `h1`-`h3`. If the look lacks something, add it here.
 - Two main buttons side by side: one is `.primary`, the other is not.
 

@@ -142,6 +142,67 @@
   matchMedia('(min-width: 1201px)').addEventListener('change', close);
 })();
 
+// What a phone shows in less height (landscape.css): the footer's columns, the
+// lists marked `fold` and what is marked `fold-one` open one by one under
+// their names, which are plain titles again on a wider screen; a row to swipe
+// takes the keyboard.
+(function () {
+  const phone = matchMedia('(max-width: 600px)');
+  const parts = document.querySelectorAll('.footer-head .footer-cols > *, .fold > *, .fold-one');
+  const rows = document.querySelectorAll('.swipe');
+  // Still found by the browser's own search, where it can.
+  const closed = 'onbeforematch' in document.body ? 'until-found' : '';
+  const opened = new Set(); // Kept while the phone is turned.
+  function fold(part) {
+    const [name, ...texts] = part.children;
+    const button = document.createElement('button');
+    const words = document.createElement('span');
+    button.type = 'button';
+    button.className = 'fold-button';
+    words.append(...name.childNodes);
+    button.append(words);
+    name.append(button);
+    const open = (on) => {
+      button.setAttribute('aria-expanded', on);
+      if (on) opened.add(part); else opened.delete(part);
+      for (const text of texts) {
+        if (on) text.removeAttribute('hidden'); else text.setAttribute('hidden', closed);
+      }
+    };
+    button.addEventListener('click', () => open(!opened.has(part)));
+    for (const text of texts) text.onbeforematch = () => open(true);
+    open(opened.has(part));
+  }
+  function unfold(part) {
+    const [name, ...texts] = part.children;
+    const button = name.querySelector('.fold-button');
+    if (button) button.replaceWith(...button.firstChild.childNodes);
+    for (const text of texts) text.removeAttribute('hidden');
+  }
+  // A row's name: the titles in it, or its section's.
+  function titles(row) {
+    const own = row.querySelectorAll('h2');
+    const all = own.length ? own : (row.closest('section') || row).querySelectorAll('h2');
+    return [...all].map((title) => title.textContent.trim()).join(', ');
+  }
+  function set() {
+    for (const part of parts) {
+      part.classList.toggle('folds', phone.matches);
+      (phone.matches ? fold : unfold)(part);
+    }
+    for (const row of rows) {
+      const name = phone.matches && titles(row);
+      if (phone.matches) row.tabIndex = 0; else row.removeAttribute('tabindex');
+      if (name) row.setAttribute('aria-label', name); else row.removeAttribute('aria-label');
+      if (row.localName === 'div') {
+        if (name) row.setAttribute('role', 'group'); else row.removeAttribute('role');
+      }
+    }
+  }
+  if (phone.matches) set();
+  phone.addEventListener('change', set);
+})();
+
 // The cards' edge lit where the pointer is, and a home page's sections
 // rising into view once (not with less motion asked).
 (function () {

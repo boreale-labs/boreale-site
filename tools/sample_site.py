@@ -158,7 +158,7 @@ def landscape_page(site, language, catalog, own):
     shot = landscape.shot(f"{root}assets/shot-light.svg", t["shot_alt"], 1280, 560, dark=f"{root}assets/shot-dark.svg",
                           phone=(f"{root}assets/shot-phone-light.svg", f"{root}assets/shot-phone-dark.svg", 640, 560),
                           caption=t["shot_caption"])
-    rows = landscape.rows([(t[k], t[f"{k}_text"]) for k in ("sky", "relief", "ground")])
+    rows = landscape.rows([(t[k], t[f"{k}_text"]) for k in ("sky", "relief", "ground")], phone="fold")
     footer = landscape.footer(site, language, catalog, root, columns=[(t["footer_project"], [(t["nav_features"], "#parts")])],
                          about=["Free software, a sample."], fine=t["footer_fine"])
     return f"""<!doctype html>
