@@ -399,7 +399,8 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
 @media (max-width: 600px) {
   .shot-frame { border-radius: 16px; }
   .shot.console .shot-frame { padding: 12px 14px; }
-  .shot-do { margin-inline: 12px; }
+  /* Lower: a phone's picture is small, all of it counts. */
+  .shot-do { margin: -10px 12px -22px; }
   .shot-do a { padding-inline: 15px; font-size: 0.9375rem; }
 }
 @media print { .shot-do { display: none; } }

@@ -278,7 +278,7 @@ Both looks are served until every site has moved; then `chrome.css` goes.
   a screenshot in the visitor's theme, the only one fetched. `phone=(light, dark, width, height)` is
   another cut for 600px and under. `frame="console"` puts it in a console's body. An empty `alt`
   stops the build. `check.pages()` follows every file a `<picture>` names. Two things to do with it, astride its lower edge, so that
-  they add no height: `live`, the simulator's address on this very screen ("Try this screen": its settings, and the steps to it in
+  they add next to no height: `live`, the simulator's address on this very screen ("Try this screen": its settings, and the steps to it in
   `rec=`), and `clip`, a few silent seconds of it in use, one for each theme and each cut ("Watch": `chrome.js` plays them in the
   picture's place until "Stop", and fetches nothing before; the page's CSP needs `media-src 'self'`). Both take their names from `catalog`.
 - **`tools/clips.py`** records those clips from a simulator (`record()`), whole or following the action on a phone's cut (`write()`):
