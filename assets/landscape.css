@@ -171,6 +171,35 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .scene.live .s-smoke path:nth-child(3) { animation-delay: -6s; }
 @keyframes s-smoke { 0% { opacity: 0; transform: translate(0, 14px); } 22% { opacity: 0.17; } 100% { opacity: 0; transform: translate(15px, -46px); } }
 .scene.held *, .scene.held::before, .scene.held::after { animation-play-state: paused !important; }
+/* ---- A feast in the scene, on its days (feasts.js, feasts-art.js): its own
+   few colours, then what moves. */
+.scene { --f-red: #e0525c; --f-gold: #f2bd63; --f-teal: #3fc9b0; --f-violet: #9b7bf0; --f-blue: #4f8ff0; --f-rose: #ff8fae; --f-fir: #17513f; --f-shade: #16294a; --f-snow: #eaf1fb; --f-skin: #f0c39c; --f-crust: #a8682f; --f-orange: #f09a3e; --f-warm: #ffe2ae; --f-needle-1: #0a2622; --f-needle-2: #14493a; --f-needle-3: #226b50; --f-far: #0b1a35; --f-roof: #8fa9cf; }
+@media (prefers-color-scheme: light) { .scene { --f-fir: #2c6b57; --f-needle-1: #1f5548; --f-needle-2: #2f7560; --f-needle-3: #4b9a7e; --f-far: #6275ab; --f-roof: #f4f3fb; --f-warm: #fff0c4; --f-gold: #e6a63f; } }
+.f-red { fill: var(--f-red); } .f-gold { fill: var(--f-gold); } .f-teal { fill: var(--f-teal); } .f-violet { fill: var(--f-violet); } .f-blue { fill: var(--f-blue); } .f-rose { fill: var(--f-rose); }
+.f-fir { fill: var(--f-fir); } .f-shade { fill: var(--f-shade); } .f-snow, .f-rice { fill: var(--f-snow); } .f-skin { fill: var(--f-skin); } .f-crust { fill: var(--f-crust); } .f-orange { fill: var(--f-orange); } .f-warm { fill: var(--f-warm); }
+.f-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.f-dark { stroke: var(--build); } .f-red-line { stroke: var(--f-red); } .f-gold-line { stroke: var(--f-gold); } .f-teal-line { stroke: var(--f-teal); } .f-violet-line { stroke: var(--f-violet); } .f-blue-line { stroke: var(--f-blue); } .f-rose-line { stroke: var(--f-rose); }
+.f-fir-line { stroke: var(--f-fir); } .f-skin-line { stroke: var(--f-skin); } .f-crust-line { stroke: var(--f-crust); }
+.f-in { animation: f-in 1.6s both; }
+@keyframes f-in { from { opacity: 0; } }
+.f-snow { opacity: 0.92; }
+.f-boat { transform: translate(var(--feast-x, 600px), var(--feast-y, 583px)); }
+.f-mirror { opacity: 0.22; }
+.scene.live .f-bob { animation: f-bob 7s ease-in-out infinite alternate; }
+@keyframes f-bob { from { transform: translateY(-1.2px) rotate(-1deg); } to { transform: translateY(1.2px) rotate(1deg); } }
+/* The light and what flies (feasts-light.js): over the whole width, not only the drawing's. */
+.f-light { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--scene-h); pointer-events: none; }
+/* The fireworks open higher than the scene. */
+.f-back { height: calc(var(--scene-h) * 1.4); }
+.scene .f-flyer { inset: auto; left: 0; top: 0; width: auto; transform-origin: 0 0; overflow: visible; will-change: transform; }
+.f-gone { display: none; }
+.f-branch { fill: url(#f-needles); } .f-needle-1 { stop-color: var(--f-needle-1); } .f-needle-2 { stop-color: var(--f-needle-2); } .f-needle-3 { stop-color: var(--f-needle-3); }
+.f-far { fill: var(--f-far); } .f-roof { fill: var(--f-roof); }
+.f-glint { fill: #fff; opacity: 0.75; }
+.f-moonrise { transform: translate(var(--feast-moon-x, 1186px), var(--feast-moon-y, 256px)); }
+.f-halo { fill: url(#f-halo); } .f-moon { fill: url(#f-moon); } .f-seas { fill: #cdb27c; opacity: 0.24; }
+@media (max-width: 760px) { .f-moonrise { transform: translate(880px, 262px); } }
+@media (prefers-color-scheme: light) { .f-moonrise { display: none; } }
 /* The button that stops it: in the corner, on the water, or higher in the scene
    when the water is under the screen's end: wherever something moves, it shows. */
 .s-pause { position: absolute; z-index: 3; right: calc(var(--gutter-r) - 8px); top: min(100% - 56px, 100svh - 56px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--text); cursor: pointer; }

@@ -143,18 +143,24 @@
 })();
 
 // What moves in a home page's scene (landscape.js), once the page is there and
-// has nothing else to do; not for a visitor who asked for less motion.
+// has nothing else to do; not for a visitor who asked for less motion. With
+// it, for all, what a feast lays there on its days (feasts.js).
 (function () {
   if (!document.querySelector('.scene')) return;
   const less = matchMedia('(prefers-reduced-motion: reduce)');
-  const address = document.currentScript.src.replace(/chrome\.js/, 'landscape.js');
-  let asked = false;
-  function load() {
-    if (asked || less.matches) return;
-    asked = true;
+  const own = document.currentScript.src;
+  const asked = new Set();
+  function add(name) {
+    if (asked.has(name)) return;
+    asked.add(name);
     const script = document.createElement('script');
-    script.src = address;
+    script.src = own.replace(/chrome\.js/, name);
+    script.async = false;  // one after the other: the scene that moves asks which feast it is
     document.head.append(script);
+  }
+  function load() {
+    add('feasts.js');
+    if (!less.matches) add('landscape.js');
   }
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 200));
   // After the light has come up (landscape.css, s-light).
