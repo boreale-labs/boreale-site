@@ -125,6 +125,11 @@ class Releases(unittest.TestCase):
                {"tag_name": "v1.4.0"}, {"tag_name": "v1.3.0"}]
         self.assertEqual(boreale.read_releases(doc), "1.4.0")
 
+    def test_a_tag_that_is_no_version(self):
+        data = [{"tag_name": "data-2026-12-22"}, {"tag_name": "spec-v0.11"}, {"tag_name": "v1.4"}]
+        self.assertIsNone(boreale.read_releases(data))
+        self.assertEqual(boreale.read_releases([*data, {"tag_name": "v1.4.0"}]), "1.4.0")
+
     def test_none_published(self):
         for doc in ([], [{"tag_name": "v1", "prerelease": True}], None, {"tag_name": "v1"}, [None, {"tag_name": ""}]):
             self.assertIsNone(boreale.read_releases(doc), doc)

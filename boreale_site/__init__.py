@@ -232,15 +232,17 @@ class Releases(dict):
 def read_releases(document) -> str:
     """The latest version ("X.Y.Z", no leading v) of GitHub's releases
     `document` (the API's list), none when none is published: a draft and a
-    pre-release are not one. A document of another shape reads as none."""
+    pre-release are not one, nor is a tag that is no version (Atlas's daily
+    data, "data-2026-12-22"). A document of another shape reads as none."""
     if not isinstance(document, list):
         return None
     for release in document:
         if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
             continue
         tag = release.get("tag_name")
-        if isinstance(tag, str) and tag.strip():
-            return tag.strip().removeprefix("v")
+        version = re.fullmatch(r"v?([0-9]+\.[0-9]+\.[0-9]+)", tag.strip()) if isinstance(tag, str) else None
+        if version:
+            return version[1]
     return None
 
 
