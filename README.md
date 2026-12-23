@@ -2,36 +2,33 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/banner-light.webp">
-  <img src=".github/readme/banner-dark.webp" alt="boreale-site: one landscape for all of Boréale's sites" width="100%">
+  <img src=".github/readme/banner-dark.webp" alt="boreale-site: the shared frame of Boréale's websites" width="760">
 </picture>
-
-### boreale-site — What Boréale's websites share
-
-Change a colour, a rule or a menu once: every Boréale site gets it.
-
-[**Compose&nbsp;a&nbsp;page**](docs/design.md) ·
-[**Reference**](docs/reference.md) ·
-[**boreale.dev**](https://boreale.dev/?utm_source=github&utm_medium=readme)
 
 </div>
 
-## One place, many houses
+# boreale-site
+
+The Python package, CSS, scripts and CI workflow that [boreale.dev](https://boreale.dev/?utm_source=github&utm_medium=readme) and the projects' sites share. Each site includes it as a git submodule and keeps its own pages, texts, `site.css` and `site.js`. Static HTML, no framework.
+
+It is written for Boréale's sites, with their names and marks in it; the code can be reused under its [licence](LICENSE).
+
+[Reference](docs/reference.md) · [Page design](docs/design.md) · [Changelog](CHANGELOG.md)
+
+## What it provides
+
+- **Page frame**: header menu, footer, language picker, light and dark themes, styles, fonts.
+- **Scenes**: the inline SVG landscape of each home page, with its seasonal variants.
+- **i18n**: 15 catalogs; the build fails on a missing key.
+- **Privacy**: no cookie, `no-referrer`, a Content-Security-Policy, nothing loaded from a third party but the Umami audience beacon.
+- **Checks**: links and anchors, layout from phone to desktop, WCAG 2.2 AA with axe-core.
+- **Image tools**: simulator screenshots, share images, README banners.
+- **A reusable workflow** that builds, checks and publishes to GitHub Pages.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/sites-light.webp">
-  <img src=".github/readme/sites-dark.webp" alt="Six home pages in the same landscape: PlayGuard, Home Assistant, Aurore, Atlas, Lantern and Lantern Bridge" width="100%">
+  <img src=".github/readme/sites-dark.webp" alt="Six home pages built with it: PlayGuard, Home Assistant, Aurore, Atlas, Lantern and Lantern Bridge" width="100%">
 </picture>
-
-[PlayGuard](https://guard.boreale.dev/?utm_source=github&utm_medium=readme), [Pulka](https://shelf.boreale.dev/?utm_source=github&utm_medium=readme), [Home Assistant](https://ha.boreale.dev/?utm_source=github&utm_medium=readme), [Aurore](https://aurore.boreale.dev/?utm_source=github&utm_medium=readme), [Atlas](https://atlas.boreale.dev/?utm_source=github&utm_medium=readme), [Lantern](https://lantern.boreale.dev/?utm_source=github&utm_medium=readme), its SDK and its bridge each have their own scene on the same lake. The page follows the visitor's theme: night or dawn.
-
-## What a site gets
-
-- **The landscape.** Sky, mountains and lake, drawn flat, that move a little and can be stopped, and dress up on feast days.
-- **Fifteen languages.** The menu, the detection on a first visit, and a build that stops when a text is missing.
-- **Quiet pages.** No cookie, no referrer sent, a Content-Security-Policy, fonts served by the site itself.
-- **Checks before going online.** Links and anchors, phones to desktop, and accessibility against WCAG 2.2 AA with axe.
-- **Its pictures.** Screenshots taken from the simulators, the image of a shared link, and the README's banner.
-- **One workflow** that builds, checks and publishes it.
 
 ## Use it in a site
 
@@ -51,11 +48,17 @@ catalogs = boreale.catalogs(ROOT / "site" / "i18n")       # its texts and the co
 
 The [reference](docs/reference.md#in-a-site) goes on from there. To see every piece in both themes, `python3 tools/sample_site.py sample` builds the sample pages in `sample/`.
 
-It is written for Boréale's own sites, with their names and marks in it: take ideas and code under its [licence](LICENSE), and draw your own place.
+## Test
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+The build and the unit tests need Python 3 only. The layout checks and the image tools need Playwright for Python.
 
 ## Contributing
 
-`python3 -m unittest discover -s tests` before a pull request. How a change reaches the sites, and how a site is added: [Changing it](docs/reference.md#changing-it) · [Changelog](CHANGELOG.md)
+How a change reaches the sites, and how a site is added: [Changing it](docs/reference.md#changing-it) · [Changelog](CHANGELOG.md)
 
 ## How it's made
 

@@ -386,12 +386,13 @@ that names no file is refused by the checks.
 
 GitHub shows a README on a dark or a light page, so its banner exists twice:
 `banner-dark.webp`, the scene at night, and `banner-light.webp`, at dawn, both
-with transparent rounded corners. They are the site's own scene, mark and home
-promise, drawn as the share images are.
+with transparent rounded corners. They are the site's own scene and mark, with
+one line that says what the project is (a README is read by developers: no
+slogan), drawn as the share images are.
 
 ```sh
-# a project with a site: its built pages, the promise of its home
-python3 tools/readme_banner.py <project>/.github/readme --site <built-site> --line "Let the console say stop"
+# a project with a site: its built pages
+python3 tools/readme_banner.py <project>/.github/readme --site <built-site> --line "Parental controls for the Nintendo Switch, on the console"
 # a project without one: a place of tools/readme_places.py (kit, link, shore), its name and mark
 python3 tools/readme_banner.py <project>/.github/readme --place kit --name boreale-kit --mark <mark.svg> --line "…"
 ```
@@ -401,7 +402,7 @@ Needs Playwright for Python and Pillow. The README shows them with:
 ```html
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/banner-light.webp">
-  <img src=".github/readme/banner-dark.webp" alt="PlayGuard: let the console say stop" width="100%">
+  <img src=".github/readme/banner-dark.webp" alt="PlayGuard: parental controls for the Nintendo Switch, on the console" width="760">
 </picture>
 ```
 
