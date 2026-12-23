@@ -20,7 +20,8 @@ pages, texts, `site.css` and `site.js`.
 | `assets/chrome.css`, `assets/chrome.js` | v4's page chrome, PlayGuard's look: the header, the sky, the container and the sections' rhythm, buttons, the pill, the card, the footer (below). Loaded after `boreale.css`; a site that does not load them is untouched. |
 | `assets/landscape.css`, `boreale_site/landscape.py` | The landscape: the look that replaces the v4 chrome, site after site, with a night and a dawn theme (below). A page that keeps `chrome.css` is untouched. |
 | `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page in the v4 chrome, `landscape/` and `parts/` in the landscape, in the fifteen languages) built with the helpers. Not copied to a site. |
-| `assets/landscape/`, `tools/draw_landscape.py` | The landscape's sky, mountains and lake, at night and at dawn, and what draws them. |
+| `assets/landscape/`, `tools/draw_landscape.py` | The landscape's sky, mountains and lake, at night and at dawn, what moves in them, and what draws them. |
+| `assets/landscape.js` | What moves in a home page's scene, and the button that stops it. `chrome.js` loads it, once the page is there. |
 | `docs/design.md` | How to compose a site in the landscape: the guide of whoever builds or edits one. |
 | `tools/share_images.py`, `tools/social/` | The picture shown for a link to a site, in each language, drawn from the site's own scene (below). |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
@@ -264,7 +265,7 @@ Both looks are served until every site has moved; then `chrome.css` goes.
   `ground` replaces the common land (`landscape.shore(250, 1190)`) by one or more others: two banks for a bridge.
   `words` are texts (`s-text`), not mirrored. `label` says what the picture shows, translated: the scene is one image to a
   screen reader, its words included.
-- **To draw it**: `landscape.pine(x, height)`, `landscape.glow(x, y, radius)` (the light of a window, before it), `landscape.shore(start, stop)`,
+- **To draw it**: `landscape.pine(x, height)`, `landscape.glow(x, y, radius)` (the light of a window, before it), `landscape.smoke(x, y)` (over a chimney, before it), `landscape.shore(start, stop)`,
   and the classes that follow the theme: `s-build`, `s-build-2`, `s-window`, `s-land`, `s-water`, `s-glint`, `s-steel` (fills), `s-line`
   (a stroke of steel), `s-text`. No `style=""` and no id starting with `s-`. The scene goes up behind the end of the hero by
   `--scene-rise` (0.34 of its height): what is drawn above y=225 meets the text; a site that draws higher sets a smaller
@@ -291,8 +292,14 @@ Both looks are served until every site has moved; then `chrome.css` goes.
 - **Tokens**: `--bg`, `--surface`, `--text`, `--muted`, `--line`, `--edge`, `--link`, `--accent`, `--action`, `--ground`, `--round`, `--round-card`,
   `--round-small`; a site's own colour takes both values, the light one in `@media (prefers-color-scheme: light)`. The brand's `--snow`,
   `--night`, `--abyss`... do not follow the theme: not for a page's text.
-- **Motion**: the light comes up once at the opening, a menu settles under its button, nothing else moves by itself, and nothing at
-  all with `prefers-reduced-motion`.
+- **Motion**: the light comes up once at the opening, a menu settles under its button, the home page's scene is alive, nothing else moves
+  by itself, and nothing at all with `prefers-reduced-motion`.
+- **The scene alive** (`landscape.js`, 6 KB and a picture of 19 to 30 KB, fetched after the page's load): a canvas over the picture draws the same one,
+  its first frame identical, its curtains, clouds and water moving a little (`assets/landscape/*-moves.webp` says what moves and where). 30 frames a
+  second at most, never sharper than the picture. The place's own details are CSS under `.scene.live`: `.s-flame` on a group (a light that
+  wavers), `landscape.smoke()`, or the site's ([What moves](docs/design.md#what-moves)). The button (`chrome_pause`, `chrome_play`, on `landscape.header()`) and
+  the scene out of view or the page hidden give the scene `.held`, which pauses them all; the choice is not kept, as nothing is stored. No canvas
+  where a processor would have to draw it, where the visitor saves data, or once the device cannot follow: the picture stays still, the details go on.
 - **Checks**: `check.pages(..., chrome=True)` takes either look, one to a page; `tools/chrome_layout.py` measures the landscape's header and the
   space over a section (80 to 144px). `tests/test_landscape.py` holds both themes' contrasts to WCAG AA.
 

@@ -127,6 +127,21 @@ class Pieces(unittest.TestCase):
         self.assertNotIn("style=", out)
         self.assertLess(len(out.encode()), 3_000)
 
+    def test_what_moves(self):
+        smoke = landscape.smoke(500, 300)
+        self.assertEqual(len(ElementTree.fromstring(smoke)), 3)
+        script = (ROOT / "assets" / "landscape.js").read_text(encoding="utf-8")
+        for kept in ("localStorage", "sessionStorage", "cookie"):  # the pause is not remembered: the sites' privacy page says so
+            self.assertNotIn(kept, script)
+        # Whatever a site moves is under .live, which a visitor who asked for less motion never gets, and stops under .held.
+        for rule in re.findall(r"([^{}]*)\{[^{}]*animation:\s*s-(?:flame|smoke)", CSS):
+            self.assertIn(".scene.live", rule)
+        self.assertRegex(CSS, r"\.scene\.held \*[^{]*\{ animation-play-state: paused !important; \}")
+        for light in ("night", "dawn"):
+            self.assertLess((ROOT / "assets" / "landscape" / f"{light}-moves.webp").stat().st_size, 40_000)
+        out = landscape.header(SITE, "fr", CATALOG, "../", "", links=[])
+        self.assertRegex(out, r'<header class="top" data-pause="[^"]+" data-play="[^"]+">')
+
     def test_scene_choices(self):
         out = landscape.scene("<g/>", "x", ground='<path id="banks"/>', phone='<g id="near"/>', css="high", words='<text id="w"/>')
         self.assertNotIn(landscape.shore(250, 1190), out)

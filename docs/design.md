@@ -12,7 +12,7 @@ Someone opens the page on a phone, in the evening, and knows within five seconds
 and what to press. The wide sky, the light and the lake make the impression; everything else is calm.
 
 1. **One idea to a screen.** If a section needs "and" to be named, it is two sections, or one of them goes.
-2. **The scene is the only spectacle.** No second gradient, glow, animation or illustration competes with it.
+2. **The scene is the only spectacle**, and the only thing that moves. No second gradient, glow, animation or illustration competes with it.
 3. **Clear before clever.** A visitor who reads only the titles, in order, has understood the project.
 4. **Real things, shown.** A screenshot of the app beats a paragraph, and a drawing of an app is never passed off as one.
 5. **Nothing unfinished.** An empty column, a link that leads nowhere, a title with one word on its last line: fix it or remove it.
@@ -70,6 +70,23 @@ Not by another accent colour, another font, or another shape of button.
 - Words in the drawing only if it cannot be understood without them; then in `words=`, translated, five at most.
 - `label` says what is seen, in one sentence, in each language.
 
+### What moves
+
+The picture is alive, like a landscape one looks at: slowly enough that a visitor who reads does not notice, and one who
+stops does. The library moves what all the sites share (the aurora's curtains and the stars, or the clouds and the
+sun; the lake; a little snow at night). A site moves **one thing of its own place**, two at most:
+
+- it tells what the project does (the load that crosses the bridge, the news that goes up to the box), or it is simply the
+  place living (a flame, smoke, a lantern in the wind: `s-flame` and `landscape.smoke()` are ready);
+- it is slow, small and rare: five seconds or more to a cycle, nothing that blinks, bounces, spins or crosses the text;
+- its rules are under `.scene.live` in `site.css`, and the drawing is whole without them: that is what a visitor who
+  asked for less motion, a share image and a printed page show;
+- it moves `transform` and `opacity` only, which the graphics card does by itself. A colour, a dash or a path that changes
+  has a phone draw the scene again at each frame.
+
+Do not write a script for it, nor stop it by hand: the button on the lake, the page out of view and the visitor's own
+setting stop everything in the scene.
+
 ## Writing
 
 - Speak to the visitor about what they get: "Set a time for each day", not "Daily limit management module".
@@ -96,7 +113,7 @@ Not by another accent colour, another font, or another shape of button.
 - A colour written by hand: use the tokens, or both themes will not hold. `--snow`, `--night` and the brand's others do not follow the theme.
 - Cards inside cards, a frame around a screenshot that has one, a line between two sections already apart.
 - Text over the scene's lower half, or a place drawn so high that it meets the text.
-- Sections that appear as one scrolls, things that move by themselves, a video that starts alone.
+- Sections that appear as one scrolls, things that move by themselves outside the scene, a video that starts alone.
 - A carousel: one thing at a time behind arrows. A phone's row to swipe is another thing: nothing moves by itself, the next one shows.
 - Rules in `site.css` that restyle `.top`, `.footer`, `.button`, `.hero` or `h1`-`h3`. If the look lacks something, add it here.
 - Two main buttons side by side: one is `.primary`, the other is not.
@@ -130,4 +147,5 @@ at night and at dawn, in English, French, German and Japanese. Look at the pictu
 **Themes, reach, speed**
 - [ ] Both themes: each screenshot in its own, each drawing readable, no colour that belongs to the other.
 - [ ] `tools/site_layout.py` with axe and `tools/chrome_layout.py --languages` find nothing; the page holds at 200% zoom and with less motion asked.
+- [ ] What moves in the scene: seen for a minute, it does not pull the eye from the title; its button stops all of it, and starts it again.
 - [ ] On a simulated phone, the main content is there within 1.5s and nothing moves once placed (CLS under 0.05).

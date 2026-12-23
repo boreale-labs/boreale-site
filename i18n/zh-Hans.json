@@ -19,6 +19,8 @@
   "sites_ha": "Home Assistant 中的自制软件",
   "chrome_skip": "跳到正文",
   "chrome_menu": "菜单",
+  "chrome_pause": "暂停动画",
+  "chrome_play": "播放动画",
   "chrome_legal": "隐私与法律声明",
   "chrome_support": "支持本项目",
   "chrome_part_of": "Boréale 项目",

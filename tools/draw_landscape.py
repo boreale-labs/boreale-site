@@ -12,6 +12,11 @@ frame is the scene's drawing, larger (LEFT, TOP and SIZE below, in its
 units): landscape.css places it by the same numbers. Its top row is
 landscape.css's --sky-1 and its last one --bg, which it melts into.
 
+<light>-moves.webp is what assets/landscape.js moves in it, above the water
+only: the curtains alone (the clouds, at dawn), and under them where the sky
+is open, white, down to the mountains. The first part is kept as its square
+root, which leaves its faint ends smooth.
+
 numpy and Pillow are needed.
 """
 import sys
@@ -24,6 +29,7 @@ from PIL import Image
 LEFT, TOP, SIZE = -560, -420, (2560, 1080)
 SHORE = 494                          # where the water starts
 PHONE = (320, 800)                   # a phone's part: from x, so wide
+MOVES = (960, 686)                   # what moves, in pixels: two parts of 2560 by 914 units
 WIDTH, HEIGHT = SIZE
 WATER = SHORE - TOP
 X = np.arange(WIDTH, dtype=np.float32) + LEFT
@@ -136,6 +142,7 @@ LIGHTS = {
 
 
 def draw(name):
+    """The picture, and what moves in it over where the sky is open."""
     light = LIGHTS[name]
     night = name == "night"
     down = np.clip(np.arange(HEIGHT) / WATER, 0, 1)
@@ -143,6 +150,7 @@ def draw(name):
     colours = np.array([rgb(c) for _, c in light["sky"]])
     out = np.stack([np.interp(down, stops, colours[:, k]) for k in range(3)], -1)[:, None, :].repeat(WIDTH, 1).astype(np.float32)
     fade = smooth(0.02, 0.22, down)[:, None]  # the top stays the page's own sky
+    ridges = np.full(WIDTH, float(SHORE), np.float32)  # where the sky ends
 
     if night:
         stars = np.zeros((HEIGHT, WIDTH), np.float32)
@@ -162,6 +170,7 @@ def draw(name):
         quiet = 0.62 - 0.24 * np.exp(-((X - 720) / 470) ** 4)[None, :]
         quiet = quiet + (1 - quiet) * smooth(150, 300, Y)[:, None]
         green, ice, violet = rgb("#19f5c1"), rgb("#2fb4ff"), rgb("#8a5cff")
+        dark = np.ones_like(out)  # what the curtains leave of the dark
         for seed, base, swing, height, folds, shift, power in ((3, 292, 40, 84, 96, -84, 0.40), (21, 196, 34, 104, 120, 60, 0.17),
                                                                (40, 96, 26, 120, 130, -30, 0.06)):
             glow, high = curtain(seed, base, swing, height, folds, shift)
@@ -169,7 +178,10 @@ def draw(name):
             low = green * (1 - across[..., None]) + ice * across[..., None]
             tint = low * (1 - high[..., None]) + violet * high[..., None]
             glow = (1 - np.exp(-glow * power)) * quiet
-            out = 1 - (1 - np.clip(out, 0, 1)) * (1 - np.clip(glow * fade, 0, 1)[..., None] * tint * 0.92)
+            veil = 1 - np.clip(glow * fade, 0, 1)[..., None] * tint * 0.92
+            out = 1 - (1 - np.clip(out, 0, 1)) * veil
+            dark *= veil
+        moves = 1 - dark
     else:
         d = np.hypot((X[None, :] - 905) / 1.5, Y[:, None] - 402)
         out += (np.exp(-(d / 250) ** 1.3) * 0.20)[..., None] * rgb("#ffc79a")
@@ -177,6 +189,7 @@ def draw(name):
         streaks = smooth(0.52, 0.78, noise2(5, 620, 44, 5)) * smooth(0.14, 0.42, down)[:, None] * (1 - smooth(0.86, 1, down)[:, None])
         out = out * (1 - streaks[..., None] * 0.5) + rgb("#fff3ef") * streaks[..., None] * 0.5
         out = np.clip(out, 0, 1)
+        moves = streaks[..., None].repeat(3, 2)
 
     # The mountains, from the farthest: each darker, over the mist of the last.
     layers = [(100, 268, 430, 0.34), (209, 214, 360, 0.56), (319, 150, 300, 0.72), (433, 88, 240, 0.82)]
@@ -185,6 +198,7 @@ def draw(name):
         top = ridge(seed, height, period, opening)
         depth = k / (len(layers) - 1)
         body = rgb(light["far"]) * (1 - depth) + rgb(light["near"]) * depth
+        ridges = np.minimum(ridges, top)
         below = Y[:, None] - top[None, :]
         cover = np.clip(below + 0.5, 0, 1)
         # Its faces: the relief read along the slope, so that the spurs run down from the crest.
@@ -195,7 +209,9 @@ def draw(name):
         haze = smooth(0.15, 1.0, np.clip(below / (SHORE - top)[None, :].clip(1), 0, 1)) * light["mist_light"] * (1 - depth * 0.62)
         shade = shade * (1 - haze[..., None]) + rgb(light["mist"]) * haze[..., None]
         out = out * (1 - cover[..., None]) + shade * cover[..., None]
-    trees = np.clip(Y[:, None] - forest(9, 58, 0.72)[None, :] + 0.5, 0, 1)[..., None]
+    wood = forest(9, 58, 0.72)
+    ridges = np.minimum(ridges, wood)
+    trees = np.clip(Y[:, None] - wood[None, :] + 0.5, 0, 1)[..., None]
     out = out * (1 - trees) + rgb(light["wood"]) * trees
 
     # The lake: what is over it, upside down, drawn out by the ripples.
@@ -214,16 +230,22 @@ def draw(name):
     # A grain under what the eye sees, against the bands of a slow gradient.
     grain = np.random.default_rng(1).normal(0, 0.0045, (HEIGHT, WIDTH, 1)).astype(np.float32)
     keep = (smooth(0.0, 0.06, down) * (1 - smooth(HEIGHT - 60, HEIGHT - 8, np.arange(HEIGHT))))[:, None, None]
-    return (np.clip(out + grain * keep, 0, 1) * 255 + 0.5).astype(np.uint8)
+    open_sky = np.clip(ridges[None, :] - Y[:, None] + 0.5, 0, 1)[:WATER, :, None].repeat(3, 2)
+    return bytes_of(out + grain * keep), bytes_of(np.concatenate([np.sqrt(moves[:WATER]), open_sky]))
+
+
+def bytes_of(picture):
+    return (np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
 def main(out: Path):
     out.mkdir(parents=True, exist_ok=True)
     for name in LIGHTS:
-        picture = Image.fromarray(draw(name))
+        picture, moves = map(Image.fromarray, draw(name))
         picture.resize((1920, 810), Image.LANCZOS).save(out / f"{name}.webp", quality=84, method=6)
         start = PHONE[0] - LEFT
         picture.crop((start, 0, start + PHONE[1], HEIGHT)).save(out / f"{name}-phone.webp", quality=76, method=6)
+        moves.resize(MOVES, Image.LANCZOS).save(out / f"{name}-moves.webp", quality=95, method=6)
     for file in sorted(out.glob("*.webp")):
         print(f"{file.name}: {file.stat().st_size / 1024:.0f} KB")
 

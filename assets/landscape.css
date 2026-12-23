@@ -137,6 +137,9 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .s-glow-in { stop-color: var(--glow); stop-opacity: var(--glow-light); }
 .s-glow-out { stop-color: var(--glow); stop-opacity: 0; }
 .scene use { opacity: var(--mirror); }
+/* The water, once it moves (landscape.js), passes over what it mirrors: rows of gaps in the mirror. */
+.s-ripples { fill: none; stroke: #000; stroke-linecap: round; opacity: 0; transition: opacity 3s; }
+.scene.live .s-ripples { opacity: 0.6; }
 /* Words in the scene, over the sky or on the water. The drawing is smaller on
    a phone, not its words. */
 .s-text { font: 600 17px var(--body); fill: var(--text); text-anchor: middle; }
@@ -152,6 +155,32 @@ p, dd, figcaption, small { text-wrap: pretty; }
   .s-view { aspect-ratio: 800 / 1080; background-image: url("landscape/night-phone.webp"); }
 }
 @media (max-width: 480px) and (prefers-color-scheme: light) { .s-view { background-image: url("landscape/dawn-phone.webp"); } }
+/* The same picture, moving, once landscape.js has it: its first frame is the
+   still one. */
+.s-alive { position: absolute; bottom: 0; left: 0; width: 100%; opacity: 0; transition: opacity 0.6s; }
+.s-alive.shown { opacity: 1; }
+.s-alive[hidden] { display: none; }
+/* What moves in a place, a site's own (under .scene.live) or these two: a
+   light that is a flame, and smoke. All of it stops with the rest. */
+.s-smoke path { fill: none; stroke: var(--steel); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.s-smoke path:first-child { opacity: 0.13; }
+.scene.live .s-flame { animation: s-flame 6s linear infinite; }
+@keyframes s-flame { 0%, 100% { opacity: 1; } 14% { opacity: 0.82; } 22% { opacity: 0.95; } 41% { opacity: 0.76; } 55% { opacity: 1; } 68% { opacity: 0.86; } 83% { opacity: 0.94; } }
+.scene.live .s-smoke path { animation: s-smoke 9s linear infinite; }
+.scene.live .s-smoke path:nth-child(2) { animation-delay: -3s; }
+.scene.live .s-smoke path:nth-child(3) { animation-delay: -6s; }
+@keyframes s-smoke { 0% { opacity: 0; transform: translate(0, 14px); } 22% { opacity: 0.17; } 100% { opacity: 0; transform: translate(15px, -46px); } }
+.scene.held *, .scene.held::before, .scene.held::after { animation-play-state: paused !important; }
+/* The button that stops it: in the corner, on the water, or higher in the scene
+   when the water is under the screen's end: wherever something moves, it shows. */
+.s-pause { position: absolute; z-index: 3; right: calc(var(--gutter-r) - 8px); top: min(100% - 56px, 100svh - 56px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--text); cursor: pointer; }
+/* A small phone's screen ends in the hero's buttons: under them. */
+@media (max-width: 480px) and (max-height: 640px) { .s-pause { top: calc(100% - var(--scene-h) / 2); } }
+.s-pause[hidden] { display: none; }
+.s-pause::before { content: ""; grid-area: 1 / 1; width: 32px; height: 32px; border: 1px solid var(--edge); border-radius: 999px; background: color-mix(in srgb, var(--bg) 62%, transparent); transition: border-color 0.15s; }
+.s-pause::after { content: ""; grid-area: 1 / 1; width: 10px; height: 12px; border: solid currentcolor; border-width: 0 3px; }
+.s-pause.paused::after { width: 11px; margin-left: 3px; border: 0; background: currentcolor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@media (forced-colors: active) { .s-pause::after { forced-color-adjust: none; color: ButtonText; } }
 /* Any other page: the same sky, higher and quieter, gone before its text ends. */
 .sky:not(.sky-scene) { background: linear-gradient(var(--sky-1), var(--bg)); }
 .sky:not(.sky-scene)::before {
@@ -472,6 +501,7 @@ main:has(> .ground:last-child) + .footer .footer-head { padding-top: 56px; borde
 /* Only where there is a pointer: a finger's tap would leave it on. */
 @media (hover: hover) {
   a:hover { text-decoration-thickness: 2px; }
+  .s-pause:hover::before { border-color: var(--muted); }
   .nav a:not(.nav-cta):hover, .top-gh:hover, .lang-button:hover, .nav-button:hover { background: var(--hover); }
   .button:hover { border-color: var(--muted); }
   /* What acts lights up, in the aurora's green. */
@@ -502,7 +532,7 @@ main:has(> .ground:last-child) + .footer .footer-head { padding-top: 56px; borde
 
 /* Printed: the text and the screenshots. */
 @media print {
-  .top, .scene, .footer, .skip, .ground::before, .sky::before { display: none !important; }
+  .top, .scene, .s-pause, .footer, .skip, .ground::before, .sky::before { display: none !important; }
   .sky, .ground, body { background: #fff !important; color: #000; }
   .folds > [hidden] { display: block !important; content-visibility: visible; }
 }

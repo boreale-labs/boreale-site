@@ -19,6 +19,8 @@
   "sites_ha": "Ваши хоумбрю в Home Assistant",
   "chrome_skip": "К содержимому",
   "chrome_menu": "Меню",
+  "chrome_pause": "Приостановить анимацию",
+  "chrome_play": "Возобновить анимацию",
   "chrome_legal": "Конфиденциальность и правовая информация",
   "chrome_support": "Поддержать проект",
   "chrome_part_of": "Проект Boréale",

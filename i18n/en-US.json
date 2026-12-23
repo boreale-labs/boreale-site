@@ -19,6 +19,8 @@
   "sites_ha": "Your homebrews in Home Assistant",
   "chrome_skip": "Skip to content",
   "chrome_menu": "Menu",
+  "chrome_pause": "Pause the animation",
+  "chrome_play": "Play the animation",
   "chrome_legal": "Privacy and legal notice",
   "chrome_support": "Support the project",
   "chrome_part_of": "A Boréale project",

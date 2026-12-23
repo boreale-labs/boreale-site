@@ -71,7 +71,8 @@ def header(site: Site, language: str, catalog: dict, root: str, path: str, links
     Boréale's sites, the page's links, then GitHub, the languages and the call
     to action. The arguments are Site.header()'s. From 1200px down the links,
     the call to action and GitHub are a menu under a button. It follows the
-    page (assets/chrome.js), so `scroll-padding-top` is landscape.css's."""
+    page (assets/chrome.js), so `scroll-padding-top` is landscape.css's. It
+    carries the names of the scene's own button (assets/landscape.js)."""
     def link(key, href, more, css=""):
         return site.anchor(href, catalog[key], "nav", css, current=key == current, attrs=(more or [None])[0])
 
@@ -83,7 +84,8 @@ def header(site: Site, language: str, catalog: dict, root: str, path: str, links
     button = (f'<button class="nav-button" type="button" popovertarget="menu" aria-label="{attribute(catalog["chrome_menu"])}">'
               '<span aria-hidden="true"></span></button>')
     return site.links_out(
-        f'<header class="top">\n    {site.switcher(language, catalog, root, latest, brand=brand, home=home)}\n'
+        f'<header class="top" data-pause="{attribute(catalog["chrome_pause"])}" data-play="{attribute(catalog["chrome_play"])}">\n'
+        f'    {site.switcher(language, catalog, root, latest, brand=brand, home=home)}\n'
         f'    <nav class="nav" id="menu" popover aria-label="{attribute(label or site.name)}">\n      '
         + "\n      ".join(row) + (f'\n      <div class="nav-more">{menu}</div>' if menu else "") + "\n    </nav>\n"
         f'    <div class="top-end">{beside}\n    {site.languages(language, catalog, root, path)}\n    {call}{button}</div>\n  </header>')
@@ -154,10 +156,22 @@ def glow(x: float, y: float, radius: float) -> str:
     return f'<circle cx="{x}" cy="{y}" r="{radius}" fill="url(#s-glow)"/>'
 
 
+def smoke(x: float, y: float) -> str:
+    """Smoke over a chimney whose top is at `x`, `y`, drawn before it: it rises
+    where the scene moves (landscape.css, s-smoke), one wisp where it does not."""
+    wisp = f'<path d="M{x} {y}c-5-9 5-14 1-24-4-9 4-13 2-22"/>'
+    return f'<g class="s-smoke">{wisp * 3}</g>'
+
+
+# Where the water, once it moves, crosses what it mirrors: rows of dashes, thicker as they come near.
+_RIPPLES = "".join(f'<path d="M-1100 {SHORE + down}h3640" stroke-width="{thick}" stroke-dasharray="{dashes}"/>' for down, thick, dashes in (
+    (14, 1.6, "46 38 90 61"), (23, 2, "70 52 34 47 120 66"), (33, 2.6, "38 57 104 45 62 71"), (45, 3.2, "96 60 52 84"),
+    (59, 4, "60 78 130 57 44 69"), (75, 5, "110 73 66 92"), (94, 6, "84 61 150 88")))
+
 _DEFS = ('<defs><radialGradient id="s-glow"><stop class="s-glow-in"/><stop class="s-glow-out" offset="1"/></radialGradient>'
          '<linearGradient id="s-deep" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
          f'<mask id="s-water" maskUnits="userSpaceOnUse" x="-1100" y="{SHORE}" width="3640" height="150">'
-         f'<path fill="url(#s-deep)" d="M-1100 {SHORE + 4}h3640v146h-3640z"/></mask></defs>')
+         f'<path fill="url(#s-deep)" d="M-1100 {SHORE + 4}h3640v146h-3640z"/><g class="s-ripples">{_RIPPLES}</g></mask></defs>')
 
 
 def scene(place: str, label: str, ground: str = None, phone: str = None, words: str = "", css: str = "") -> str:

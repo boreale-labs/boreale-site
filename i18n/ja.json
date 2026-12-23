@@ -19,6 +19,8 @@
   "sites_ha": "Home Assistant の中の自作ソフト",
   "chrome_skip": "本文へ移動",
   "chrome_menu": "メニュー",
+  "chrome_pause": "アニメーションを一時停止",
+  "chrome_play": "アニメーションを再生",
   "chrome_legal": "プライバシーと法的情報",
   "chrome_support": "プロジェクトを支援",
   "chrome_part_of": "Boréale のプロジェクト",
