@@ -182,6 +182,19 @@ class Pieces(unittest.TestCase):
     def test_rows(self):
         self.assertEqual(landscape.rows([("A", "one")]), '<dl class="rows"><div><dt>A</dt><dd>one</dd></div></dl>')
 
+    def test_what_a_phone_shows_in_less_height(self):
+        for piece, ways in ((landscape.rows, ("swipe", "fold")), (landscape.steps, ("fold",)), (landscape.facts, ("swipe",))):
+            for way in ways:
+                self.assertRegex(piece([("A", "one")], phone=way), rf'^<[a-z]+ class="{piece.__name__} {way}">')
+            with self.assertRaises(ValueError):
+                piece([("A", "one")], phone="carousel")
+        linked = [('<a href="docs/">A</a>', "one")]
+        self.assertIn("swipe", landscape.rows(linked, phone="swipe"))
+        with self.assertRaises(ValueError):  # a link in a button
+            landscape.rows(linked, phone="fold")
+        # A generator is read once.
+        self.assertIn("<dt>A</dt>", landscape.rows(((name, "one") for name in "A"), phone="fold"))
+
 
 class Pages(unittest.TestCase):
     def setUp(self):

@@ -218,17 +218,31 @@ def shot(light: str, alt: str, width: int, height: int, dark: str = None, captio
             f'<img src="{light}" alt="{attribute(alt)}" width="{width}" height="{height}"{loading}></picture></div>{line}</figure>')
 
 
-def rows(items) -> str:
-    """A list of names and what each is: [(name, text)], one to a row."""
-    return '<dl class="rows">' + "".join(f"<div><dt>{name}</dt><dd>{text}</dd></div>" for name, text in items) + "</dl>"
+def rows(items, phone: str = "") -> str:
+    """A list of names and what each is: [(name, text)], one to a row.
+
+    phone          how a phone shows a long one: "swipe", one row to swipe through, or "fold", each name opening its text
+                   (no link in the names then)."""
+    if phone not in ("", "swipe", "fold"):
+        raise ValueError(f"rows: no {phone} on a phone")
+    items = list(items)
+    if phone == "fold" and any("<a " in name for name, _ in items):
+        raise ValueError("rows: a name that is a button cannot hold a link")
+    return f'<dl class="rows{" " + phone if phone else ""}">' + "".join(f"<div><dt>{name}</dt><dd>{text}</dd></div>" for name, text in items) + "</dl>"
 
 
-def steps(items) -> str:
-    """What to do, in order: [(title, text)], numbered by the page."""
-    return '<ol class="steps">' + "".join(f"<li><h3>{title}</h3><p>{text}</p></li>" for title, text in items) + "</ol>"
+def steps(items, phone: str = "") -> str:
+    """What to do, in order: [(title, text)], numbered by the page. phone="fold": on a phone, each title opens its text."""
+    if phone not in ("", "fold"):
+        raise ValueError(f"steps: no {phone} on a phone")
+    return f'<ol class="steps{" " + phone if phone else ""}">' + "".join(f"<li><h3>{title}</h3><p>{text}</p></li>" for title, text in items) + "</ol>"
 
 
-def facts(items) -> str:
+def facts(items, phone: str = "") -> str:
     """The few things to know at once, right under the scene: [(name, text)],
-    three or four, a couple of words then a short line."""
-    return '<dl class="facts">' + "".join(f"<div><dt>{name}</dt><dd>{text}</dd></div>" for name, text in items) + "</dl>"
+    three or four, a couple of words then a short line. phone="swipe": on a
+    phone, one row to swipe through; not for those under the scene, which say
+    whether it is for you."""
+    if phone not in ("", "swipe"):
+        raise ValueError(f"facts: no {phone} on a phone")
+    return f'<dl class="facts{" " + phone if phone else ""}">' + "".join(f"<div><dt>{name}</dt><dd>{text}</dd></div>" for name, text in items) + "</dl>"
