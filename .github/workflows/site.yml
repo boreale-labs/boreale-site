@@ -142,6 +142,10 @@ on:
         description: "--jobs: pages open at once; 0 is the check's own (6)."
         type: number
         default: 0
+      browsers:
+        description: "--browser: the browsers the pages are opened in, `[\"chromium\", \"firefox\", \"webkit\"]`; axe in the first one only."
+        type: string
+        default: '["chromium"]'
       layout_timeout_minutes:
         description: "The layout check's timeout, apart from installing its browser."
         type: number
@@ -318,21 +322,27 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/.cache/playwright-venv
-          key: playwright-${{ inputs.runs_on }}-${{ env.PLAYWRIGHT_VERSION }}
+          key: playwright-${{ inputs.runs_on }}-${{ env.PLAYWRIGHT_VERSION }}-${{ join(fromJSON(inputs.browsers), '-') }}
       # Its system packages and the browser first, apart: a slow Ubuntu mirror
       # can take minutes over the fonts alone, which is not the check's time.
       # Chromium's headless shell alone: it is what a headless launch uses.
       - name: Playwright
         if: inputs.layout
         timeout-minutes: 20
+        env:
+          BROWSERS: ${{ join(fromJSON(inputs.browsers), ' ') }}
         run: |
+          read -ra browsers <<< "$BROWSERS"
+          for browser in "${browsers[@]}"; do
+            case "$browser" in chromium|firefox|webkit) ;; *) echo "::error::browsers: $browser is not chromium, firefox or webkit"; exit 1 ;; esac
+          done
           venv="$HOME/.cache/playwright-venv"
           if [ ! -x "$venv/bin/python" ]; then
             python3 -m venv "$venv"
             "$venv/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
           fi
-          sudo "$venv/bin/python" -m playwright install-deps chromium
-          "$venv/bin/python" -m playwright install --only-shell chromium
+          sudo "$venv/bin/python" -m playwright install-deps "${browsers[@]}"
+          "$venv/bin/python" -m playwright install --only-shell "${browsers[@]}"
       # axe.min.js alone, read out of the package by Python rather than tar.
       - name: axe-core
         if: inputs.layout
@@ -358,6 +368,7 @@ jobs:
           WIDE: ${{ inputs.wide }}
           AXE_ENGLISH: ${{ inputs.axe_english }}
           JOBS: ${{ inputs.jobs }}
+          BROWSERS: ${{ inputs.browsers }}
         run: |
           export SITE_AXE="$RUNNER_TEMP/axe.min.js"
           export VENV="$HOME/.cache/playwright-venv"
@@ -381,6 +392,10 @@ jobs:
               args.append("--axe-english")
           if os.environ["JOBS"] not in ("", "0"):
               args += ["--jobs", os.environ["JOBS"]]
+          # Only when asked for: the caller's submodule may be older than the option.
+          if strings("BROWSERS") not in ([], ["chromium"]):
+              for browser in strings("BROWSERS"):
+                  args += ["--browser", browser]
           python = os.environ["VENV"] + "/bin/python"
           os.execv(python, [python, "-u", os.environ["LIBRARY"] + "/tools/site_layout.py", os.environ["DIRECTORY"], *args])
           PY
