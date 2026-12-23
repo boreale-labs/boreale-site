@@ -176,7 +176,7 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .scene { --f-red: #e0525c; --f-gold: #f2bd63; --f-teal: #3fc9b0; --f-violet: #9b7bf0; --f-blue: #4f8ff0; --f-rose: #ff8fae; --f-fir: #17513f; --f-shade: #16294a; --f-snow: #eaf1fb; --f-skin: #f0c39c; --f-crust: #a8682f; --f-orange: #f09a3e; --f-warm: #ffe2ae; --f-needle-1: #0a2622; --f-needle-2: #14493a; --f-needle-3: #226b50; --f-far: #0b1a35; --f-roof: #8fa9cf; }
 @media (prefers-color-scheme: light) { .scene { --f-fir: #2c6b57; --f-needle-1: #1f5548; --f-needle-2: #2f7560; --f-needle-3: #4b9a7e; --f-far: #6275ab; --f-roof: #f4f3fb; --f-warm: #fff0c4; --f-gold: #e6a63f; } }
 .f-red { fill: var(--f-red); } .f-gold { fill: var(--f-gold); } .f-teal { fill: var(--f-teal); } .f-violet { fill: var(--f-violet); } .f-blue { fill: var(--f-blue); } .f-rose { fill: var(--f-rose); }
-.f-fir { fill: var(--f-fir); } .f-shade { fill: var(--f-shade); } .f-snow, .f-rice { fill: var(--f-snow); } .f-skin { fill: var(--f-skin); } .f-crust { fill: var(--f-crust); } .f-orange { fill: var(--f-orange); } .f-warm { fill: var(--f-warm); }
+.f-fir { fill: var(--f-fir); } .f-shade { fill: var(--f-shade); } .f-snow { fill: var(--f-snow); } .f-skin { fill: var(--f-skin); } .f-crust { fill: var(--f-crust); } .f-orange { fill: var(--f-orange); } .f-warm { fill: var(--f-warm); }
 .f-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .f-dark { stroke: var(--build); } .f-red-line { stroke: var(--f-red); } .f-gold-line { stroke: var(--f-gold); } .f-teal-line { stroke: var(--f-teal); } .f-violet-line { stroke: var(--f-violet); } .f-blue-line { stroke: var(--f-blue); } .f-rose-line { stroke: var(--f-rose); }
 .f-fir-line { stroke: var(--f-fir); } .f-skin-line { stroke: var(--f-skin); } .f-crust-line { stroke: var(--f-crust); }
@@ -198,6 +198,19 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .f-glint { fill: #fff; opacity: 0.75; }
 .f-moonrise { transform: translate(var(--feast-moon-x, 1186px), var(--feast-moon-y, 256px)); }
 .f-halo { fill: url(#f-halo); } .f-moon { fill: url(#f-moon); } .f-seas { fill: #cdb27c; opacity: 0.24; }
+.f-large > * { transform: scale(1.45); }
+.f-harvest .f-moon { fill: #f3a24e; } .f-harvest .f-seas { fill: #b5561f; opacity: 0.35; }
+/* The rest of the year (feasts-year.js). */
+.scene { --f-petal: #ffd3df; --f-leaf: #4da56b; --f-ember: #c8562a; --f-wine: #8f2436; --f-plum: #3d2563; --f-crepe: #f6cf8d; --f-rice: #fbf3e2; }
+.f-petal { fill: var(--f-petal); } .f-leaf { fill: var(--f-leaf); } .f-ember { fill: var(--f-ember); } .f-wine { fill: var(--f-wine); } .f-plum { fill: var(--f-plum); } .f-crepe { fill: var(--f-crepe); } .f-rice { fill: var(--f-rice); } .f-green { fill: #7df0c8; } .f-dark-fill { fill: #151027; }
+.f-leaf-line { stroke: var(--f-leaf); } .f-ember-line { stroke: var(--f-ember); } .f-wine-line { stroke: var(--f-wine); } .f-crepe-line { stroke: var(--f-crepe); } .f-rice-line, .f-snow-line { stroke: var(--f-rice); } .f-shade-line { stroke: var(--f-shade); } .f-orange-line { stroke: var(--f-orange); } .f-glint-line { stroke: #fff; opacity: 0.6; }
+.f-soft { opacity: 0.55; } .f-under { filter: brightness(.72); }
+.scene.live .f-flip { animation: f-flip 5s cubic-bezier(.3, 0, .7, 1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes f-flip { 0%, 55%, 100% { transform: translateY(24px); } 78% { transform: translateY(-9px) rotate(180deg); } 99.9% { transform: translateY(24px) rotate(360deg); } }
+.scene.live .f-wind { animation: f-wind 3.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left center; }
+@keyframes f-wind { from { transform: skewY(-3deg); } to { transform: skewY(6deg) scaleX(.95); } }
+.scene.live .f-ring { animation: f-ring 1.8s ease-in-out infinite alternate; transform-origin: 0 -20px; }
+@keyframes f-ring { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @media (max-width: 760px) { .f-moonrise { transform: translate(880px, 262px); } }
 @media (prefers-color-scheme: light) { .f-moonrise { display: none; } }
 /* The button that stops it: in the corner, on the water, or higher in the scene

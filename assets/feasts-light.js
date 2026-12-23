@@ -29,7 +29,7 @@
     node.setAttribute('aria-hidden', 'true');
     return node;
   }
-  const front = canvas('f-front'), back = feast.fireworks || feast.moon || feast.guide || flyer ? canvas('f-back') : null;
+  const front = canvas('f-front'), back = feast.fireworks || feast.moon || feast.guide || feast.year || flyer ? canvas('f-back') : null;
   const near = front.getContext('2d'), far = back && back.getContext('2d');
   scene.append(front);
   if (back) drawing.before(back);
@@ -41,7 +41,7 @@
   // ---- A light: a bright heart in a wide halo, drawn once in each colour.
   const COLOURS = {
     warm: ['255,214,140', '255,190,92'], star: ['255,232,176', '255,205,110'], gold: ['255,205,110', '240,168,60'], snow: ['255,255,255', '255,255,255'],
-    red: ['255,110,110', '226,60,76'], teal: ['110,240,214', '30,176,152'], violet: ['190,160,255', '124,88,232'], rose: ['255,160,190', '236,84,128'], blue: ['140,190,255', '64,120,236'],
+    red: ['255,110,110', '226,60,76'], teal: ['110,240,214', '30,176,152'], violet: ['190,160,255', '124,88,232'], rose: ['255,160,190', '236,84,128'], blue: ['140,190,255', '64,120,236'], fire: ['255,150,60', '255,130,40'], mist: ['196,178,236', '255,255,255'], leaf: ['200,255,130', '120,190,60'],
   };
   const made = new Map();
   function sprite(kind) {
@@ -51,7 +51,7 @@
     node.width = node.height = size;
     const c = node.getContext('2d'), g = c.createRadialGradient(half, half, 0, half, half, half);
     const rgb = COLOURS[kind][day.matches ? 1 : 0];
-    if (kind === 'snow') [[0, 1], [0.35, 0.85], [0.7, 0.28], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(${rgb},${a})`));
+    if (kind === 'snow' || kind === 'mist') [[0, 1], [0.35, 0.85], [0.7, 0.28], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(${rgb},${a})`));
     else {
       g.addColorStop(0, 'rgba(255,255,255,1)');
       g.addColorStop(0.07, 'rgba(255,250,235,.95)');
@@ -173,7 +173,7 @@
       const x = left + at.x * unit, y = above + at.y * unit;
       flyer.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${angle.toFixed(4)}rad) translate(${-80 * unit * SCALE}px, ${-70 * unit * SCALE}px)`;
     }
-    if (feast.sky === 'cranes') return;
+    if (!['sleigh', 'troika', 'befana', 'bells'].includes(feast.sky)) return;
     ribbon(turn);
     dust(turn);
   }
@@ -181,10 +181,12 @@
   // ---- The lanterns on the lake: paper around a flame, carried slowly, smaller as they are far.
   const LANTERNS = Array.from({ length: 13 }, (_, i) => ({ x: some(i + 50) * 1700 - 130, deep: ((i * 0.618) % 1) ** 1.25, turn: some(i + 9) })).sort((a, b) => a.deep - b.deep);
   function lanterns(t) {
+    // Those further than the boat pass behind it: they go out there, and come back.
+    const boat = scene.querySelector('.f-boat'), m = boat && boat.getCTM(), bx = m && m.e / m.a, by = m && m.f / m.d;
     for (const { x: from, deep, turn } of LANTERNS) {
       const size = 0.6 + deep * 1.35, y = SHORE + 12 + lake + deep * (112 - lake) + Math.sin(t * 0.7 + turn * TAU) * 0.8 * size;
       const x = -130 + (((from + 130 + t * (1.2 + 2.2 * deep)) % 1700) + 1700) % 1700, w = 5 * size, h = 11.5 * size;
-      const edge = clamp((x + 130) / 60) * clamp((1570 - x) / 60), born = ease((t - 0.9 - turn * 1.4) / 1.2) * edge;
+      const edge = clamp((x + 130) / 60) * clamp((1570 - x) / 60), hidden = m && y < by + 5 && y > by - 90 ? clamp((Math.abs(x - bx) - 82) / 22) : 1, born = ease((t - 0.9 - turn * 1.4) / 1.2) * edge * hidden;
       if (!born) continue;
       const flame = 0.86 + 0.14 * Math.sin(t * 2.3 + turn * 40) * Math.sin(t * 3.7 + turn * 9);
       wake(near, 'warm', x, y, 15 * size, 34 * size, 0.7 * born * flame, t + turn * 9);
@@ -330,8 +332,11 @@
     }
   }
 
+  // ---- What moves in the air the rest of the year (feasts-year.js).
+  const air = feast.year && window.boreale_year.light({ feast, some, clamp, ease, shine, wake, veil, near, far, scene, day, SHORE, BOTTOM, TAU, view: () => ({ start, span, unit, sharp, names }) });
+
   // ---- The frame. In the drawing's units: `unit` pixels each, from `start`, `span` of them across.
-  let unit = 1, start = 0, span = 1440, left = 0, above = 0, sharp = 1, limit = 1.75;
+  let unit = 1, start = 0, span = 1440, left = 0, above = 0, sharp = 1, limit = 1.75, names = [];
   function size() {
     const box = scene.getBoundingClientRect(), inner = drawing.getBoundingClientRect();
     unit = inner.height / 660;
@@ -345,6 +350,9 @@
       node.width = Math.round(box.width * sharp);
       node.height = Math.round(node.offsetHeight * sharp);
     }
+    // The names a site writes on its sky (boreale.dev's village): what rises goes out near them.
+    names = [...document.querySelectorAll('.sky a > strong')].map((name) => name.getBoundingClientRect()).filter((one) => one.width)
+      .map((one) => ({ x: ((one.left + one.right) / 2 - inner.left) / unit, y: ((one.top + one.bottom) / 2 - inner.top) / unit, w: one.width / unit / 2, h: one.height / unit / 2 }));
     if (flyer) { flyer.style.width = `${210 * unit * SCALE}px`; flyer.style.height = `${80 * unit * SCALE}px`; }
     for (const one of stands) one.found = false;
   }
@@ -355,7 +363,7 @@
     // Light adds to light; over the dawn it would only turn white.
     c.globalCompositeOperation = day.matches ? 'source-over' : 'lighter';
   }
-  const still = () => (feast.fireworks ? 12.2 : FIRST + ((span > 1000 ? 1150 : 850) - start + 170) / SPEED);
+  const still = () => (feast.fireworks ? 12.2 : feast.year && !flyer ? 9 : FIRST + ((span > 1000 ? 1150 : 850) - start + 170) / SPEED);
   function draw(t) {
     clean(near);
     if (far) {
@@ -363,12 +371,14 @@
       moon(t);
       if (feast.fireworks) fireworks(t);
       if (feast.guide) guide(t);
+      if (air) air.behind(t);
     }
     if (flyer) fly(t);
     pines(t);
     if (feast.lanterns) lanterns(t);
     near.globalCompositeOperation = 'source-over';
     if (feast.snow) snow(t);
+    if (air) air.before(t);
   }
 
   let clock = 0, last = 0, request = 0, frames = 0, slow = 0, tired = false;
