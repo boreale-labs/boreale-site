@@ -18,7 +18,8 @@ pages, texts, `site.css` and `site.js`.
 | `assets/` | Copied into each built site's `assets/`: the fonts (SIL Open Font License, the flags' CC-BY 4.0), each site's mark (`marks/`), Umami's tracker (`umami.js`), `lang.js`, `boreale.css` (the brand's colours and fonts, the language menu, the menu of Boréale's sites) and `boreale.js` (where the two menus open). A site that has one of them too stops the build. |
 | `boreale_site/` | Python's standard library only: the languages (English as `en-US`, the consoles' and the apps' code), flags and dates, `fill()`, the two menus, the links out and their UTM tags (`Site`, `untagged()` for Markdown served as it is), the projects' latest releases read from GitHub at build time, which also decide "coming soon" (`latest_versions()`), the common assets and catalogs; `boreale_site.check`, the checks every built site passes. |
 | `assets/chrome.css`, `assets/chrome.js` | v4's page chrome, PlayGuard's look: the header, the sky, the container and the sections' rhythm, buttons, the pill, the card, the footer (below). Loaded after `boreale.css`; a site that does not load them is untouched. |
-| `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page, in the fifteen languages) built with the helpers. Not copied to a site. |
+| `assets/landscape.css`, `boreale_site/landscape.py` | The landscape: the look that replaces the v4 chrome, site after site, with a night and a dawn theme (below). A page that keeps `chrome.css` is untouched. |
+| `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page in the v4 chrome, `landscape/` in the landscape, in the fifteen languages) built with the helpers. Not copied to a site. |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
 | `tools/site_layout.py` | Each page on phones, a tablet and a desktop (Playwright), and axe-core against WCAG 2.2 AA (below). |
 | `tools/doc_stamp.py` | Stamps a translated page of a project's `docs/` with the hash of the English page it was translated from, for the site to say when the English one has changed since. Run from the project: `python3 library/boreale-site/tools/doc_stamp.py docs/<language>/<page>.md`. |
@@ -53,7 +54,8 @@ Its template loads, in `<head>`:
 
 A page that is not dark (a simulator's light theme) loads `boreale.css` too and
 sets its own `color-scheme` and colours on `:root` after it: the two menus and
-their buttons keep the night whatever the page around them.
+their buttons keep the night whatever the page around them (but in the
+landscape, below, where they follow the theme).
 
 ### The language
 
@@ -191,6 +193,69 @@ a browser of its own).
 workflow, once the new simulator is published, `workflow_dispatch` by hand) and
 keeps the files as the artifact `shots`; the pages that show them take them
 from there.
+
+## The landscape
+
+Each site opens on a place drawn from its mark (a bridge, a sledge, a house), and
+all the places are parts of one landscape: the night in the dark theme, the dawn
+in the light one, as the visitor's system asks. A page takes this look by
+loading `landscape.css` **where `chrome.css` was**; the header, the footer, the menus
+and `chrome.js` are the same calls and the same markup. Both files are served
+until every site has moved; then `chrome.css` goes.
+
+```html
+{{theme}}                    <!-- landscape.theme(), instead of <meta name="theme-color"> -->
+<link rel="stylesheet" href="{{root}}assets/boreale.css">
+<link rel="stylesheet" href="{{root}}assets/landscape.css">
+<link rel="stylesheet" href="{{root}}assets/site.css">
+...
+{{sky}}                      <!-- landscape.sky(); another page than the home keeps site.sky() -->
+  {{header}}
+  <section class="hero">
+    <h1>…</h1>
+    <p class="lede">…</p>
+    <div class="actions"><a class="button primary" href="…">…</a><small>…</small></div>
+  </section>
+  {{scene}}                  <!-- landscape.scene(place, label) -->
+</div>
+<main id="main">
+  <section class="section split"><div class="section-head"><h2>…</h2><p>…</p></div>{{sources}}</section>
+  <section class="section"><h2>…</h2>{{statistics}}</section>
+  <div class="ground"><section class="section">…</section></div>
+</main>
+```
+
+- **`landscape.scene(place, label, relief="mountains", ground=None, phone=None, css="")`**: the
+  common stars, aurora, relief (`"mountains"` or `"hills"`) and ground, and the site's
+  `place` on them. `place` is SVG in a drawing of 1440 by 660 whose ground is at
+  `landscape.HORIZON` (486). From 940px of screen all of it shows; a phone shows its middle,
+  so what matters stands between `landscape.SAFE`'s edges (425 to 1015), or the site gives a
+  `phone` drawing (760px and under). `ground` replaces the common ground (two banks and
+  their water). `label` says what the picture shows, translated: the scene is one image
+  to a screen reader, the words in it included.
+- **Drawing it**: no colour of its own where a class has one, so that both themes work:
+  `s-build`, `s-build-2`, `s-window`, `s-land`, `s-water`, `s-glint`, `s-steel` (fills), `s-line` (a stroke
+  of steel), `s-text` (words on the ground; `s-text s-air` in the sky). No `style=""` and no id starting
+  with `s-`. The scene goes up behind the end of the hero by `--scene-rise` (0.24 of its height): what is
+  drawn above y=165 meets the text; a site that draws higher sets a smaller one, on `css`'s class.
+  A long title pushes the scene down, it never covers it.
+- **`landscape.shot(light, alt, width, height, dark=None, caption=None, phone=None, frame="", lazy=True)`**:
+  a screenshot in the visitor's theme, the only one fetched. `phone=(light, dark, width, height)` is
+  another cut for 600px and under. `frame="console"` puts it in a console's body. An empty `alt`
+  stops the build. `check.pages()` follows every file a `<picture>` names.
+- **`landscape.rows([(name, text), ...])`**: a list, a name and what it is.
+- **Classes**: `.hero`, `.lede`, `.actions` (with `<small>` beside a button), `.button` (`.primary`), `.section`
+  (`.narrow`, `.split`: title left, content right), `.section-head`, `.section-text`, `.ground` (a band that stays
+  at night in both themes), `.rows`, `.shot`, `.cards`/`.card` (plain), `.wrap`, `.footer`. Not carried over from the
+  v4 chrome: `.eyebrow`, `.pill-eyebrow`, `.band`, `.sky-home` and its canvas, the cards' glow, the reveal.
+- **Tokens**: `--bg`, `--surface`, `--text`, `--muted`, `--line`, `--link`, `--accent`, `--action`, `--ground`; a site's own
+  colour takes both values, the light one in `@media (prefers-color-scheme: light)`. The brand's `--snow`,
+  `--night`, `--abyss`... do not follow the theme: not for a page's text.
+- **Motion**: the aurora comes up once at the opening, nothing else moves by itself, and nothing at
+  all with `prefers-reduced-motion`. A site that moves something in its scene does it under
+  `@media (prefers-reduced-motion: no-preference)`.
+- **Checks**: `check.pages(..., chrome=True)` takes either look, one to a page; `tools/chrome_layout.py` measures the space over a
+  section as the landscape's (72 to 104px). `tests/test_landscape.py` holds both themes' contrasts to WCAG AA.
 
 ## The page chrome (v4)
 

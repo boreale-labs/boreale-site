@@ -28,7 +28,8 @@ tools/check_site.py:
   Boréale's sites, its row of links, its pill, its languages, at most one
   link marked aria-current in the row, one site and one language marked in
   the menus (the language of <html lang>); the footer of Site.footer(), which
-  links to every other site of sites.json; chrome.css and chrome.js loaded; no
+  links to every other site of sites.json; chrome.css or landscape.css (one look
+  to a page) and chrome.js loaded; no
   canvas#sky outside a home's sky. A site can no longer drift from the rest.
 """
 import fnmatch
@@ -109,6 +110,7 @@ class Page(HTMLParser):
         self.sky_home = False
         self.canvas = False
         self.chrome_css = False
+        self.landscape_css = False
         self.chrome_js = False
         # What the page loads at once, from the site itself: its scripts, its stylesheets, its images not set to load later.
         self.eager = []
@@ -169,6 +171,8 @@ class Page(HTMLParser):
             self.canvas = True
         if tag == "link" and a.get("rel") == "stylesheet" and (a.get("href") or "").endswith("assets/chrome.css"):
             self.chrome_css = True
+        if tag == "link" and a.get("rel") == "stylesheet" and (a.get("href") or "").endswith("assets/landscape.css"):
+            self.landscape_css = True
         if tag == "script" and (a.get("src") or "").endswith("assets/chrome.js"):
             self.chrome_js = True
 
@@ -213,6 +217,9 @@ class Page(HTMLParser):
         for name in ("href", "src", "poster"):
             if name in a:
                 self.links.append((name, a[name]))
+        # The other files a <picture> may show (the other theme's, a phone's), each as an image's.
+        if tag == "source" and a.get("srcset") and not a["srcset"].startswith("data:"):
+            self.links += [("src", one.split()[0]) for one in a["srcset"].split(",") if one.strip()]
 
     def handle_data(self, data):
         if self.in_data:
@@ -233,8 +240,12 @@ def chrome_problems(page: Page, site: Site, cta: bool = True) -> list:
     (Site.header(), Site.footer(), Site.sky()), or []."""
     problems = []
     h = page.header
-    if not page.chrome_css:
-        problems.append("assets/chrome.css is not loaded")
+    if not page.chrome_css and not page.landscape_css:
+        problems.append("neither assets/chrome.css nor assets/landscape.css is loaded")
+    if page.chrome_css and page.landscape_css:
+        problems.append("assets/chrome.css and assets/landscape.css are both loaded, a page has one look")
+    if page.landscape_css and page.canvas:
+        problems.append("canvas#sky with assets/landscape.css: its sky is landscape.sky()")
     if not page.chrome_js:
         problems.append("assets/chrome.js is not loaded")
     if page.headers != 1:

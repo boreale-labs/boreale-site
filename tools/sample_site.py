@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The library's reference pages (README.md): a sample home page and an inner
 page, built with Site.header(), Site.sky(), Site.footer() and the v4 chrome
-(assets/chrome.css, assets/chrome.js), in the fifteen languages. Not shipped
+(assets/chrome.css, assets/chrome.js), and a home page in the landscape
+(landscape/: assets/landscape.css, boreale_site/landscape.py), in the
+fifteen languages. Not shipped
 to a site: it is how the library's own tests and tools/site_layout.py see the
 chrome, and how to read what a site's template does.
 
@@ -10,14 +12,18 @@ chrome, and how to read what a site's template does.
 
 The texts are placeholders, in English in every language (the common ones,
 i18n/, are translated); the sample's look beyond the chrome is
-tools/sample/site.css, a hero and nothing else.
+tools/sample/site.css, a hero and nothing else. The landscape's page has its
+own in each language (tools/sample/landscape.json), long German words and
+Japanese lines being what its titles must hold.
 """
+import json
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import boreale_site as boreale  # noqa: E402
+from boreale_site import landscape  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 URL = "https://sample.example.org/"
@@ -125,18 +131,103 @@ def page(site, language, catalog, home, inner):
 """
 
 
+def pine(x, height):
+    """A pine on the ground, its foot at `x`."""
+    foot = landscape.HORIZON
+    tiers = "".join(f"M{x} {foot - height + height * k * .24:.0f}l{height * (.14 + .05 * k):.0f} {height * .4:.0f}h-{height * (.28 + .1 * k):.0f}z"
+                    for k in range(3))
+    return f'<path class="s-build" d="M{x - 5} {foot}v-{height * .2:.0f}h10v{height * .2:.0f}z{tiers}"/>'
+
+
+CABIN = (pine(250, 150) + pine(330, 104) + pine(540, 176) + pine(912, 142) + pine(1130, 118) + pine(1206, 170)
+         + '<path class="s-build-2" d="M612 404L724 326 836 404Z"/><path class="s-build" d="M786 344h22v44h-22z"/>'
+           '<path class="s-build" d="M632 402h184v84H632z"/><rect class="s-window" x="654" y="422" width="66" height="42" rx="3"/>'
+           '<path class="s-build" d="M685 422h4v42h-4zM654 441h66v4h-66z"/><path class="s-build-2" d="M752 424h38v62h-38z"/>'
+           '<path class="s-glint" opacity=".35" d="M560 528h210v4H560zM660 556h330v4H660zM420 582h250v4H420zM800 606h190v4H800z"/>')
+
+
+def landscape_page(site, language, catalog, own):
+    """The landscape's home page in `language`, `own` its texts."""
+    code = boreale.folder(language)
+    root, base, path = "../" * (code.count("/") + 1), "../" * (code.count("/") + 1) + code, "landscape/"
+    t = {**TEXTS, **catalog, **own}
+    header = site.header(language, catalog, root, path,
+                         links=[("nav_features", "#parts"), ("nav_docs", f"{base}inner/")],
+                         cta=("nav_try", f"{base}#install"), github="https://github.com/boreale-labs/boreale-site", label="Sample")
+    shot = landscape.shot(f"{root}assets/shot-light.svg", t["shot_alt"], 1280, 560, dark=f"{root}assets/shot-dark.svg",
+                          phone=(f"{root}assets/shot-phone-light.svg", f"{root}assets/shot-phone-dark.svg", 640, 560),
+                          caption=t["shot_caption"])
+    rows = landscape.rows([(t[k], t[f"{k}_text"]) for k in ("sky", "relief", "ground")])
+    footer = site.footer(language, catalog, root, columns=[(t["footer_project"], [(t["nav_features"], "#parts")])],
+                         about=["Free software, a sample."], fine=t["footer_fine"])
+    return f"""<!doctype html>
+<html lang="{boreale.html_lang(language)}">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{landscape.theme()}
+<title>{t['title']}</title>
+<meta name="description" content="The library's sample page.">
+{site.indexing(language, path)}
+<link rel="preload" href="{root}assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{root}assets/boreale.css">
+<link rel="stylesheet" href="{root}assets/landscape.css">
+<script src="{root}assets/lang.js"></script>
+<script src="{root}assets/boreale.js" defer></script>
+<script src="{root}assets/chrome.js" defer></script>
+{site.audience(root)}
+</head>
+<body>
+{site.skip(catalog)}
+{landscape.sky()}
+  {header}
+  <section class="hero">
+    <h1>{t['title']}</h1>
+    <p class="lede">{t['text']}</p>
+    <div class="actions"><a class="button primary" href="#parts">{t['action']}</a><small>{t['note']}</small></div>
+  </section>
+  {landscape.scene(CABIN, t['scene'])}
+</div>
+<main id="main">
+  <section class="section split" id="parts">
+    <div class="section-head"><h2>{t['list_title']}</h2><p>{t['list_text']}</p></div>
+    {rows}
+  </section>
+  <section class="section">
+    <h2>{t['shot_title']}</h2>
+    {shot}
+  </section>
+  <div class="ground"><section class="section">
+    <div class="section-head"><h2>{t['night_title']}</h2><p>{t['night_text']}</p></div>
+    <div class="actions"><a class="button primary" href="{base}inner/">{t['nav_docs']}</a><a class="button" href="#parts">{t['action']}</a></div>
+  </section></div>
+</main>
+{footer}
+</body>
+</html>
+"""
+
+
 def build(out: Path) -> boreale.Site:
     """The sample in `out`, in every language; its Site."""
     site = boreale.Site("playguard", URL)
     common = boreale.common_catalogs()
+    texts = json.loads((HERE / "sample" / "landscape.json").read_text(encoding="utf-8"))
     for language in boreale.CODES:
         catalog = {**TEXTS, **common[language]}
         for inner in (False, True):
             target = out / boreale.folder(language) / ("inner/" if inner else "") / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(site.links_out(page(site, language, catalog, not inner, inner)), encoding="utf-8")
+        target = out / boreale.folder(language) / "landscape" / "index.html"
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(site.links_out(landscape_page(site, language, catalog, texts[language])), encoding="utf-8")
     (out / "assets").mkdir(exist_ok=True)
-    shutil.copy2(HERE / "sample" / "site.css", out / "assets" / "site.css")
+    for source in ("site.css", "shot-light.svg", "shot-dark.svg", "shot-phone-light.svg", "shot-phone-dark.svg"):
+        shutil.copy2(HERE / "sample" / source, out / "assets" / source)
     boreale.copy_assets(out)
     return site
 

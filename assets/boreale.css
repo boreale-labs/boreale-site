@@ -40,7 +40,8 @@
 /* The header's two menus, their buttons included, on the night whatever
    the page around them: on a light page, or under a page's tokens
    redefined (a light reading), their own colours and the browser's dark
-   controls (scrollbars). */
+   controls (scrollbars). landscape.css alone, whose pages have both themes,
+   gives them their light ones. */
 .switch, .sites, .lang-button, .langs {
   --abyss: #0b1424;
   --night: #0e1a33;
@@ -48,6 +49,13 @@
   --snow: #e8eef7;
   --mist: #a9b6cc;
   --aurora: #00ffcc;
+  --lang-button: rgb(14 26 51 / 0.7);
+  --menu-hover: rgb(232 238 247 / 0.06);
+  --menu-here: rgb(0 255 204 / 0.08);
+  --menu-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(11 20 36 / 0.6);
+  --soon: #ffb86b; --soon-line: rgb(255 184 107 / 0.45);
+  --draft: #c4b5fd; --draft-line: rgb(196 181 253 / 0.45);
+  --preview: #7dd3fc; --preview-line: rgb(125 211 252 / 0.45);
   color-scheme: dark;
 }
 
@@ -57,7 +65,7 @@
 .settings { display: flex; }
 .lang-button {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 12px;
-  border: 1px solid var(--night-line); border-radius: 12px; background: rgb(14 26 51 / 0.7);
+  border: 1px solid var(--night-line); border-radius: 12px; background: var(--lang-button);
   color: var(--snow); font: 500 0.9375rem var(--body); cursor: pointer;
 }
 .lang-button:hover { border-color: var(--mist); }
@@ -74,13 +82,13 @@
   border: 1px solid var(--night-line); border-radius: 16px; color: var(--snow);
   background: radial-gradient(120% 80% at 0% 0%, rgb(0 255 204 / 0.08), transparent 60%),
               radial-gradient(100% 80% at 100% 100%, rgb(138 92 255 / 0.1), transparent 60%), var(--night);
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(11 20 36 / 0.6);
+  box-shadow: var(--menu-shadow);
 }
 .langs:not(:popover-open) { display: none; }
 .langs::backdrop { background: transparent; }
 .langs a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--snow); text-decoration: none; font-size: 0.9375rem; white-space: nowrap; }
-.langs a:hover, .langs a:focus-visible { background: rgb(232 238 247 / 0.06); color: var(--snow); }
-.langs a[aria-current] { background: rgb(0 255 204 / 0.08); box-shadow: inset 2px 0 0 var(--aurora); font-weight: 600; }
+.langs a:hover, .langs a:focus-visible { background: var(--menu-hover); color: var(--snow); }
+.langs a[aria-current] { background: var(--menu-here); box-shadow: inset 2px 0 0 var(--aurora); font-weight: 600; }
 /* On a phone: the button shows the flag and the language's code; the menu
    in one column where two do not fit. */
 @media (max-width: 640px) {
@@ -102,42 +110,42 @@
 .switcher { display: flex; flex-shrink: 0; align-items: center; }
 .switch {
   min-height: 44px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 12px;
-  background: transparent; color: #e8eef7; cursor: pointer; text-align: left;
+  background: transparent; color: var(--snow); cursor: pointer; text-align: left;
 }
-.switch .chevron { width: 16px; height: 16px; color: #a9b6cc; transition: transform 0.2s, color 0.2s; }
-.switch:hover { background: rgb(232 238 247 / 0.06); }
-.switch:hover .chevron { color: #e8eef7; }
-.switcher:has(.sites:popover-open) .chevron { transform: rotate(180deg); color: #00ffcc; }
+.switch .chevron { width: 16px; height: 16px; color: var(--mist); transition: transform 0.2s, color 0.2s; }
+.switch:hover { background: var(--menu-hover); }
+.switch:hover .chevron { color: var(--snow); }
+.switcher:has(.sites:popover-open) .chevron { transform: rotate(180deg); color: var(--aurora); }
 .sites {
   position: absolute; inset: auto; top: 72px; left: 16px; margin: 0;
   width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 96px); overflow: auto; padding: 8px;
-  border: 1px solid #22324f; border-radius: 16px; color: #e8eef7;
+  border: 1px solid var(--night-line); border-radius: 16px; color: var(--snow);
   background: radial-gradient(120% 80% at 0% 0%, rgb(0 255 204 / 0.08), transparent 60%),
-              radial-gradient(100% 80% at 100% 100%, rgb(138 92 255 / 0.1), transparent 60%), #0e1a33;
-  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(11 20 36 / 0.6);
+              radial-gradient(100% 80% at 100% 100%, rgb(138 92 255 / 0.1), transparent 60%), var(--night);
+  box-shadow: var(--menu-shadow);
 }
 .sites::backdrop { background: transparent; }
-.sites-title { margin: 14px 10px 6px; padding-top: 12px; border-top: 1px solid #22324f; font: 400 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #a9b6cc; }
+.sites-title { margin: 14px 10px 6px; padding-top: 12px; border-top: 1px solid var(--night-line); font: 400 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mist); }
 .sites ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .sites a {
   display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: center; align-items: center; gap: 4px 12px;
-  min-height: 56px; padding: 8px 10px; border-radius: 12px; color: #e8eef7; text-decoration: none;
+  min-height: 56px; padding: 8px 10px; border-radius: 12px; color: var(--snow); text-decoration: none;
 }
-.sites a:hover, .sites a:focus-visible { color: #e8eef7; background: rgb(232 238 247 / 0.06); }
-.sites a[aria-current] { background: rgb(0 255 204 / 0.08); box-shadow: inset 2px 0 0 #00ffcc; }
+.sites a:hover, .sites a:focus-visible { color: var(--snow); background: var(--menu-hover); }
+.sites a[aria-current] { background: var(--menu-here); box-shadow: inset 2px 0 0 var(--aurora); }
 .sites img { display: block; width: 36px; height: 36px; }
 /* The status goes under the line about the site, in every language: beside it, a
    long one (Portuguese) squeezed the text into a narrow column. */
 .sites a:has(.status) img { grid-row: span 2; }
-.sites strong { display: block; color: #e8eef7; font: 600 16px/1.3 var(--display); letter-spacing: -0.01em; }
-.sites-version { margin-left: 6px; font: 400 12px var(--mono); letter-spacing: 0; color: #00ffcc; }
-.sites small { display: block; color: #a9b6cc; font: 400 14px/1.35 var(--body); }
+.sites strong { display: block; color: var(--snow); font: 600 16px/1.3 var(--display); letter-spacing: -0.01em; }
+.sites-version { margin-left: 6px; font: 400 12px var(--mono); letter-spacing: 0; color: var(--aurora); }
+.sites small { display: block; color: var(--mist); font: 400 14px/1.35 var(--body); }
 .sites .status {
   font: 500 11px/1.6 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
-  color: #ffb86b; border: 1px solid rgb(255 184 107 / 0.45); border-radius: 999px; padding: 1px 8px;
+  color: var(--soon); border: 1px solid var(--soon-line); border-radius: 999px; padding: 1px 8px;
   grid-column: 2; justify-self: start;
 }
-.sites .status.draft { color: #c4b5fd; border-color: rgb(196 181 253 / 0.45); }
-.sites .status.preview { color: #7dd3fc; border-color: rgb(125 211 252 / 0.45); }
+.sites .status.draft { color: var(--draft); border-color: var(--draft-line); }
+.sites .status.preview { color: var(--preview); border-color: var(--preview-line); }
 @media (prefers-reduced-motion: reduce) { .switch .chevron, .lang-button .chevron { transition: none; } }
 
