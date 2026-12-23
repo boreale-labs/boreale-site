@@ -60,6 +60,7 @@ uniform sampler2D still, moves;
 uniform vec4 frame;   // the units at the left and the bottom, units to a pixel, the light: 0 night, 1 dawn
 uniform vec2 part;    // where the still picture starts, how wide it is
 uniform vec3 paper;   // the page, which the water melts into
+uniform float flakes; // how many times the usual snow: a feast's
 uniform float t, up;  // seconds, how much it moves: from 0, the still picture
 out vec4 colour;
 
@@ -126,7 +127,7 @@ float snow(vec2 p, float cell, float speed, float size) {
   p.x += 16. * sin(t * .21 + p.y * .011) + t * speed * .22;
   p.y -= t * speed;
   vec2 id = floor(p / cell);
-  float is = hash(id);
+  float is = hash(id) / flakes;
   if (is > .34) return 0.;
   vec2 centre = vec2(hash(id + 7.3), hash(id + 19.1)) * .7 + .15;
   float r = size * (.7 + is * 1.8), d = length((fract(p / cell) - centre) * cell);
@@ -171,7 +172,7 @@ void main() {
     float side = (p.x - 905.) / (90. + d * 1.6), under = dawn * exp(-side * side);
     c += up * crest * mix(vec3(.10, .22, .22), vec3(.16) + vec3(.55, .42, .22) * under, dawn);
   }
-  if (dawn < .5) {
+  if (dawn < .5 || flakes > 1.) {
     float fall = snow(p, 58., 13., .75) * .5 + snow(p + 311., 83., 19., 1.1) * .75 + snow(p + 97., 131., 27., 1.6);
     c += vec3(.86, .92, 1.) * fall * up * .62 * smoothstep(190., 330., p.y) * (1. - smoothstep(470., 520., p.y));
   }
@@ -216,7 +217,7 @@ void main() {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { lost = true; return; }
     gl.useProgram(program);
     where = {};
-    for (const key of ['still', 'moves', 'frame', 'part', 'paper', 't', 'up']) where[key] = gl.getUniformLocation(program, key);
+    for (const key of ['still', 'moves', 'frame', 'part', 'paper', 'flakes', 't', 'up']) where[key] = gl.getUniformLocation(program, key);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const at = gl.getAttribLocation(program, 'at');
@@ -224,6 +225,7 @@ void main() {
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1i(where.still, 0);
     gl.uniform1i(where.moves, 1);
+    gl.uniform1f(where.flakes, (window.boreale_feast || {}).snow || 1);
     then();
   }
 

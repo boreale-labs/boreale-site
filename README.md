@@ -22,6 +22,7 @@ pages, texts, `site.css` and `site.js`.
 | `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page in the v4 chrome, `landscape/` and `parts/` in the landscape, in the fifteen languages) built with the helpers. Not copied to a site. |
 | `assets/landscape/`, `tools/draw_landscape.py` | The landscape's sky, mountains and lake, at night and at dawn, what moves in them, and what draws them. |
 | `assets/landscape.js` | What moves in a home page's scene, and the button that stops it. `chrome.js` loads it, once the page is there. |
+| `assets/feasts.js`, `assets/feasts-art.js`, `assets/feasts-light.js` | The feasts: which one it is today for the page's language; on their days only, their drawings and their light. |
 | `docs/design.md` | How to compose a site in the landscape: the guide of whoever builds or edits one. |
 | `tools/share_images.py`, `tools/social/` | The picture shown for a link to a site, in each language, drawn from the site's own scene (below). |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
@@ -300,6 +301,19 @@ Both looks are served until every site has moved; then `chrome.css` goes.
   wavers), `landscape.smoke()`, or the site's ([What moves](docs/design.md#what-moves)). The button (`chrome_pause`, `chrome_play`, on `landscape.header()`) and
   the scene out of view or the page hidden give the scene `.held`, which pauses them all; the choice is not kept, as nothing is stored. No canvas
   where a processor would have to draw it, where the visitor saves data, or once the device cannot follow: the picture stays still, the details go on.
+- <a id="the-feasts"></a>**The feasts**: the scene of a home page keeps the feasts of **its language**, on the visitor's own clock. Nothing is stored nor sent.
+  - `feasts.js` (2 KB compressed) is the calendar, which names the pieces of the day. In December: snow, the place's pines lit, the tallest one a great
+    tree, a town under the mountains, the full moon, lanterns on the lake, a boat, and the sleigh (the troika in Russian). The new year: fireworks, and a clock that is
+    right. The Epiphany: the star, with the kings' cake in French, the three kings in Spanish, Portuguese, German, Dutch and Italian, and the Befana in
+    Italian. `kagami mochi`, `kadomatsu` and cranes in Japanese; the Orthodox Christmas in Russian. No national nor political day.
+  - `feasts-art.js` and `feasts-light.js` (8 KB each, compressed) come on a feast's days only: what is drawn (SVG), and what shines and moves (a canvas before the place, one
+    behind). Each frame of the light is a function of the time, so the scene's button stops it where it is; it stops itself out of view, draws fewer
+    pixels on a device that cannot follow, then holds still; a visitor who asked for less motion has one still frame.
+  - Nothing to do in a site: all of it stands on the site's own `landscape.pine()`s and `landscape.shore()`. What is in the way moves with
+    `--feast-x` and `--feast-y` (the boat), `--feast-moon-x` and `--feast-moon-y`, and `--feast-lane` (how much lower one crosses the sky) and `--feast-lake` (how much nearer the lanterns
+    are), in the drawing's units, on its scene's class.
+  - `?day=2027-01-06` in the address shows a page as on that day, `?day=none` as on a day without a feast (what `tools/share_images.py` asks for).
+    To add one: a rule in `feasts.js`, its drawing in `feasts-art.js`, its days in `tests/test_feasts.py`.
 - **Checks**: `check.pages(..., chrome=True)` takes either look, one to a page; `tools/chrome_layout.py` measures the landscape's header and the
   space over a section (80 to 144px). `tests/test_landscape.py` holds both themes' contrasts to WCAG AA.
 

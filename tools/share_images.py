@@ -121,7 +121,8 @@ def draw(base: str, language: str, out: Path) -> str:
                                        reduced_motion="reduce", bypass_csp=True).new_page()
             # Nothing but the built site: no visit counted, no other site reached.
             page.route(lambda url: not url.startswith(base), lambda route: route.abort())
-            page.goto(base + boreale.folder(language), wait_until="load")
+            # A card outlives the feast of the day it is made on.
+            page.goto(f"{base}{boreale.folder(language)}?day=none", wait_until="load")
             name, line = words(page.get_attribute('meta[property="og:title"]', "content") or "")
             key = site_key(page.get_attribute('link[rel="canonical"]', "href") or "")
             page.add_style_tag(content=CARD.read_text(encoding="utf-8"))

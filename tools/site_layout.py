@@ -312,8 +312,9 @@ async def accessible(browser, base, theme, paths, menus, failures):
 
 
 async def moving(browser, base, failures):
-    """The home page's scene, for a visitor who did not ask for less motion: alive, stopped by its button, then again."""
-    for screen in (SCREENS[0], SCREENS[-1]):
+    """The home page's scene, for a visitor who did not ask for less motion: alive, stopped by its button, then again;
+    on a phone on an ordinary day, on the last screen on Christmas Eve."""
+    for screen, day in ((SCREENS[0], "none"), (SCREENS[-1], "2026-12-24")):
         name, width, height, phone = screen
         more = {} if browser.browser_type.name == "firefox" else {"is_mobile": phone}
         context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, locale="en-US",
@@ -321,8 +322,10 @@ async def moving(browser, base, failures):
         page = await context.new_page()
         where = f"{browser.browser_type.name}, {name}: what moves in the scene"
         page.on("pageerror", lambda e, where=where: failures.append(f"{where}: {e}"))
-        await page.goto(base, wait_until="load")
+        await page.goto(f"{base}?day={day}", wait_until="load")
         try:
+            if day != "none":
+                await page.wait_for_selector(".scene .f-boat", state="attached", timeout=15_000)
             for held in (False, True, False):
                 await page.wait_for_selector(f".scene.live{'.held' if held else ':not(.held)'}", state="attached", timeout=15_000)
                 box = await page.locator(".s-pause").bounding_box()

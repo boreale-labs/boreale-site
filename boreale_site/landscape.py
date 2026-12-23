@@ -147,7 +147,7 @@ def pine(x: float, height: float) -> str:
                        f"Q{x - wide * .45:.1f} {y - height * .045:.1f} {x - wide * .42 * ((k - 1) / tiers) ** .85:.1f} "
                        f"{top + height * .90 * ((k - 1) / tiers) ** .92:.1f}")
     trunk = height * 0.018
-    return (f'<path class="s-build" d="M{x:.1f} {top:.1f}{"".join(right)}L{x + trunk:.1f} {HORIZON - height * .1:.1f}V{HORIZON}'
+    return (f'<path class="s-build s-pine" d="M{x:.1f} {top:.1f}{"".join(right)}L{x + trunk:.1f} {HORIZON - height * .1:.1f}V{HORIZON}'
             f'H{x - trunk:.1f}V{HORIZON - height * .1:.1f}{"".join(left)}Z"/>')
 
 

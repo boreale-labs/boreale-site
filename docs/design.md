@@ -84,6 +84,12 @@ sun; the lake; a little snow at night). A site moves **one thing of its own plac
 - it moves `transform` and `opacity` only, which the graphics card does by itself. A colour, a dash or a path that changes
   has a phone draw the scene again at each frame.
 
+On a [feast's days](../README.md#the-feasts) the library dresses the scene: the place's pines are lit and the tallest one is a
+great tree, a town shines under the mountains, lanterns and a boat are on the lake. Look at the page with `?day=2026-12-24` and
+`?day=2026-12-31` in its address, on a phone and a wide screen, in both themes: nothing may hide a word nor what the scene
+tells. `--feast-x`, `--feast-y`, `--feast-moon-x`, `--feast-moon-y`, `--feast-lane` and `--feast-lake` on the scene's class move what does. A new feast is held to
+the same: two or three colours, gold for what shines, one thing at a time in the sky, and no more than the eye takes in at once.
+
 Do not write a script for it, nor stop it by hand: the button on the lake, the page out of view and the visitor's own
 setting stop everything in the scene.
 
