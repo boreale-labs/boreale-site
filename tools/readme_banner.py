@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The banner at the top of a project's README, in GitHub's two themes: the
-site's own place, the project's name and what it brings, in one sentence
+site's own place, the project's name and what it is, in one line
 (docs/reference.md, "The READMEs' banners").
 
-    tools/readme_banner.py <out-dir> --site <built-site> --line "Let the console say stop"
+    tools/readme_banner.py <out-dir> --site <built-site> --line "Parental controls for the Nintendo Switch"
     tools/readme_banner.py <out-dir> --place kit --name boreale-kit --mark <mark.svg> --line "..."
 
 --site takes the scene and the name of a built site's English home page, as
@@ -85,7 +85,7 @@ def main() -> int:
     where.add_argument("--place", choices=sorted(PLACES), help="a drawing of tools/readme_places.py")
     args.add_argument("--name", help="the project's name (the site's by default)")
     args.add_argument("--mark", type=Path, help="its mark, an SVG (the site's by default)")
-    args.add_argument("--line", required=True, help="what it brings, in a sentence")
+    args.add_argument("--line", required=True, help="what the project is, in one line")
     options = args.parse_args()
     if options.place and not (options.name and options.mark):
         args.error("--place needs --name and --mark")
