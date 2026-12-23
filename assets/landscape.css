@@ -193,7 +193,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; line-height: 1.1
 .wrap > .section, .section > .section { max-width: none; padding-inline: 0; }
 .section > h2, .section-head h2 { max-width: 24ch; font-size: clamp(1.75rem, 3.3vw, 2.75rem); }
 .section h3 { font-size: 1.45rem; letter-spacing: -0.02em; }
-.section-head { display: grid; gap: 18px; align-content: start; }
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .section-head p, .section-text { max-width: 62ch; color: var(--muted); }
 .section > * + * { margin-top: clamp(28px, 3.4vw, 44px); }
 /* The title at the left, what it announces at the right. */
@@ -220,7 +220,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; line-height: 1.1
 
 /* ---- Cards, for the pages that have some: a surface and an edge. */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cards-min, 250px)), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.card { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .card h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .card p { color: var(--muted); }
 
