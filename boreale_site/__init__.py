@@ -70,10 +70,10 @@ MONTHS = {
     "es": _ES, "es-419": _ES,
     "it": ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
     "nl": ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
-    "pt": _PT, "pt-BR": _PT,
+    "pt": _PT, "pt-BR": [f"{m}." for m in _PT],
     "ru": ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."],
 }
-DATES = {"en-US": "{m} {d}, {y}", "de": "{d}. {m} {y}", "ja": "{y}年{n}月{d}日", "zh-Hans": "{y}年{n}月{d}日",
+DATES = {"en-US": "{m} {d}, {y}", "de": "{d}. {m} {y}", "pt-BR": "{d} de {m} de {y}", "ja": "{y}年{n}月{d}日", "zh-Hans": "{y}年{n}月{d}日",
          "zh-Hant": "{y}年{n}月{d}日", "ko": "{y}. {n}. {d}."}  # else "{d} {m} {y}"
 
 # The audience, counted by Umami Cloud (workbench's "Mesure d'audience"): its
@@ -311,6 +311,10 @@ CHEVRON = ('<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d=
 SUPPORT = [("GitHub Sponsors", "https://github.com/sponsors/JigSawFr"), ("Ko-fi", "https://ko-fi.com/jigsawfr")]
 
 
+# The picture shown for a link to a page (og:image), its size: tools/share_images.py draws them.
+SHARE_SIZE = (1280, 640)
+
+
 class Site:
     """One of Boréale's sites, by its key in sites.json, served at `url`
     (its sites.json address by default: a site's SITE_URL)."""
@@ -341,6 +345,18 @@ class Site:
                   for code, _, _, hl in LANGUAGES]
         lines.append(f'<link rel="alternate" hreflang="x-default" href="{self.address(CODES[0], path)}">')
         return "\n".join(lines)
+
+    def share_image(self, language: str, alt: str) -> str:
+        """The <meta>s of the picture shown for a link to a page of the site, in
+        the page's language: assets/social/<language>.jpg, which
+        tools/share_images.py draws. `alt` is what it says, the home page's
+        og:title."""
+        width, height = SHARE_SIZE
+        return "\n".join(f'<meta {name}="{key}" content="{value}">' for name, key, value in (
+            ("property", "og:image", f"{self.url}assets/social/{language}.jpg"),
+            ("property", "og:image:type", "image/jpeg"),
+            ("property", "og:image:width", width), ("property", "og:image:height", height),
+            ("property", "og:image:alt", attribute(alt)), ("name", "twitter:card", "summary_large_image")))
 
     def sitemap(self, paths) -> str:
         """sitemap.xml: each page in each language, with every language's."""
