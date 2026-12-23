@@ -381,14 +381,28 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
 .shot-frame { position: relative; overflow: hidden; border-radius: var(--round-card); background: var(--surface); box-shadow: var(--shot-shadow); }
 /* Its edge over the picture, so that it shows on any. */
 .shot-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge); pointer-events: none; }
-.shot img { display: block; width: 100%; height: auto; }
+.shot :is(img, video) { display: block; width: 100%; height: auto; }
+.shot video { object-fit: cover; }
+.shot picture[hidden] { display: none; }
 .shot figcaption { max-width: 62ch; margin-top: 18px; color: var(--muted); font-size: 1rem; }
 .shot.console .shot-frame { padding: 2.4% 8.4%; border-radius: clamp(20px, 4vw, 48px); background: #0a1222; }
-.shot.console img { border-radius: 6px; }
+.shot.console :is(img, video) { border-radius: 6px; }
+/* What to do with it, astride its lower edge: no height of its own. */
+.shot-do { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: -22px 20px; }
+.shot-do + figcaption { margin-top: 36px; }
+.shot-do a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 18px; border: 1px solid var(--edge); border-radius: 999px; background: var(--menu); box-shadow: 0 8px 24px -10px rgb(4 9 22 / 0.5); color: var(--text); font: 600 1rem/1.25 var(--body); text-decoration: none; transition: border-color 0.15s, scale 0.1s; }
+.shot-do a:active { scale: 0.98; }
+@media (hover: hover) { .shot-do a:hover { border-color: var(--muted); } }
+.shot-play::before { content: ""; flex: none; width: 11px; height: 13px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.shot-play.playing::before { height: 11px; clip-path: none; border-radius: 2px; }
+.shot-play[aria-busy="true"] { cursor: progress; }
 @media (max-width: 600px) {
   .shot-frame { border-radius: 16px; }
   .shot.console .shot-frame { padding: 12px 14px; }
+  .shot-do { margin-inline: 12px; }
+  .shot-do a { padding-inline: 15px; font-size: 0.9375rem; }
 }
+@media print { .shot-do { display: none; } }
 
 /* ---- Cards, for things of equal rank: three or four, `wide` for the one
    that counts twice. One that leads somewhere has its link in its title. */
@@ -420,6 +434,7 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
   .swipe.swipe:has(> .section) { grid-template-rows: auto 1fr; gap: 24px 16px; margin: 0 0 -40px; padding-block: var(--rhythm) 40px; }
   .swipe > .section { grid-row: span 2; grid-template-rows: subgrid; align-items: start; align-content: start; margin: 0; padding: 0; }
   .swipe > .section > .shot { order: -1; }
+  .swipe > .section > .shot .shot-do { margin-bottom: -10px; }
   /* Over the picture's shadow. */
   .swipe > .section > .section-head { position: relative; }
 }

@@ -230,6 +230,71 @@
   phone.addEventListener('change', set);
 })();
 
+// A screenshot's clip (landscape.shot()'s `clip`): a few silent seconds that
+// take the picture's place, in the page's theme and for its width, until
+// stopped or scrolled out of view. Fetched only then; without script, or with
+// a key held, its link opens the video.
+(function () {
+  const phone = matchMedia('(max-width: 600px)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  for (const link of document.querySelectorAll('.shot-play')) {
+    const picture = link.closest('.shot').querySelector('picture');
+    const image = picture.querySelector('img');
+    const label = link.textContent;
+    let video = null;
+    const stop = () => {
+      if (!video) return;
+      seen.disconnect();
+      video.remove();
+      video.removeAttribute('src');
+      video.load();  // what is still coming is no longer wanted
+      video = null;
+      picture.hidden = false;
+      link.classList.remove('playing');
+      link.removeAttribute('aria-busy');
+      link.textContent = label;
+    };
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting) stop();
+    });
+    const play = () => {
+      const { dark: night, phone: small, phoneDark } = link.dataset;
+      const mine = video = document.createElement('video');
+      video.muted = video.loop = video.playsInline = true;
+      video.setAttribute('aria-label', image.alt);
+      video.style.aspectRatio = `${image.clientWidth} / ${image.clientHeight}`;
+      link.setAttribute('aria-busy', 'true');
+      link.textContent = link.dataset.stop;
+      link.classList.add('playing');
+      // In the picture's place once it has something to show.
+      video.addEventListener('playing', () => {
+        if (video !== mine || picture.hidden) return;
+        picture.hidden = true;
+        picture.after(video);
+        link.removeAttribute('aria-busy');
+        seen.observe(link.closest('.shot'));
+      });
+      video.addEventListener('error', () => { if (video === mine) stop(); });
+      const one = phone.matches && small ? (dark.matches && phoneDark) || small : dark.matches && night;
+      video.src = one || link.href;
+      video.play().catch(() => { if (video === mine) stop(); });
+    };
+    link.setAttribute('role', 'button');
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (video) stop(); else play();
+    });
+    link.addEventListener('keydown', (e) => {
+      if (e.key !== ' ') return;
+      e.preventDefault();
+      link.click();
+    });
+    phone.addEventListener('change', stop);
+    dark.addEventListener('change', stop);
+  }
+})();
+
 // The cards' edge lit where the pointer is, and a home page's sections
 // rising into view once (not with less motion asked).
 (function () {

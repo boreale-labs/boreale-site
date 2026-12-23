@@ -274,10 +274,15 @@ Both looks are served until every site has moved; then `chrome.css` goes.
 - **The picture behind** is `assets/landscape/`, night and dawn, whole and a phone's part (13 to 42 KB, one fetched; `theme(root)`
   asks for it early). `tools/draw_landscape.py` draws it (numpy, Pillow): change it there, not in the files. Its first row is
   `--sky-1`, its last `--bg`; `tests/test_landscape.py` holds both, and the contrast of the hero's text over it.
-- **`landscape.shot(light, alt, width, height, dark=None, caption=None, phone=None, frame="", lazy=True)`**:
+- **`landscape.shot(light, alt, width, height, dark=None, caption=None, phone=None, frame="", lazy=True, live=None, clip=None, catalog=None)`**:
   a screenshot in the visitor's theme, the only one fetched. `phone=(light, dark, width, height)` is
   another cut for 600px and under. `frame="console"` puts it in a console's body. An empty `alt`
-  stops the build. `check.pages()` follows every file a `<picture>` names.
+  stops the build. `check.pages()` follows every file a `<picture>` names. Two things to do with it, astride its lower edge, so that
+  they add no height: `live`, the simulator's address on this very screen ("Try this screen": its settings, and the steps to it in
+  `rec=`), and `clip`, a few silent seconds of it in use, one for each theme and each cut ("Watch": `chrome.js` plays them in the
+  picture's place until "Stop", and fetches nothing before; the page's CSP needs `media-src 'self'`). Both take their names from `catalog`.
+- **`tools/clips.py`** records those clips from a simulator (`record()`), whole or following the action on a phone's cut (`write()`):
+  the script that takes a site's screenshots calls it.
 - **`landscape.facts([(name, text), ...])`**, three or four things to know at once; **`landscape.rows([(name, text), ...])`**, a list;
   **`landscape.steps([(title, text), ...])`**, what to do in order.
 - **Less height on a phone** (600px and under; a wider screen shows no difference): `phone="fold"` on `rows()` and `steps()` makes each name a

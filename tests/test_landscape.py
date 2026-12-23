@@ -194,6 +194,18 @@ class Pieces(unittest.TestCase):
             with self.assertRaises(ValueError):
                 landscape.shot("a.webp", width=1, height=1, **wrong)
 
+    def test_what_to_do_with_a_shot(self):
+        four = dict(phone=("c.webp", None, 1, 1), clip=("l.mp4", "d.mp4", "pl.mp4", "pd.mp4"), catalog=CATALOG)
+        out = landscape.shot("a.webp", "x", 1, 1, live="simulator/?lang=fr&rec=right", **four)
+        self.assertIn('<a class="shot-play" href="l.mp4" data-dark="d.mp4" data-phone="pl.mp4" data-phone-dark="pd.mp4" '
+                      f'data-stop="{CATALOG["shot_stop"]}">{CATALOG["shot_watch"]}</a>', out)
+        self.assertIn(f'<a class="shot-live" href="simulator/?lang=fr&amp;rec=right">{CATALOG["shot_try"]}</a>', out)
+        self.assertNotIn("shot-do", landscape.shot("a.webp", "x", 1, 1))
+        self.assertNotIn("shot-play", landscape.shot("a.webp", "x", 1, 1, live="s/", catalog=CATALOG))
+        for wrong in (dict(live="s/"), dict(clip=("l.mp4", "d.mp4")), {**four, "clip": ("l.mp4",)}, {**four, "phone": None}):
+            with self.assertRaises(ValueError):
+                landscape.shot("a.webp", "x", 1, 1, **wrong)
+
     def test_rows(self):
         self.assertEqual(landscape.rows([("A", "one")]), '<dl class="rows"><div><dt>A</dt><dd>one</dd></div></dl>')
 

@@ -200,7 +200,7 @@ def scene(place: str, label: str, ground: str = None, phone: str = None, words: 
 # ---- In the page.
 
 def shot(light: str, alt: str, width: int, height: int, dark: str = None, caption: str = None, phone: tuple = None,
-         frame: str = "", lazy: bool = True) -> str:
+         frame: str = "", lazy: bool = True, live: str = None, clip: tuple = None, catalog: dict = None) -> str:
     """A screenshot, the visitor's theme's: only that one is fetched.
 
     light, dark    its addresses in each theme; without `dark`, the same in both.
@@ -210,11 +210,20 @@ def shot(light: str, alt: str, width: int, height: int, dark: str = None, captio
                    desktop screen is too small to read.
     caption        a line under it.
     frame          "console": in a console's body.
-    lazy           False for one that shows without scrolling."""
+    lazy           False for one that shows without scrolling.
+    live           the address of the simulator on this very screen: "Try this screen", on the picture's lower edge.
+    clip           (light, dark), or (light, dark, phone light, phone dark): a few silent seconds of the screen in use
+                   (tools/clips.py), in the picture's proportions. "Watch" plays them in its place, again and again
+                   until "Stop"; nothing of them is fetched before (assets/chrome.js). Without script, a link to them.
+    catalog        the page's texts, for the names of those two."""
     if not alt.strip():
         raise ValueError(f"shot: {light} needs an alt, what it shows")
     if frame not in ("", "console"):
         raise ValueError(f"shot: no frame {frame}")
+    if (live or clip) and not catalog:
+        raise ValueError(f"shot: {light} needs the catalog, for what to do with it")
+    if clip and (len(clip) not in (2, 4) or len(clip) == 4 and not phone):
+        raise ValueError(f"shot: {light}: a clip for each theme, and for the phone's cut when there is one")
     small, night = "(max-width: 600px)", "(prefers-color-scheme: dark)"
 
     def source(media, address, w, h):
@@ -228,8 +237,17 @@ def shot(light: str, alt: str, width: int, height: int, dark: str = None, captio
     sources += source(night, dark, width, height) if dark else ""
     loading = ' loading="lazy" decoding="async"' if lazy else ""
     line = f"<figcaption>{caption}</figcaption>" if caption else ""
+    do = ""
+    if clip:
+        others = "".join(f' data-{name}="{attribute(address)}"' for name, address in zip(("dark", "phone", "phone-dark"), clip[1:]))
+        do += (f'<a class="shot-play" href="{attribute(clip[0])}"{others} data-stop="{attribute(catalog["shot_stop"])}">'
+               f'{catalog["shot_watch"]}</a>')
+    if live:
+        do += f'<a class="shot-live" href="{attribute(live)}">{catalog["shot_try"]}</a>'
+    if do:
+        do = f'<div class="shot-do">{do}</div>'
     return (f'<figure class="shot{" " + frame if frame else ""}"><div class="shot-frame"><picture>{sources}'
-            f'<img src="{light}" alt="{attribute(alt)}" width="{width}" height="{height}"{loading}></picture></div>{line}</figure>')
+            f'<img src="{light}" alt="{attribute(alt)}" width="{width}" height="{height}"{loading}></picture></div>{do}{line}</figure>')
 
 
 def rows(items, phone: str = "") -> str:
