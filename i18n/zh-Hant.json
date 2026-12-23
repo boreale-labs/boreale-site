@@ -29,5 +29,9 @@
   "chrome_part_of": "Boréale 專案",
   "chrome_ai": "人主導 · AI 輔助",
   "chrome_made": "由全端工程師 {author} 設計、審閱並簽署。借助 AI 程式設計助理撰寫。",
-  "chrome_how": "製作方式"
+  "chrome_how": "製作方式",
+  "sim_home": "首頁",
+  "sim_try": "先試試這些",
+  "sim_turn": "把手機橫過來：畫面更大，按鍵在兩側。",
+  "sim_foot": "這是一台虛構的主機：無需安裝，一切都留在你的瀏覽器裡。"
 }

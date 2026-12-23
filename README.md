@@ -23,6 +23,7 @@ pages, texts, `site.css` and `site.js`.
 | `assets/landscape/`, `tools/draw_landscape.py` | The landscape's sky, mountains and lake, at night and at dawn, what moves in them, and what draws them. |
 | `assets/landscape.js` | What moves in a home page's scene, and the button that stops it. `chrome.js` loads it, once the page is there. |
 | `assets/feasts.js`, `assets/feasts-art.js`, `assets/feasts-light.js`, `assets/feasts-year.js` | The feasts: which one it is today for the page's language; on their days only, their drawings and their light, those from January to November by themselves. |
+| `simulator/`, `tools/simulator_sites.py` | The look and the menu of the page an app runs in: the simulators, Aurore's demo (below). Not copied to a site. |
 | `docs/design.md` | How to compose a site in the landscape: the guide of whoever builds or edits one. |
 | `tools/share_images.py`, `tools/social/` | The picture shown for a link to a site, in each language, drawn from the site's own scene (below). |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
@@ -344,6 +345,24 @@ Both looks are served until every site has moved; then `chrome.css` goes.
     To add one: a rule in `feasts.js`, its drawing in `feasts-year.js`, its days in `tests/test_feasts.py`.
 - **Checks**: `check.pages(..., chrome=True)` takes either look, one to a page; `tools/chrome_layout.py` measures the landscape's header and the
   space over a section (80 to 144px). `tests/test_landscape.py` holds both themes' contrasts to WCAG AA.
+
+## The simulators' page
+
+The page an app runs in, in the browser (PlayGuard's and Pulka's simulators, Aurore's demo), has the same place
+behind it as the sites, but no site build makes it: each app's CMake copies its files. What the three have in
+common is in `simulator/`, out of `assets/`, so that no other site carries it:
+
+- `simulator.css`, loaded after `boreale.css`: the sky and the lake behind the console, its screen in the middle,
+  under it what to try first (`.try`), the state of the console, the keys and the tools, and the settings in a sheet
+  that is closed until asked for. The theme is the page's own choice, `data-theme` on `<html>` ("light" or "dark",
+  set before the first paint), not the system's alone.
+- `sites.js` and `sites.json`: the menu of Boréale's sites, in the visitor's language, and the few words the pages
+  share: `BorealeSites.fill(menu, { here, language, home })` fills the popover `#sites`, and every element with a
+  `data-boreale` (its text) or a `data-boreale-label` (its `aria-label`). `sites.json` (`schema` 1) is written by
+  `tools/simulator_sites.py` from the library's `sites.json` and catalogs; a test fails when it is behind them.
+
+A page needs, side by side: these three, `boreale.css` and `boreale.js`, and the folders `fonts/`, `marks/` and
+`landscape/` of `assets/`.
 
 ## The share images
 
@@ -715,4 +734,4 @@ reaches a site when its submodule moves (Dependabot opens the pull request);
 the site's own checks then run against it.
 
 A site added: its entry in `sites.json`, its mark in `assets/marks/`, its
-`sites_<key>` in the fifteen catalogs.
+`sites_<key>` in the fifteen catalogs, then `python3 tools/simulator_sites.py`.

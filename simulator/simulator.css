@@ -1,0 +1,395 @@
+/* boreale-site (README.md, "The simulators' page"): the look of the page an
+   app runs in, in the browser: PlayGuard's and Pulka's simulators, Aurore's
+   demo. The place of the sites' homes (landscape.css) behind it, the console
+   on the shore, what to try first under it, everything else a step further.
+   Loaded after boreale.css, alone: the page's theme is its own choice
+   (`data-theme` on <html>, set before the first paint), where landscape.css
+   follows the system. Its pictures are landscape/'s, beside it. */
+
+/* ---- Colours: landscape.css's, the night first. */
+:root {
+  --bg: #0b1424;
+  --surface: #101d36;
+  --surface-2: #17274a;
+  --text: #eef3fb;
+  --muted: #a9b8d0;
+  /* The same over the picture, whose hills are darker than the page. */
+  --muted-scene: #b4c2d8;
+  --line: #243655;
+  --link: #6fd0ff;
+  --accent: #3fe0bd;
+  --accent-text: #05140f;
+  --action: #f3f7fc;
+  --action-text: #0b1424;
+  --hover: rgb(232 238 247 / 0.09);
+  --edge: rgb(232 238 247 / 0.16);
+  --glass: rgb(13 24 45 / 0.72);
+  --warn: #f0b429;
+  --stop: #ff8a8d;
+  --sky-1: #081020;
+  --frame: #0a1222;
+  --frame-edge: rgb(232 238 247 / 0.16);
+  --picture: url("landscape/night.webp");
+  --picture-phone: url("landscape/night-phone.webp");
+  --shadow: 0 2px 6px rgb(0 0 0 / 0.3), 0 40px 80px -32px rgb(0 0 0 / 0.75);
+  --round: 20px;
+  /* What the header and the rows under the screen take of the window's height. */
+  --around: 322px;
+  --width: min(100%, calc((100dvh - var(--around)) * 16 / 9));
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f3f7fc;
+  --surface: #ffffff;
+  --surface-2: #e8eff8;
+  --text: #0e1a33;
+  --muted: #465673;
+  --muted-scene: #33415c;
+  --line: #d3deec;
+  --link: #00608a;
+  --accent: #006b56;
+  --accent-text: #ffffff;
+  --action: #0e1a33;
+  --action-text: #ffffff;
+  --hover: rgb(14 26 51 / 0.07);
+  --edge: rgb(14 26 51 / 0.16);
+  --glass: rgb(255 255 255 / 0.78);
+  --warn: #8a4b00;
+  --stop: #b3202a;
+  --sky-1: #bcd5f2;
+  --frame-edge: rgb(14 26 51 / 0.3);
+  --picture: url("landscape/dawn.webp");
+  --picture-phone: url("landscape/dawn-phone.webp");
+  --shadow: 0 1px 3px rgb(14 26 51 / 0.12), 0 40px 80px -36px rgb(14 26 51 / 0.5);
+  color-scheme: light;
+}
+/* The header's two menus, which boreale.css keeps on the night (landscape.css's light ones). */
+:root[data-theme="light"] :is(.switch, .sites, .lang-button, .langs) {
+  --night: #ffffff;
+  --night-line: #d3deec;
+  --snow: #0e1a33;
+  --mist: #465673;
+  --aurora: #006b56;
+  --menu-hover: rgb(14 26 51 / 0.06);
+  --menu-here: rgb(0 107 86 / 0.09);
+  --menu-shadow: 0 32px 72px -24px rgb(14 26 51 / 0.45);
+  --soon: #8a4b00; --soon-line: rgb(138 75 0 / 0.4);
+  --draft: #5b3bc4; --draft-line: rgb(91 59 196 / 0.4);
+  --preview: #00608a; --preview-line: rgb(0 96 138 / 0.4);
+  color-scheme: light;
+}
+
+/* ---- The page, and the place behind it: the sky from the top, the lake
+   under the console, the page's own colour from there on. */
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; margin: 0;
+  background: linear-gradient(var(--sky-1), var(--bg) 100dvh); color: var(--text);
+  font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: max(100dvh, 560px);
+  background: var(--picture) 50% 100% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%);
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--link); text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- The header, over the sky: the name and Boréale's sites, the site's
+   pages, the language, the theme, the settings. */
+.top {
+  display: flex; align-items: center; gap: 20px; min-height: 68px;
+  padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+}
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font: 600 19px var(--display); letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; }
+.brand b { font-weight: inherit; }
+.brand .tag { padding: 1px 9px; border: 1px solid var(--edge); border-radius: 999px; color: var(--text); font: 500 13px/1.6 var(--body); letter-spacing: 0; }
+.switch .chevron { margin-left: -4px; }
+.nav { display: flex; gap: 2px; }
+.nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; color: var(--text); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav a:hover { background: var(--hover); }
+.header-settings { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.lang-button { min-height: 40px; padding: 0 12px; border-color: transparent; border-radius: 999px; background: transparent; }
+.lang-button:hover { border-color: transparent; background: var(--hover); }
+/* The theme: its icon over the system's own list. */
+.picker { position: relative; display: inline-flex; }
+.picker-face { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; }
+.picker:hover .picker-face { background: var(--hover); }
+.picker-face::before, .panel-toggle::before {
+  content: ""; width: 20px; height: 20px; background: currentcolor;
+  -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat;
+}
+.picker-face { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 3a9 9 0 0 1 0 18z'/%3E%3C/svg%3E"); }
+:root[data-theme-choice="light"] .picker-face { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
+:root[data-theme-choice="dark"] .picker-face { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E"); }
+.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.picker select option { background: var(--surface); color: var(--text); }
+.picker:focus-within .picker-face { outline: 2px solid var(--link); outline-offset: 2px; }
+.panel-toggle {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.6'/%3E%3Ccircle cx='8' cy='17' r='2.6'/%3E%3C/svg%3E");
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-left: 6px; padding: 0 16px 0 13px;
+  border: 1px solid var(--edge); border-radius: 999px; background: var(--glass); font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.panel-toggle[aria-expanded="true"] { border-color: transparent; background: var(--action); color: var(--action-text); }
+
+/* The two menus: landscape.css's look. */
+.sites, .langs { border-radius: 24px; background: var(--night); }
+.sites { width: min(720px, calc(100vw - 24px)); padding: 12px; }
+.sites:popover-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.sites-group { grid-column: 1; }
+.sites-group:first-child, .sites-legal { grid-column: 1 / -1; }
+.sites-group:nth-last-child(2) { grid-column: 2; grid-row: 2 / span 3; }
+.sites-title { margin: 12px 12px 4px; padding: 0; border: 0; color: var(--mist); font: 500 14px/1.4 var(--body); letter-spacing: 0; text-transform: none; }
+.sites a { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 3px 14px; padding: 10px 12px; border-radius: 16px; }
+.sites a > img, .sites a:has(.status) > img { grid-row: 1 / span 2; align-self: center; }
+.sites a > span { display: contents; }
+.sites strong { grid-column: 2; font-size: 15.5px; }
+.sites small { grid-column: 2 / -1; grid-row: 2; font-size: 14px; }
+.sites .status { grid-column: 3; grid-row: 1; align-self: center; padding: 1px 9px; font: 500 12px/1.45 var(--body); letter-spacing: 0; text-transform: none; }
+.sites a[aria-current], .langs a[aria-current] { box-shadow: none; }
+.sites .sites-legal { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--night-line); }
+.sites .sites-legal a { display: block; min-height: 0; color: var(--mist); font-size: 14px; }
+.langs { padding: 10px; }
+.langs a { border-radius: 14px; }
+@media (max-width: 760px) { .sites:popover-open { display: block; } }
+
+/* ---- The console: its screen in a frame of night, on the shore. */
+.layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; min-height: 0; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; padding: 4px 24px 24px; }
+.stage > * { width: 100%; max-width: var(--width); min-width: 0; }
+/* What is under it takes a little more, so that each row holds on one line. */
+.stage > :is(.try, .state, .controls) { max-width: max(var(--width), min(100%, 1060px)); }
+.screen { position: relative; padding: 10px; border: 1px solid var(--frame-edge); border-radius: var(--round); background: var(--frame); box-shadow: var(--shadow); }
+.screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 11px; outline: none; background: #000; touch-action: none; }
+.screen:has(canvas:focus-visible) { border-color: var(--accent); }
+/* While it comes: the same place, and how far it is. */
+.overlay {
+  position: absolute; inset: 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px;
+  padding: 24px 24px 9%; border-radius: 11px; overflow: hidden; color: #eef3fb; text-align: center;
+  background: linear-gradient(transparent 45%, rgb(8 16 32 / 0.86)), url("landscape/night.webp") 50% 40% / cover, #081020;
+}
+:root[data-theme="light"] .overlay { color: #0e1a33; background: linear-gradient(transparent 45%, rgb(243 247 252 / 0.9)), url("landscape/dawn.webp") 50% 40% / cover, #bcd5f2; }
+.overlay p { margin: 0; max-width: 46ch; font-size: 17px; font-weight: 500; text-wrap: balance; }
+.overlay progress { width: min(260px, 70%); height: 4px; border: 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, currentcolor 22%, transparent); -webkit-appearance: none; appearance: none; }
+.overlay progress::-webkit-progress-bar { background: transparent; }
+.overlay progress::-webkit-progress-value { border-radius: 4px; background: currentcolor; transition: width 0.2s; }
+.overlay progress::-moz-progress-bar { border-radius: 4px; background: currentcolor; }
+.spinner { width: 28px; height: 28px; border: 3px solid color-mix(in srgb, currentcolor 22%, transparent); border-top-color: currentcolor; border-radius: 50%; animation: spin 0.9s linear infinite; }
+.overlay:is(.error, .waiting) .spinner { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { position: absolute; left: 50%; bottom: 24px; max-width: 90%; padding: 8px 18px; border-radius: 999px; background: rgb(8 16 32 / 0.92); color: #eef3fb; font-size: 14px; pointer-events: none; transform: translateX(-50%); }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border: 1px solid var(--edge); border-radius: 26px; background: var(--surface); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 16px;
+  border: 1px solid var(--edge); border-radius: 999px; background: var(--glass); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { background: var(--surface); }
+.btn:active { scale: 0.98; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.primary { border-color: transparent; background: var(--action); color: var(--action-text); }
+.btn.primary.pending { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
+.btn[aria-pressed="true"] { border-color: transparent; background: var(--action); color: var(--action-text); }
+#record[aria-pressed="true"] { background: #b3202a; color: #fff; }
+
+/* ---- What to try first: a few scenes, one press each. */
+.try { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.try a { display: grid; align-content: center; gap: 1px; height: 100%; min-height: 62px; padding: 9px 18px; border: 1px solid var(--edge); border-radius: 18px; background: var(--glass); color: var(--text); text-decoration: none; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.try a:hover { background: var(--surface); }
+.try strong { font: 600 15.5px/1.3 var(--display); letter-spacing: -0.015em; }
+.try small { color: var(--muted); font-size: 13.5px; line-height: 1.35; }
+.try a[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* ---- Under it: the console now and its time, then the keys and the tools. */
+.state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.console-line, .time, .time-buttons, .control-actions, .tool-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.console-label, .time-label { color: var(--muted-scene); }
+.console-text { font-weight: 500; font-variant-numeric: tabular-nums; }
+.console-text::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.console-line[data-tone="warn"] .console-text::before { background: var(--warn); }
+.console-line[data-tone="stop"] .console-text { color: var(--stop); font-weight: 600; }
+.console-line[data-tone="stop"] .console-text::before { background: var(--stop); }
+.console-line[data-tone="free"] .console-text::before { background: var(--muted); }
+.console-living { color: var(--muted); font-size: 13.5px; }
+.time { margin-left: auto; }
+.time-buttons { gap: 6px; }
+.time .btn:disabled { display: none; }
+:is(.time, .console-line) .btn { min-height: 36px; padding: 4px 13px; font-size: 14px; }
+.skip-shown { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.skip-shown:empty { display: none; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.keys { margin: 0; color: var(--muted-scene); font-size: 13.5px; }
+kbd { display: inline-block; min-width: 1.7em; padding: 0 5px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 6px; background: var(--glass); color: var(--text); font: 12px/1.6 var(--mono); text-align: center; }
+/* The tools open upwards, over the page. */
+.tools { position: relative; }
+.tools > summary { list-style: none; }
+.tools > summary::-webkit-details-marker { display: none; }
+.tools > summary::after { content: ""; width: 7px; height: 7px; margin: 4px 2px 0; border: solid currentcolor; border-width: 1.8px 0 0 1.8px; transform: rotate(45deg); }
+.tools[open] > summary { background: var(--surface); }
+.tool-list { position: absolute; z-index: 4; right: 0; bottom: calc(100% + 8px); flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; min-width: 210px; padding: 8px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+.tool-list .btn { justify-content: flex-start; border-color: transparent; background: transparent; font-weight: 500; }
+.tool-list .btn:hover { background: var(--hover); }
+.tool-list .btn:disabled:hover { background: transparent; }
+@media (pointer: coarse) { .keys { display: none; } }
+.with-panel .keys { display: none; }
+.turn { display: none; }
+
+/* ---- The pad. The screen and the pad are played with: a long press opens
+   no loupe, selection or menu (iOS), a tap leaves no grey flash. */
+.screen, .pad { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.pad { display: flex; flex-direction: column; gap: 14px; max-width: min(560px, var(--width)); }
+.pad button { min-width: 48px; min-height: 44px; padding: 0; border: 1px solid var(--edge); border-radius: 14px; background: var(--glass); font-weight: 600; touch-action: none; cursor: pointer; }
+.pad button.active { border-color: transparent; background: var(--action); color: var(--action-text); }
+.pad-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shoulders button.small { min-width: 44px; border-radius: 999px; }
+.dpad, .face { display: grid; grid-template: repeat(3, 50px) / repeat(3, 50px); gap: 4px; }
+.dpad .up { grid-area: 1 / 2; } .dpad .left { grid-area: 2 / 1; }
+.dpad .right { grid-area: 2 / 3; } .dpad .down { grid-area: 3 / 2; }
+.face button { border-radius: 50%; }
+.face .x { grid-area: 1 / 2; } .face .y { grid-area: 2 / 1; }
+.face .a { grid-area: 2 / 3; } .face .b { grid-area: 3 / 2; }
+
+/* ---- The settings and the log: a sheet beside the console, opened by the
+   header's button; under it on a narrow screen. */
+.panel { display: none; }
+.layout.with-panel .panel {
+  position: sticky; top: 12px; display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 88px); margin: 4px 24px 24px 0;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+}
+@media (min-width: 901px) { .layout.with-panel { grid-template-columns: minmax(0, 1fr) 372px; } }
+.tabs { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tab { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
+.tab:hover { background: var(--hover); }
+.tab[aria-selected="true"] { background: var(--hover); color: var(--text); font-weight: 600; }
+.tab-body { flex: 1; min-height: 0; padding: 14px 18px; overflow: auto; }
+.field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; }
+.field > span { color: var(--muted); font-size: 14px; }
+.field.check { flex-direction: row; align-items: flex-start; gap: 9px; }
+.field.check > span { color: var(--text); font-size: 15px; }
+.field.check input { width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--accent); }
+.field.changed > span { color: var(--accent); font-weight: 600; }
+.help { margin: -4px 0 12px; color: var(--muted); font-size: 13.5px; }
+.field.check + .help { margin-left: 26px; }
+.panel :is(input:not([type="checkbox"]), select) { width: 100%; min-height: 40px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.preset { margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.group { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.group summary { padding: 6px 0; font-weight: 600; list-style-position: inside; cursor: pointer; }
+.group summary .count { margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 13px; }
+.group[open] summary { margin-bottom: 8px; }
+.multi { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin-bottom: 12px; }
+.multi .field.check { margin: 0; }
+.multi .field.check > span { font-size: 14px; }
+.other-row, .add-other { display: flex; align-items: center; gap: 6px; }
+.other-row { margin-bottom: 6px; }
+.other-row code { flex: none; font: 13px var(--mono); }
+.other-row input { flex: 1; }
+.log { margin: 0; color: var(--muted); font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.log .err { color: var(--stop); }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 8px; border-top: 1px solid var(--line); background: var(--surface); }
+.note { margin: 0; padding: 0 18px 14px; color: var(--muted); font-size: 13px; }
+
+/* ---- The end of the page: what this is, and the build. */
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; padding: 10px max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); color: var(--muted); font-size: 14px; text-align: center; }
+.foot p { margin: 0; }
+.foot a { color: inherit; }
+.foot code { font: 13px var(--mono); }
+.build { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- A tablet, a phone. */
+@media (max-width: 1100px) { .nav { display: none; } }
+@media (max-width: 900px) {
+  :root { --width: 100%; }
+  .top { gap: 8px; min-height: 60px; padding-inline: max(16px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .header-settings { gap: 0; }
+  .lang-name { display: none; }
+  .lang-code { display: inline; font: 500 15px var(--body); }
+  .lang-button { gap: 6px; padding: 0 8px; }
+  .panel-toggle { width: 42px; min-height: 42px; margin-left: 4px; padding: 0; justify-content: center; }
+  .panel-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stage { gap: 12px; padding: 4px 12px 16px; }
+  .screen { padding: 6px; border-radius: 16px; }
+  .screen canvas, .overlay { border-radius: 11px; }
+  .overlay { inset: 6px; padding-bottom: 6%; gap: 10px; }
+  .overlay p { font-size: 15px; }
+  .layout.with-panel .panel { position: static; max-height: none; margin: 0 12px 16px; overflow: visible; }
+  .panel-actions { position: sticky; bottom: 0; border-radius: 0 0 24px 24px; }
+  .tab-body { overflow: visible; }
+}
+@media (max-width: 760px) {
+  /* A row to swipe, the next one showing. */
+  .try { grid-auto-columns: min(66%, 250px); width: calc(100% + 24px); max-width: none; margin: 0 -12px; padding: 0 12px; overflow-x: auto; scroll-padding: 12px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .try::-webkit-scrollbar { display: none; }
+  .try li { scroll-snap-align: start; }
+  .time { margin-left: 0; }
+  .tool-list { right: auto; left: 0; }
+}
+@media (max-width: 600px) {
+  .brand .tag { display: none; }
+  body::before { height: 100svh; background-image: var(--picture-phone); }
+}
+@media (max-width: 380px) {
+  .brand { gap: 8px; font-size: 17px; }
+  .lang-code { display: none; }
+}
+@media (max-width: 340px) {
+  .brand img { width: 26px; height: 26px; }
+  .pad-row { gap: 6px; }
+  .pad button { min-width: 44px; }
+  .dpad, .face { grid-template: repeat(3, 44px) / repeat(3, 44px); }
+}
+@media (pointer: coarse) {
+  /* 16px: iOS zooms into a smaller field when it is touched. */
+  .panel :is(input:not([type="checkbox"]), select) { font-size: 16px; }
+  /* The pad comes right after the screen's scenes. */
+  .pad { order: 1; }
+  .turn, .state { order: 2; }
+  .controls { order: 3; }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) { .turn { display: block; margin: 0; color: var(--muted); font-size: 14px; text-align: center; } }
+
+/* A phone held sideways: the screen as high as it can be, the pad on either
+   side of it as on a Switch, the rest under it. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  .top { min-height: 52px; }
+  .layout { display: block; }
+  .stage {
+    display: grid; grid-template-columns: 146px minmax(0, 1fr) 146px; grid-template-areas: "lsh screen rsh" "dpad screen face" "lmid screen rmid"; align-items: center; gap: 8px 12px;
+    padding: 4px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .stage:has(> .pad[hidden]) { grid-template-columns: 0 minmax(0, 1fr) 0; column-gap: 0; }
+  .stage > :not(.screen, .pad, .fs-exit) { grid-column: 1 / -1; max-width: none; }
+  .stage > .notice { grid-row: 4; }
+  .screen { grid-area: screen; justify-self: center; max-width: calc((100dvh - 72px) * 16 / 9); }
+  .pad, .pad-row { display: contents; }
+  .dpad, .face { grid-template: repeat(3, 46px) / repeat(3, 46px); }
+  .dpad { grid-area: dpad; }
+  .face { grid-area: face; }
+  .pad [data-button="0"] { grid-area: lsh; justify-self: start; }
+  .pad [data-button="1"] { grid-area: lsh; justify-self: end; }
+  .pad [data-button="15"] { grid-area: rsh; justify-self: start; }
+  .pad [data-button="16"] { grid-area: rsh; justify-self: end; }
+  .pad [data-button="7"] { grid-area: lmid; justify-self: center; }
+  .pad [data-button="9"] { grid-area: rmid; justify-self: center; }
+}
+
+/* Playing: in full screen (html.game), or from the home screen held
+   sideways. Only the screen and the pad, as on a Switch. */
+@media (display-mode: standalone) and (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  .top, .panel, .foot, .stage > :not(.screen, .pad, #steps-notice, .fs-exit) { display: none !important; }
+  .stage { min-height: 100dvh; align-content: center; }
+  .screen { max-width: calc((100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9); }
+}
+html.game, html.game body { background: #000; }
+html.game body::before, html.game :is(.top, .panel, .foot), html.game .stage > :not(.screen, .pad, #steps-notice, .fs-exit) { display: none !important; }
+html.game .layout { display: block; }
+html.game .stage { min-height: 100dvh; justify-content: center; align-content: center; }
+html.game .screen { max-width: calc((100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9); }
+.fs-exit { position: fixed; z-index: 5; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 18px; }
+.stage > .fs-exit { width: 40px; }
+html:not(.game) .fs-exit { display: none; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }

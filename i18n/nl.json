@@ -29,5 +29,9 @@
   "chrome_part_of": "Een Boréale-project",
   "chrome_ai": "Mens aan het roer · AI als hulp",
   "chrome_made": "Ontworpen, nagekeken en ondertekend door {author}, full-stack engineer. Geschreven met hulp van AI-programmeerassistenten.",
-  "chrome_how": "Hoe het gemaakt wordt"
+  "chrome_how": "Hoe het gemaakt wordt",
+  "sim_home": "Home",
+  "sim_try": "Probeer dit eerst",
+  "sim_turn": "Draai je telefoon: het scherm wordt groter, met de knoppen aan weerszijden.",
+  "sim_foot": "Een verzonnen console: niets te installeren, en alles blijft in je browser."
 }
