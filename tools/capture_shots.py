@@ -17,7 +17,8 @@ With one of them, a picture per language and theme, for a page in the landscape
 
 English's folder is <out-dir> itself, as its pages are at the site's root. The
 phone's cut is a part of the screen, large enough to be read there (SHOTS'
-"phone"), once the focus is in the page: the sidebar, open at the start, covers it.
+"phone"). Those pictures are taken once the focus is in the page: the sidebar,
+open at the start, covers its left side.
 
 Everything that moves is held still, so that two runs of the same build give
 the same picture: the focus without its glow
@@ -176,9 +177,9 @@ def in_page(page, name: str, before: bytes) -> bytes:
     return after
 
 
-def take(name: str, url: str, files: dict[str, tuple | None], out: Path) -> None:
+def take(name: str, url: str, files: dict[str, tuple | None], out: Path, inside: bool = False) -> None:
     """One simulator, in a browser of its own, and its `files`: their name, and the part of the screen they show (the
-    phone's cut) or None (all of it, the first screen)."""
+    phone's cut) or None (all of it). `inside`: with the focus in the page, not on the first screen's open sidebar."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
@@ -192,11 +193,12 @@ def take(name: str, url: str, files: dict[str, tuple | None], out: Path) -> None
         # The footer's clock is the browser's: it shows the frozen time too.
         context.clock.set_fixed_time(datetime.fromtimestamp(NOW, timezone.utc))
         page = context.new_page()
-        first = capture(page, name, url)
-        within = in_page(page, name, first) if any(files.values()) else b""
+        picture = capture(page, name, url)
+        if inside:
+            picture = in_page(page, name, picture)
         browser.close()
     for file, box in files.items():
-        data = to_webp(within if box else first, box)
+        data = to_webp(picture, box)
         target = out / file
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -229,10 +231,10 @@ def main(argv: list[str] | None = None) -> int:
                 files = {file_name(name, language, theme) if named else f"{name}.webp": None}
                 if args.phone:
                     files[file_name(name, language, theme, phone=True)] = SHOTS[name]["phone"]
-                work.append((name, url, files))
+                work.append((name, url, files, args.out, named))
     # Playwright's sync API is one browser to a thread.
     with ThreadPoolExecutor(max(1, args.jobs)) as pool:
-        for done in [pool.submit(take, *item, args.out) for item in work]:
+        for done in [pool.submit(take, *item) for item in work]:
             done.result()
     return 0
 
