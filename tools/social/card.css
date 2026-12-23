@@ -1,0 +1,20 @@
+/* The share image (tools/share_images.py): added to a site's home page, whose
+   scene it keeps and whose other parts it takes away. 1280 by 640, at night;
+   in a chat it is about 300 wide: a name, a sentence, a place, nothing else.
+   --share-zoom, which a site may set on its scene's class (landscape.scene()'s
+   css): 1 shows the drawing's whole 1440, for a place that wide. */
+html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
+.share { position: relative; isolation: isolate; width: 1280px; height: 640px; overflow: hidden; background: var(--sky-1); }
+/* What stands on the ground (486 of the drawing's 660) stands 104px over the bottom. */
+.share .scene { --share-h: calc(586.7px * var(--share-zoom, 1.16)); position: absolute; z-index: -1; left: 50%; bottom: calc(104px - 0.2636 * var(--share-h));
+  width: 1280px; height: var(--share-h); margin: 0; transform: translateX(-50%); }
+/* The sky quieter behind the words. */
+.share::before { content: ""; position: absolute; z-index: -1; inset: 0 0 45%; background: radial-gradient(62% 100% at 50% 32%, rgb(8 16 32 / 0.6), transparent); }
+.share-words { position: absolute; inset: 48px 80px auto; text-align: center; text-shadow: 0 2px 24px rgb(8 16 32 / 0.55); }
+.share-name { display: flex; align-items: center; justify-content: center; gap: 0.26em; max-width: none; margin: 0; color: #fff;
+  font: 700 108px/1.12 "Sora", sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
+.share-name img { width: 1em; height: 1em; flex: none; }
+.share-line { max-width: none; margin: 14px 0 0; color: var(--snow); font: 500 48px/1.2 var(--body); text-wrap: balance; word-break: keep-all; }
+.share-line:lang(ja) { word-break: auto-phrase; }
+.share-line.two { margin-top: 10px; font-size: 45px; line-height: 1.16; }
+*, *::before, *::after { animation: none !important; transition: none !important; }

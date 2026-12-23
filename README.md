@@ -22,6 +22,7 @@ pages, texts, `site.css` and `site.js`.
 | `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page in the v4 chrome, `landscape/` and `parts/` in the landscape, in the fifteen languages) built with the helpers. Not copied to a site. |
 | `assets/landscape/`, `tools/draw_landscape.py` | The landscape's sky, mountains and lake, at night and at dawn, and what draws them. |
 | `docs/design.md` | How to compose a site in the landscape: the guide of whoever builds or edits one. |
+| `tools/share_images.py`, `tools/social/` | The picture shown for a link to a site, in each language, drawn from the site's own scene (below). |
 | `tools/chrome_layout.py` | The chrome's measures in a browser (72px header, two rows, 88px rhythm, 1180px) on the sample or a built site. |
 | `tools/site_layout.py` | Each page on phones, a tablet and a desktop (Playwright), and axe-core against WCAG 2.2 AA (below). |
 | `tools/doc_stamp.py` | Stamps a translated page of a project's `docs/` with the hash of the English page it was translated from, for the site to say when the English one has changed since. Run from the project: `python3 library/boreale-site/tools/doc_stamp.py docs/<language>/<page>.md`. |
@@ -289,6 +290,29 @@ Both looks are served until every site has moved; then `chrome.css` goes.
   all with `prefers-reduced-motion`.
 - **Checks**: `check.pages(..., chrome=True)` takes either look, one to a page; `tools/chrome_layout.py` measures the landscape's header and the
   space over a section (80 to 144px). `tests/test_landscape.py` holds both themes' contrasts to WCAG AA.
+
+## The share images
+
+What a chat or a network shows for a link to a site: its place at night, its name and what it is, 1280x640, one per
+language. `tools/share_images.py` draws them from the site as it is built, so there is nothing to draw nor to write twice:
+the scene is the home page's own, the words are its `og:title`, "Name — what it is".
+
+```sh
+python3 tools/build_site.py build
+python3 library/boreale-site/tools/share_images.py build site/assets/social
+```
+
+They are kept in the site's repository. Run it again when the scene, the mark or that title changes. Playwright for Python
+with Chromium is needed, and a font with Japanese, Korean and Chinese (`fonts-noto-cjk`).
+
+```python
+values["share_image"] = site.share_image(language, catalog["title"])   # og:image and its size, type and alt, twitter:card
+```
+
+A place wider than 1100 of the drawing's units sets `--share-zoom: 1` on its scene's class (`landscape.scene(css=...)`), and
+what stands high in the sky, where the words are, can be left out: `.share .at-atlas { display: none; }`. **Look at every
+language before committing**, at 300 pixels wide too: that is a phone's chat. A page's `og:image` on the site's own address
+that names no file is refused by the checks.
 
 ## The page chrome (v4)
 

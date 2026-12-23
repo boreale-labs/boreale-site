@@ -190,6 +190,9 @@ class Page(HTMLParser):
             self.policy = a.get("content") or ""
         if tag == "meta" and (a.get("http-equiv") or "").lower() == "refresh":
             self.redirect = True
+        # The picture of a link to the page, at the site's own address: its file must be there.
+        if tag == "meta" and a.get("property") == "og:image":
+            self.links.append(("content", a.get("content") or ""))
         if tag == "a":
             problem = link_problem(a, self.site)
             if problem:

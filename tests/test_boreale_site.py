@@ -179,6 +179,10 @@ class Text(unittest.TestCase):
         self.assertEqual(boreale.day(date(2026, 10, 30), "fr"), "30 oct. 2026")
         self.assertEqual(boreale.day(date(2026, 10, 30), "ja"), "2026年10月30日")
 
+    def test_day_in_brazil(self):
+        self.assertEqual(boreale.day(date(2026, 12, 15), "pt-BR"), "15 de dez. de 2026")
+        self.assertEqual(boreale.day(date(2026, 12, 15), "pt"), "15 dez 2026")
+
     def test_folder(self):
         self.assertEqual(boreale.folder("en-US"), "")
         self.assertEqual(boreale.folder("zh-Hant"), "zh-hant/")
@@ -346,6 +350,12 @@ class Site(unittest.TestCase):
             "index.html: https://jigsawfr.github.io/Atlas/docs/#setup: #setup is not on docs/index.html"])
         del files["fr/index.html"]
         self.assertIn("index.html: https://jigsawfr.github.io/Atlas/fr/ leads nowhere", self.errors(files, site))
+
+    def test_share_image(self):
+        tag = '<meta property="og:image" content="https://atlas.boreale.dev/assets/social/fr.jpg">'
+        self.assertEqual(self.errors({"index.html": tag, "assets/social/fr.jpg": ""}), [])
+        self.assertEqual(self.errors({"index.html": tag}),
+                         ["index.html: https://atlas.boreale.dev/assets/social/fr.jpg leads nowhere"])
 
     def test_apart(self):
         files = {"index.html": '<a href="simulator/">s</a><a href="simulator/x.html#y">x</a>',

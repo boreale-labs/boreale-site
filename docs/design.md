@@ -80,6 +80,7 @@ Not by another accent colour, another font, or another shape of button.
 - One picture to a benefit, cropped on what the text says. WebP, `width` and `height` always, `alt` says what matters in it.
 - A console's body (`frame="console"`) once in a page, for the main screen.
 - No stock photograph, no generated picture, no other product's logo, name or character.
+- The picture of a shared link comes from the home page (`tools/share_images.py`): draw it again when the place or the title changes.
 
 ## Mistakes to avoid
 
