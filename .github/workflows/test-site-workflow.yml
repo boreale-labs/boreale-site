@@ -38,7 +38,7 @@ jobs:
         test -n "$SITE_URL" -a -n "$SITE_BASE"
         test -f build/index.html -a -f build/fr/index.html
       skip_page: '["nothing/*"]'
-      wide: '["", "inner/", "landscape/"]'
+      wide: '["", "inner/", "landscape/", "parts/"]'
       axe_english: true
       gate: echo "publish=true" >> "$GITHUB_OUTPUT"
       pages_artifact: true

@@ -307,6 +307,10 @@ CHEVRON = ('<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d=
            'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
+# Where the projects are supported, in every footer.
+SUPPORT = [("GitHub Sponsors", "https://github.com/sponsors/JigSawFr"), ("Ko-fi", "https://ko-fi.com/jigsawfr")]
+
+
 class Site:
     """One of Boréale's sites, by its key in sites.json, served at `url`
     (its sites.json address by default: a site's SITE_URL)."""
@@ -474,7 +478,7 @@ class Site:
                              f'<span><strong>{s["name"]}{version}</strong><small>{catalog[f"sites_{key}"]}</small></span>'
                              f'{badge}</a></li>')
             heading = f'<p class="sites-title">{catalog[title]}</p>' if title else ""
-            groups.append(f'        {heading}<ul>\n          ' + "\n          ".join(items) + '\n        </ul>')
+            groups.append(f'        <div class="sites-group">{heading}<ul>\n          ' + "\n          ".join(items) + '\n        </ul></div>')
         return (f'<div class="switcher">\n'
                 f'      <button class="brand switch" type="button" popovertarget="sites" aria-label="{self.name} · {label}">'
                 f'{brand}{CHEVRON}</button>\n'
@@ -571,6 +575,13 @@ class Site:
             f'    <nav class="nav" aria-label="{attribute(label or self.name)}">\n{nav}\n    </nav>\n'
             f'    {self.languages(language, catalog, root, path)}\n  </header>')
 
+    def made(self, language: str, catalog: dict) -> str:
+        """The footer's line on how the projects are made (the AI disclosure)."""
+        author = self.anchor("https://github.com/JigSawFr", "JigSawFr", "footer")
+        how = self.anchor(f"https://boreale.dev/{folder(language)}how/", catalog["chrome_how"], "footer")
+        return (f'<p class="footer-made"><span class="footer-ai"><span aria-hidden="true"></span>{catalog["chrome_ai"]}</span> '
+                f'<span>{catalog["chrome_made"].replace("{author}", author)} {how}</span></p>')
+
     def footer(self, language: str, catalog: dict, root: str, columns=(), about=(), fine: str = None,
                brand: str = None, support: bool = True, legal: tuple = None, made: bool = True) -> str:
         """The page's footer (chrome.css), the same on every site: the project
@@ -609,14 +620,10 @@ class Site:
         sites.append(tuple(legal) if legal else (catalog["chrome_legal"], f"https://boreale.dev/{folder_}legal/"))
         cols = [column(heading, entries) for heading, entries in columns] + [column("Boréale", sites)]
         if support:
-            cols.append(column(catalog["chrome_support"], [("GitHub Sponsors", "https://github.com/sponsors/JigSawFr"),
-                                                            ("Ko-fi", "https://ko-fi.com/jigsawfr")]))
+            cols.append(column(catalog["chrome_support"], SUPPORT))
         first = "<div>\n          " + "\n          ".join(lines) + "\n        </div>"
         if made:
-            author = self.anchor("https://github.com/JigSawFr", "JigSawFr", "footer")
-            how = self.anchor(f"https://boreale.dev/{folder_}how/", catalog["chrome_how"], "footer")
-            made = (f'\n    <p class="footer-made"><span class="footer-ai"><span aria-hidden="true"></span>{catalog["chrome_ai"]}</span> '
-                    f'<span>{catalog["chrome_made"].replace("{author}", author)} {how}</span></p>')
+            made = "\n    " + self.made(language, catalog)
         else:
             made = ""
         fine = f'\n    <p class="footer-fine">{fine}</p>' if fine else ""

@@ -34,6 +34,16 @@ def measure(**kw):
 
 @unittest.skipIf(chrome_layout is None, "Playwright is not installed")
 class Verdicts(unittest.TestCase):
+    def test_the_landscapes_header(self):
+        def one(**kw):
+            return measure(**{**dict(landscape=True, lead=128, brand=BOX, nav={**BOX, "x": 300}, end={**BOX, "x": 700}, call=BOX, button=None, cta=None, gh=None), **kw})
+        self.assertEqual(chrome_layout.problems(1280, one()), [])
+        self.assertEqual(chrome_layout.problems(1280, one(nav={**BOX, "x": 650})), ["the header's three parts meet"])
+        self.assertEqual(chrome_layout.problems(1280, one(call=None), cta=False), [])
+        phone = dict(wide=390, inner=None, lead=80, top={**BOX, "h": 64}, nav=None, call=None, button=BOX)
+        self.assertEqual(chrome_layout.problems(390, one(**phone)), [])
+        self.assertEqual(chrome_layout.problems(390, one(**{**phone, "button": None})), ["the links and their menu's button are not one or the other"])
+
     def test_a_clean_page(self):
         self.assertEqual(chrome_layout.problems(1280, measure()), [])
 

@@ -12,9 +12,12 @@
     if (event.newState !== "open") return;
     const box = anchor.getBoundingClientRect();
     const screen = document.documentElement.clientWidth;
-    const width = Math.min(400, screen - 24); // boreale.css's width
-    menu.style.top = `${box.bottom + window.scrollY + 6}px`;
-    menu.style.left = `${Math.max(12, Math.min(box.left, screen - width - 12)) + window.scrollX}px`;
+    const style = getComputedStyle(menu);
+    // boreale.css's width, or landscape.css's, whose menus stay on the screen with its header.
+    const width = parseFloat(style.width) || Math.min(400, screen - 24);
+    const fixed = style.position === "fixed";
+    menu.style.top = `${box.bottom + (fixed ? 0 : window.scrollY) + 6}px`;
+    menu.style.left = `${Math.max(12, Math.min(box.left, screen - width - 12)) + (fixed ? 0 : window.scrollX)}px`;
   });
 })();
 
@@ -28,9 +31,10 @@
     if (event.newState !== "open") return;
     const box = button.getBoundingClientRect();
     const screen = document.documentElement.clientWidth;
-    menu.style.top = `${box.bottom + window.scrollY + 6}px`;
+    const fixed = getComputedStyle(menu).position === "fixed"; // landscape.css's
+    menu.style.top = `${box.bottom + (fixed ? 0 : window.scrollY) + 6}px`;
     const width = Math.min(460, screen - 24); // boreale.css's width
-    menu.style.left = `${Math.max(12, Math.min(box.right - width, screen - width - 12)) + window.scrollX}px`;
+    menu.style.left = `${Math.max(12, Math.min(box.right - width, screen - width - 12)) + (fixed ? 0 : window.scrollX)}px`;
     requestAnimationFrame(() => menu.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }));
   });
 })();

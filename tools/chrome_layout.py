@@ -4,10 +4,13 @@
 
     tools/chrome_layout.py <site-dir> [<page>...] [--languages] [--rhythm-skip <page>]... [--no-cta]
 
-At 1280px: the header is 72px, on one row, the pill before GitHub, the content
+The landscape's header (assets/landscape.css) is one row on every screen, 72px
+then 64px high: at 768px and 390px its links are a menu under a button.
+
+In the v4 chrome, at 1280px: the header is 72px, on one row, the pill before GitHub, the content
 1180px wide, the first section's content 88px under its top (its own padding
-and the first element's margin, whatever that element is; 8% of the screen,
-72 to 104px, in the landscape: assets/landscape.css). At 768px and 390px: two rows, the
+and the first element's margin, whatever that element is; 10% of the screen,
+80 to 144px, in the landscape: assets/landscape.css). At 768px and 390px: two rows, the
 links on the second, the pill first, GitHub hidden, the fading edge only when
 the row scrolls, nothing wider than the screen. The content's width is the
 first section's own box less its padding. `<page>`: a path from the site's
@@ -55,7 +58,7 @@ MEASURE = """() => {
     }
   }
   const landscape = !!document.querySelector('link[href$="assets/landscape.css"]');
-  return { landscape, top: box('.top'), brand: box('.top .brand'), nav: box('.top .nav'), cta: box('.nav-cta'), gh: box('.nav-gh'),
+  return { landscape, button: box('.nav-button'), call: box('.top-cta'), end: box('.top-end'), top: box('.top'), brand: box('.top .brand'), nav: box('.top .nav'), cta: box('.nav-cta'), gh: box('.nav-gh'),
            settings: box('.settings'), section: box('main .section'), lead,
            wide: document.documentElement.scrollWidth, wideOnes, inner, screen: innerWidth, more: !!nav && nav.classList.contains('more'),
            scrolls: !!nav && nav.scrollWidth > nav.clientWidth + 2 };
@@ -69,7 +72,19 @@ def problems(width, m, rhythm=True, header=True, cta=True):
         found.append(f"{m['wide']}px wide: " + ", ".join(m["wideOnes"]))
     if not header or not t:
         return found
-    if width > 1080:
+    if m.get("landscape"):
+        wide = width > 1200
+        if round(t["h"]) != (72 if wide else 64):
+            found.append(f"header {t['h']}px, not {72 if wide else 64}")
+        if bool(m["button"]) == wide or bool(m["nav"]) != wide:
+            found.append("the links and their menu's button are not one or the other")
+        if cta and bool(m["call"]) != wide:
+            found.append("the call to action is not in the row on a desktop, in the menu else")
+        if not cta and m["call"]:
+            found.append("a call to action, on a site without one")
+        if wide and (m["nav"]["x"] < m["brand"]["x"] + m["brand"]["w"] or m["end"]["x"] < m["nav"]["x"] + m["nav"]["w"]):
+            found.append("the header's three parts meet")
+    elif width > 1080:
         if round(t["h"]) != 72:
             found.append(f"header {t['h']}px, not 72")
         if cta and not (m["gh"] and m["cta"] and m["cta"]["x"] < m["gh"]["x"]):
@@ -89,7 +104,7 @@ def problems(width, m, rhythm=True, header=True, cta=True):
             found.append("a pill, on a site without one")
         if m["more"] != m["scrolls"]:
             found.append("the fading edge does not follow the row's scroll")
-    wanted = min(104, max(72, width * 0.08)) if m.get("landscape") else 88
+    wanted = min(144, max(80, width * 0.10)) if m.get("landscape") else 88
     if rhythm and m["section"] and m["lead"] is not None and width > 860 and abs(m["lead"] - wanted) > 0.5:
         found.append(f"section rhythm {m['lead']}px, not {wanted:g}")
     if m["inner"] and width >= 1280 and round(m["inner"]) != 1180:
