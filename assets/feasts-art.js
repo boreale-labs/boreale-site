@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The feasts"): the drawings of a feast, laid in a
+// boreale-site (docs/reference.md, "The feasts"): the drawings of a feast, laid in a
 // home page's scene on its days (feasts.js says which). In the scene's
 // coordinates (boreale_site/landscape.py): 1440 by 660, the ground at 486, the
 // water from 494. Drawings in the theme's colours; what shines and what moves

@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The feasts"): the light of a feast's scene, on a
+// boreale-site (docs/reference.md, "The feasts"): the light of a feast's scene, on a
 // canvas over the drawings of feasts-art.js: what shines on the pines, who
 // crosses the sky with stardust behind, the lanterns on the lake, the snow close
 // by, and on a second canvas behind the place, the fireworks and the moon's way

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the landscape behind every scene (README.md, "The landscape"): the
+"""Draws the landscape behind every scene (docs/reference.md, "The landscape"): the
 sky, the aurora, the mountains in their mist and the lake, at night and at
 dawn, in assets/landscape/. What stands on the shore is each site's drawing
 (boreale_site/landscape.py), over it.

@@ -1,4 +1,4 @@
-"""The landscape (README.md, "The landscape"; how to compose a site with it:
+"""The landscape (docs/reference.md, "The landscape"; how to compose a site with it:
 docs/design.md): the look of Boréale's sites where each opens on a place of
 its own, all of them on the shore of one lake, at night in the dark theme and
 at dawn in the light one.

@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The feasts"): the feasts from January to November,
+// boreale-site (docs/reference.md, "The feasts"): the feasts from January to November,
 // which feasts.js loads on their days before the drawings (feasts-art.js) and
 // their light (feasts-light.js). Those two call what is here: `drawings(kit)`
 // gives what stands on the shore, what the boat brings and who crosses the sky;

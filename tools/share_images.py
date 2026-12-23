@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The picture a chat or a network shows for a link to a site (og:image), in
 the landscape: the site's own place at night, its name, what it is in a
-sentence. One per language (README.md, "The share images").
+sentence. One per language (docs/reference.md, "The share images").
 
     tools/share_images.py <built-site> <out-dir> [--language fr]... [--jobs <n>]
 

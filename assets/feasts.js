@@ -1,4 +1,4 @@
-// boreale-site (README.md, "The feasts"): which feast it is today, for the
+// boreale-site (docs/reference.md, "The feasts"): which feast it is today, for the
 // language of the page, on the visitor's own clock. chrome.js loads it with a
 // home page, and it loads the drawings (feasts-art.js) on a feast's days only.
 // Nothing is kept nor sent.
