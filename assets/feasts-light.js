@@ -121,22 +121,24 @@
       place(stand);
       if (!stand.shown) continue;
       const { a, e, d, f } = stand.m;
+      // Those that pass behind something of the place shine from behind it.
+      const c = stand.moves && far ? far : near;
       for (const twin of stand.twins) for (const one of stand.lights) {
         const x = (a * (one.x + twin) + e) / unit, y = (d * one.y + f) / unit;
-        if (x > start - 60 && x < start + span + 60) pine(t, one, x, y, (one.r * a) / unit);
+        if (x > start - 60 && x < start + span + 60) pine(c, t, one, x, y, (one.r * a) / unit);
       }
     }
   }
-  function pine(t, { kind, turn }, x, y, r) {
+  function pine(c, t, { kind, turn }, x, y, r) {
     const star = kind === 'star';
     const born = ease((t - (star ? 1.9 : 0.25 + Math.abs(x - 720) / 900 + turn * 0.5)) / (star ? 1.2 : 0.5));
     if (!born) return;
     const slow = 0.5 + 0.5 * Math.sin(t * (0.55 + turn * 0.7) + turn * TAU);
-    if (!star) { shine(near, kind, x, y, r, born * (0.42 + 0.5 * slow)); return; }
+    if (!star) { shine(c, kind, x, y, r, born * (0.42 + 0.5 * slow)); return; }
     const swell = 1 + 0.07 * Math.sin(t * 0.9), burst = 1 + 0.9 * Math.exp(-(((t - 2.7) / 0.5) ** 2));
-    shine(near, 'star', x, y, r * swell * burst, born * 0.9);
-    rays(near, x, y, r * 1.05 * swell * burst, born * 0.9, COLOURS.star[day.matches ? 1 : 0]);
-    wake(near, 'star', x, SHORE, 20, 92, born * 0.5, t);
+    shine(c, 'star', x, y, r * swell * burst, born * 0.9);
+    rays(c, x, y, r * 1.05 * swell * burst, born * 0.9, COLOURS.star[day.matches ? 1 : 0]);
+    wake(c, 'star', x, SHORE, 20, 92, born * 0.5, t);
   }
 
   // ---- Who crosses the sky, and the stardust that falls behind.
