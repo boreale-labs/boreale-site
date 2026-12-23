@@ -169,6 +169,7 @@ many pages chooses fewer:
 | `--wide <glob>` | The pages the four other screens open too, by their path in each language (`''` the home page, `docs/config/`); the iPhone opens them all. Without it, every screen opens every page. |
 | `--axe-english` | axe on the English pages and each other language's home page, not every page. |
 | `--jobs <n>` | Pages open at once (`SITE_LAYOUT_JOBS`, 6 by default). |
+| `--browser chromium\|firefox\|webkit` | The browsers the pages are opened in, several times for several (Chromium by default; the workflow's `browsers`, which installs them). axe runs in the first one. |
 
 `PLAYWRIGHT_CHROMIUM=<path>` points at a browser of its own.
 

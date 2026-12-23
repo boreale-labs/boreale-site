@@ -39,6 +39,7 @@ jobs:
         test -f build/index.html -a -f build/fr/index.html
       skip_page: '["nothing/*"]'
       wide: '["", "inner/", "landscape/"]'
+      browsers: '["chromium", "firefox", "webkit"]'
       axe_english: true
       gate: echo "publish=true" >> "$GITHUB_OUTPUT"
       pages_artifact: true
