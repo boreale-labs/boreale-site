@@ -230,9 +230,10 @@ p, dd, figcaption, small { text-wrap: pretty; }
 .lede { max-width: 46ch; margin-top: clamp(18px, 1.8vw, 26px); font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.5; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(26px, 2.6vw, 38px); }
 .hero .actions { justify-content: center; }
-/* A line with the buttons: what it asks for, where the project stands. */
-.actions small { flex: 1 1 100%; max-width: 56ch; margin-top: 4px; font-size: 1rem; line-height: 1.5; }
-.hero .actions small { margin-inline: auto; }
+/* A line under the buttons: what it asks for, where the project stands. The
+   whole width is its own, or it stands beside a single button. */
+.actions small { flex: 0 0 100%; padding-inline-end: max(0px, 100% - 56ch); margin-top: 4px; font-size: 1rem; line-height: 1.5; }
+:is(.hero:not(.hero-inner), .ground) .actions small { padding-inline: max(0px, (100% - 56ch) / 2); }
 /* Any other page: its title at the left, over what it is about. */
 .hero-inner { justify-items: start; padding-block: clamp(40px, 5vw, 72px) clamp(28px, 3vw, 40px); text-align: left; }
 .hero-inner h1 { max-width: 24ch; font-size: clamp(2.1rem, 4.2vw, 3.5rem); letter-spacing: -0.04em; }
@@ -276,7 +277,7 @@ main > .ground:last-child { border-radius: var(--round) var(--round) 0 0; }
 .ground .section-head { justify-items: center; text-align: center; }
 .ground .section-head p { color: var(--text); }
 .ground .actions { justify-content: center; }
-.ground .actions small { text-align: center; margin-inline: auto; }
+.ground .actions small { text-align: center; }
 
 /* ---- Lists. A name and what it is (landscape.rows()). */
 .rows > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 4fr); gap: 4px 32px; padding: 22px 0; border-top: 1px solid var(--line); }
