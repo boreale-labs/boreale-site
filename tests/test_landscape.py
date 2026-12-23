@@ -109,6 +109,11 @@ class Contrast(unittest.TestCase):
 
 
 class Pieces(unittest.TestCase):
+    def test_header_blurs_the_page(self):
+        # A view-transition-name makes an element a backdrop root: the header's blur would see nothing behind it.
+        self.assertIn("backdrop-filter: blur(", re.search(r"\.top::before \{[^}]*\}", CSS).group())
+        self.assertNotIn("view-transition-name", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))
+
     def test_theme(self):
         out = landscape.theme()
         self.assertIn('<meta name="color-scheme" content="light dark">', out)

@@ -74,7 +74,7 @@
     --hover: rgb(14 26 51 / 0.07);
     --edge: rgb(14 26 51 / 0.16);
     --code: #e8eff8;
-    --bar: rgb(243 247 252 / 0.82);
+    --bar: rgb(243 247 252 / 0.86);
     --menu: #ffffff;
     --shot-shadow: 0 1px 3px rgb(14 26 51 / 0.1), 0 40px 80px -36px rgb(14 26 51 / 0.42);
     --card-shadow: 0 18px 40px -26px rgb(14 26 51 / 0.4);
@@ -427,14 +427,14 @@ main:has(> .ground:last-child) + .footer .footer-head { padding-top: 56px; borde
 
 /* ---- Motion: the light comes up once, when the page opens; a menu settles
    under its button; from one page to the next a short cross-fade. Nothing
-   with less motion asked. */
+   with less motion asked. The header has no view-transition-name of its own:
+   with one it would blur only itself, and the page would show through it. */
 @media (prefers-reduced-motion: no-preference) {
   .s-view { animation: s-light 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   @keyframes s-light { from { opacity: 0.35; transform: translateX(-50%) translateY(2.5%); } }
   .sites:popover-open, .langs:popover-open, .nav:popover-open { animation: s-menu 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes s-menu { from { opacity: 0; translate: 0 -8px; } }
   @view-transition { navigation: auto; }
-  .top { view-transition-name: top; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
 }
 @media (prefers-reduced-motion: reduce) {
