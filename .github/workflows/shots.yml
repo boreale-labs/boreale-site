@@ -1,7 +1,7 @@
 name: shots
 
 # The sites' screenshots (tools/capture_shots.py), taken from the web simulators of PlayGuard and Pulka as they are
-# published: `playguard.webp` and `pulka.webp`, 960x540, kept as the artifact `shots`. A release workflow of an app
+# published: `playguard.webp` and `pulka.webp`, 960x540, or one per language, theme and cut (`languages`, `theme`, `phone`), kept as the artifact `shots`. A release workflow of an app
 # calls it once the new simulator is up (`uses: boreale-labs/boreale-site/.github/workflows/shots.yml@<ref>`, with the
 # release in `playguard_version`/`pulka_version`), and the files go into the pages that show them. It reaches the
 # network, so it never runs on a pull request.
@@ -20,6 +20,18 @@ on:
         description: "The version Pulka's badge shows; the build's own when empty."
         type: string
         default: ""
+      languages:
+        description: "Languages, separated by spaces (fr de), or all; English when empty."
+        type: string
+        default: ""
+      theme:
+        description: "light, dark or both; when empty, dark, or both with languages or phone."
+        type: string
+        default: ""
+      phone:
+        description: "The phone's cut too."
+        type: boolean
+        default: false
     outputs:
       artifact_id:
         description: "The id of the artifact `shots`."
@@ -38,6 +50,18 @@ on:
         description: "The version Pulka's badge shows; the build's own when empty."
         type: string
         default: ""
+      languages:
+        description: "Languages, separated by spaces (fr de), or all; English when empty."
+        type: string
+        default: ""
+      theme:
+        description: "light, dark or both; when empty, dark, or both with languages or phone."
+        type: string
+        default: ""
+      phone:
+        description: "The phone's cut too."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,16 +94,23 @@ jobs:
           ONLY: ${{ inputs.only }}
           PLAYGUARD_VERSION: ${{ inputs.playguard_version }}
           PULKA_VERSION: ${{ inputs.pulka_version }}
+          LANGUAGES: ${{ inputs.languages }}
+          THEME: ${{ inputs.theme }}
+          PHONE: ${{ inputs.phone }}
         run: |
           args=()
           [ -z "$ONLY" ] || args+=(--only "$ONLY")
           [ -z "$PLAYGUARD_VERSION" ] || args+=(--version "playguard=$PLAYGUARD_VERSION")
           [ -z "$PULKA_VERSION" ] || args+=(--version "pulka=$PULKA_VERSION")
+          read -ra languages <<< "$LANGUAGES"
+          for language in "${languages[@]}"; do args+=(--language "$language"); done
+          [ -z "$THEME" ] || args+=(--theme "$THEME")
+          [ "$PHONE" != true ] || args+=(--phone)
           "$RUNNER_TEMP/venv/bin/python" tools/capture_shots.py "$RUNNER_TEMP/shots" "${args[@]}"
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shots
-          path: ${{ runner.temp }}/shots/*.webp
+          path: ${{ runner.temp }}/shots/
           if-no-files-found: error
           retention-days: 30
