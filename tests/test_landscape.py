@@ -16,6 +16,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 import boreale_site as boreale  # noqa: E402
 from boreale_site import check, landscape  # noqa: E402
 import sample_site  # noqa: E402
+try:
+    from PIL import Image
+except ImportError:  # the picture's own tests are left out
+    Image = None
+
+SITE = boreale.Site("playguard")
+CATALOG = boreale.common_catalogs()["fr"]
 
 CSS = (ROOT / "assets" / "landscape.css").read_text(encoding="utf-8")
 COMMON = (ROOT / "assets" / "boreale.css").read_text(encoding="utf-8")
@@ -51,11 +58,37 @@ class Contrast(unittest.TestCase):
 
     def test_both_themes(self):
         for name, t in (("night", NIGHT), ("dawn", DAWN)):
-            self.readable(f"{name} text", t["--text"], t["--bg"], t["--surface"], t["--sky-1"], t["--sky-2"], t["--sky-3"])
+            self.readable(f"{name} text", t["--text"], t["--bg"], t["--surface"], t["--sky-1"])
             for ink in ("--muted", "--link", "--accent"):
                 self.readable(f"{name} {ink}", t[ink], t["--bg"], t["--surface"])
             self.readable(f"{name} button", t["--action-text"], t["--action"])
-            self.readable(f"{name} words in the scene", "#ffffff", t["--land"])
+
+    @unittest.skipIf(Image is None, "Pillow is not installed")
+    def test_over_the_picture(self):
+        """The hero's text over the sky behind it, whatever the length of its
+        title (a long one pushes the scene down): AA in the middle, where the
+        small text is; AA for a large title from one side to the other."""
+        for name, ink in (("night", NIGHT["--text"]), ("dawn", DAWN["--text"])):
+            for cut in ("", "-phone"):
+                picture = Image.open(ROOT / "assets" / "landscape" / f"{name}{cut}.webp").convert("RGB")
+                left, wide = (320, 800) if cut else (-560, 2560)
+                scale = picture.width / wide
+                for start, stop, enough in ((440, 1000, 4.5), (max(left, 130), min(left + wide, 1310), 3)):
+                    # Down to y=175 of the drawing, which the picture has from -420.
+                    behind = picture.crop((int((start - left) * scale), 0, int((stop - left) * scale), int(595 * scale)))
+                    behind = behind.resize((behind.width // 6, behind.height // 6), Image.BOX)  # no single star
+                    worst = min(contrast(ink, "#%02x%02x%02x" % colour) for _, colour in behind.getcolors(1 << 20))
+                    self.assertGreaterEqual(worst, enough, f"{name}{cut} from {start} to {stop}")
+
+    @unittest.skipIf(Image is None, "Pillow is not installed")
+    def test_the_picture_melts_into_the_page(self):
+        for name, t in (("night", NIGHT), ("dawn", DAWN)):
+            for cut in ("", "-phone"):
+                picture = Image.open(ROOT / "assets" / "landscape" / f"{name}{cut}.webp").convert("RGB")
+                for row, token in ((0, "--sky-1"), (picture.height - 1, "--bg")):
+                    seen = picture.crop((0, row, picture.width, row + 1)).resize((1, 1), Image.BOX).getpixel((0, 0))
+                    wanted = [int(t[token][i:i + 2], 16) for i in (1, 3, 5)]
+                    self.assertLessEqual(max(abs(a - b) for a, b in zip(seen, wanted)), 3, f"{name}{cut} {token}: {seen}")
 
     def test_the_band_of_land_keeps_the_night(self):
         for ink in ("--text", "--muted", "--link", "--accent"):
@@ -85,21 +118,49 @@ class Pieces(unittest.TestCase):
         out = landscape.scene('<path class="s-build" d="M0 0"/>', 'A "place"')
         ElementTree.fromstring(out)  # well formed
         self.assertIn('role="img" aria-label="A &quot;place&quot;"', out)
-        self.assertEqual(out.count('aria-hidden="true"'), out.count("<svg"))
-        self.assertIn(landscape.GROUND, out)
+        self.assertIn(landscape.shore(250, 1190), out)
         self.assertNotIn("style=", out)
-        self.assertLess(len(out.encode()), 12_000)
-        self.assertEqual(out, landscape.scene('<path class="s-build" d="M0 0"/>', 'A "place"'))  # the same at each build
+        self.assertLess(len(out.encode()), 3_000)
 
     def test_scene_choices(self):
-        out = landscape.scene("<g/>", "x", relief="hills", ground='<path id="banks"/>', phone='<g id="near"/>', css="high")
-        self.assertNotIn(landscape.GROUND, out)
+        out = landscape.scene("<g/>", "x", ground='<path id="banks"/>', phone='<g id="near"/>', css="high", words='<text id="w"/>')
+        self.assertNotIn(landscape.shore(250, 1190), out)
         self.assertIn('id="banks"', out)
         self.assertIn('<g class="s-wide"><g/></g><g class="s-phone"><g id="near"/></g>', out)
         self.assertIn('class="scene high"', out)
-        self.assertNotIn(landscape.RELIEFS["mountains"][0], out)
+        self.assertNotIn('id="w"', out[out.index('id="s-place"'):out.index("</g>" + '<path id="banks"')])  # the lake does not mirror words
         with self.assertRaises(ValueError):
             landscape.scene("<g/>", " ")
+
+    def test_drawing(self):
+        for drawn in (landscape.pine(500, 120), landscape.glow(500, 440, 90), landscape.shore(0, 500)):
+            ElementTree.fromstring(drawn)
+
+    def test_header(self):
+        out = landscape.header(SITE, "fr", CATALOG, "../", "", links=[("sites_soon", "#a"), ("sites_draft", "docs/")], cta=("sites_preview", "#b"),
+                               github="https://github.com/boreale-labs/PlayGuard", current="sites_draft")
+        self.assertRegex(out, r'<nav class="nav" id="menu" popover aria-label="PlayGuard">')
+        self.assertIn('popovertarget="menu" aria-label="Menu"', out)
+        self.assertEqual(out.count('aria-current="page"'), 1)
+        self.assertEqual((out.count('class="nav-cta"'), out.count('class="top-cta"')), (1, 1))  # one shown at a time
+        self.assertRegex(out, r'<a href="https://github.com/boreale-labs/PlayGuard" class="top-gh" aria-label="GitHub" referrerpolicy="strict-origin">')
+        bare = landscape.header(SITE, "fr", CATALOG, "../", "", links=[("sites_soon", "#a")])
+        for absent in ("nav-more", "top-cta", "top-gh"):
+            self.assertNotIn(absent, bare)
+
+    def test_footer(self):
+        out = landscape.footer(SITE, "fr", CATALOG, "../", columns=[("Docs", [("Start", "docs/"), ("Later", None)])], about=["Free."], fine="Fine.")
+        for _, group in SITE.groups:
+            for other in group:
+                shown = f'href="{other["url"]}fr/?utm_source=guard&amp;utm_medium=footer"' in out
+                self.assertEqual(shown, other["key"] != "playguard", other["key"])
+        for text in ("<span>Later</span>", "<p>Free.</p>", "<span>Fine.</span>", "Ko-fi", CATALOG["chrome_how"], CATALOG["chrome_legal"], "/fr/legal/"):
+            self.assertIn(text, out)
+        out = landscape.footer(SITE, "fr", CATALOG, "../", support=False, made=False, legal=("Terms", "https://example.org/terms/"))
+        for text in ("Ko-fi", "footer-made", "/fr/legal/"):
+            self.assertNotIn(text, out)
+        self.assertRegex(out, r'<a href="https://example.org/terms/" rel="noreferrer">Terms</a>')
+        self.assertNotIn(CATALOG["chrome_part_of"], landscape.footer(boreale.Site("boreale"), "fr", CATALOG, ""))
 
     def test_shot(self):
         out = landscape.shot("a.webp", "Four games", 1280, 720, dark="b.webp", phone=("c.webp", "d.webp", 640, 700), caption="Line")

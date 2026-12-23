@@ -124,6 +124,24 @@
   fade();
 })();
 
+// The landscape's header (landscape.header(), landscape.css): it follows the
+// page, clear over the sky, frosted once the page has moved under it. Its
+// links are a menu up to 1200px, closed by the one chosen and by a screen
+// that has room for them again.
+(function () {
+  const top = document.querySelector('.top');
+  const nav = top && top.querySelector('.nav[popover]');
+  if (!nav) return;
+  const stuck = () => top.classList.toggle('stuck', scrollY > 8);
+  top.classList.add('live');
+  addEventListener('scroll', stuck, { passive: true });
+  stuck();
+  if (!nav.hidePopover) return;
+  const close = () => { if (nav.matches(':popover-open')) nav.hidePopover(); };
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+  matchMedia('(min-width: 1201px)').addEventListener('change', close);
+})();
+
 // The cards' edge lit where the pointer is, and a home page's sections
 // rising into view once (not with less motion asked).
 (function () {
