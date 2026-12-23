@@ -29,5 +29,9 @@
   "chrome_part_of": "A Boréale project",
   "chrome_ai": "Human-led · AI-assisted",
   "chrome_made": "Designed, reviewed and signed by {author}, full-stack engineer. Written with help from AI coding assistants.",
-  "chrome_how": "How it's made"
+  "chrome_how": "How it's made",
+  "sim_home": "Home",
+  "sim_try": "To try first",
+  "sim_turn": "Turn your phone: the screen grows, with the buttons on either side.",
+  "sim_foot": "A made-up console: nothing to install, and it all stays in your browser."
 }

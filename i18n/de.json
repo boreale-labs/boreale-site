@@ -29,5 +29,9 @@
   "chrome_part_of": "Ein Boréale-Projekt",
   "chrome_ai": "Vom Menschen geführt · KI-gestützt",
   "chrome_made": "Entworfen, geprüft und signiert von {author}, Full-Stack-Entwickler. Geschrieben mit Hilfe von KI-Programmierassistenten.",
-  "chrome_how": "Wie es entsteht"
+  "chrome_how": "Wie es entsteht",
+  "sim_home": "Startseite",
+  "sim_try": "Zuerst ausprobieren",
+  "sim_turn": "Drehen Sie Ihr Handy: Der Bildschirm wird größer, die Tasten liegen links und rechts.",
+  "sim_foot": "Eine erfundene Konsole: nichts zu installieren, alles bleibt in Ihrem Browser."
 }

@@ -29,5 +29,9 @@
   "chrome_part_of": "Un progetto Boréale",
   "chrome_ai": "Guidato da una persona · Assistito dall'IA",
   "chrome_made": "Progettato, rivisto e firmato da {author}, ingegnere full stack. Scritto con l'aiuto di assistenti di programmazione IA.",
-  "chrome_how": "Come è fatto"
+  "chrome_how": "Come è fatto",
+  "sim_home": "Home",
+  "sim_try": "Da provare per primo",
+  "sim_turn": "Gira il telefono: lo schermo si ingrandisce, con i pulsanti ai lati.",
+  "sim_foot": "Una console inventata: niente da installare, e tutto resta nel tuo browser."
 }
