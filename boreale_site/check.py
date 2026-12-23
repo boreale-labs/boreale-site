@@ -221,6 +221,8 @@ class Page(HTMLParser):
             if name in a:
                 self.links.append((name, a[name]))
         # The other files a <picture> may show (the other theme's, a phone's), each as an image's.
+        if tag == "a" and "shot-play" in (a.get("class") or "").split():
+            self.links += [("src", a[name]) for name in ("data-dark", "data-phone", "data-phone-dark") if a.get(name)]
         if tag == "source" and a.get("srcset") and not a["srcset"].startswith("data:"):
             self.links += [("src", one.split()[0]) for one in a["srcset"].split(",") if one.strip()]
 

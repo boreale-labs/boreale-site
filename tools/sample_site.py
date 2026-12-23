@@ -28,7 +28,7 @@ from boreale_site import landscape  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 URL = "https://sample.example.org/"
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; "
        f"connect-src 'self' {boreale.UMAMI_GATEWAY}; manifest-src 'self'; base-uri 'none'; form-action 'none'")
 TEXTS = {
     "nav_features": "Features", "nav_install": "Install", "nav_docs": "Docs", "nav_try": "Try it",
@@ -157,7 +157,8 @@ def landscape_page(site, language, catalog, own):
                          cta=("nav_try", f"{base}#install"), github="https://github.com/boreale-labs/boreale-site", label="Sample")
     shot = landscape.shot(f"{root}assets/shot-light.svg", t["shot_alt"], 1280, 560, dark=f"{root}assets/shot-dark.svg",
                           phone=(f"{root}assets/shot-phone-light.svg", f"{root}assets/shot-phone-dark.svg", 640, 560),
-                          caption=t["shot_caption"])
+                          caption=t["shot_caption"], live=f"{base}inner/", catalog=t,
+                          clip=[f"{root}assets/clip-{cut}.mp4" for cut in ("light", "dark", "phone-light", "phone-dark")])
     rows = landscape.rows([(t[k], t[f"{k}_text"]) for k in ("sky", "relief", "ground")], phone="fold")
     footer = landscape.footer(site, language, catalog, root, columns=[(t["footer_project"], [(t["nav_features"], "#parts")])],
                          about=["Free software, a sample."], fine=t["footer_fine"])
@@ -299,7 +300,8 @@ def build(out: Path) -> boreale.Site:
         target.parent.mkdir(exist_ok=True)
         target.write_text(site.links_out(parts_page(site, language, catalog)), encoding="utf-8")
     (out / "assets").mkdir(exist_ok=True)
-    for source in ("site.css", "shot-light.svg", "shot-dark.svg", "shot-phone-light.svg", "shot-phone-dark.svg"):
+    for source in ("site.css", "shot-light.svg", "shot-dark.svg", "shot-phone-light.svg", "shot-phone-dark.svg",
+                   "clip-light.mp4", "clip-dark.mp4", "clip-phone-light.mp4", "clip-phone-dark.mp4"):
         shutil.copy2(HERE / "sample" / source, out / "assets" / source)
     boreale.copy_assets(out)
     return site

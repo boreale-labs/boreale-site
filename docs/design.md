@@ -109,6 +109,9 @@ setting stop everything in the scene.
 - Real screens, with invented games and first names, in both themes and each language when there is text to read:
   `tools/capture_shots.py --language all --theme both --phone`. A whole desktop screen is not readable on a phone: give `phone=`.
 - One picture to a benefit, cropped on what the text says. WebP, `width` and `height` always, `alt` says what matters in it.
+- Under a screen of an app that has a simulator, the way to that very screen (`live=`), checked in the simulator itself: a screen
+  that opens elsewhere is worse than no link. Where the proof is a gesture (time added, a download that goes on), a clip
+  (`clip=`) of 6 to 10 seconds, silent, started by the visitor: three to a site at most, never in the opening.
 - A console's body (`frame="console"`) once in a page, for the main screen.
 - No stock photograph, no generated picture, no other product's logo, name or character.
 - The picture of a shared link comes from the home page (`tools/share_images.py`): draw it again when the place or the title changes.
