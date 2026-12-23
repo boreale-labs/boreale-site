@@ -2,7 +2,9 @@
 
 import importlib.util
 import io
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -35,6 +37,28 @@ class UrlTest(unittest.TestCase):
         self.assertTrue(url.startswith("https://guard.boreale.dev/pr-9/simulator/?"))
 
 
+    def test_a_language_and_a_theme(self):
+        q = query(shots.simulator_url("pulka", language="pt-BR", theme="light"))
+        self.assertEqual((q["lang"], q["theme"]), ("pt-BR", "light"))
+
+
+class NamesTest(unittest.TestCase):
+    def test_a_file_is_in_its_languages_folder(self):
+        self.assertEqual(shots.file_name("playguard", "en-US", "dark"), "playguard-dark.webp")
+        self.assertEqual(shots.file_name("pulka", "zh-Hant", "light", phone=True), "zh-hant/pulka-phone-light.webp")
+
+    def test_what_is_taken(self):
+        def files(*args):
+            with mock.patch.object(shots, "take") as take, tempfile.TemporaryDirectory() as out:
+                self.assertEqual(shots.main([out, *args]), 0)
+            return [f for call in take.call_args_list for f in call.args[2]]
+        self.assertEqual(files(), ["playguard.webp", "pulka.webp"])  # as before the options
+        self.assertEqual(files("--only", "pulka", "--theme", "light"), ["pulka-light.webp"])
+        self.assertEqual(files("--only", "pulka", "--language", "fr", "--phone"),
+                         ["fr/pulka-light.webp", "fr/pulka-phone-light.webp", "fr/pulka-dark.webp", "fr/pulka-phone-dark.webp"])
+        self.assertEqual(len(files("--language", "all", "--phone")), 2 * 15 * 2 * 2)
+
+
 class ArgumentsTest(unittest.TestCase):
     def test_a_value_per_shot(self):
         self.assertEqual(shots.per_shot(["playguard=1.4.0", "pulka=2.0.0"], "--version"), {"playguard": "1.4.0", "pulka": "2.0.0"})
@@ -55,6 +79,24 @@ class PictureTest(unittest.TestCase):
         Image.new("RGB", (1208, 680), (10, 20, 30)).save(png, "PNG")
         with Image.open(io.BytesIO(shots.to_webp(png.getvalue()))) as image:
             self.assertEqual((image.format, image.size), ("WEBP", (960, 540)))
+
+    def test_the_phones_cut(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        for name, shot in shots.SHOTS.items():
+            x, y, w, h = shot["phone"]
+            self.assertTrue(x + w <= 1280 and y + h <= 720, name)
+            self.assertAlmostEqual(w / h, 640 / 560, places=2, msg=name)
+            screen = Image.new("RGB", (1408, 792), (255, 0, 0))  # the canvas as the browser shows it, larger
+            screen.paste((0, 0, 255), tuple(round(v * 1.1) for v in (x, y, x + w, y + h)))
+            png = io.BytesIO()
+            screen.save(png, "PNG")
+            with Image.open(io.BytesIO(shots.to_webp(png.getvalue(), shot["phone"]))) as image:
+                self.assertEqual(image.size, (640, 560))
+                self.assertGreater(image.convert("RGB").getpixel((320, 280))[2], 200)
+                self.assertGreater(image.convert("RGB").getpixel((6, 6))[2], 200)
 
 
 if __name__ == "__main__":

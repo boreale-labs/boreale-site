@@ -23,6 +23,12 @@ besides the iPhone, which sees them all; --axe-english, axe on the English
 pages and each other language's home page alone (their texts, not their
 layout nor their colours, differ).
 
+A page in the landscape (assets/landscape.css) is opened in both its themes,
+light and dark, by every check above; any other page once, as it has one look.
+Its menus (a button that opens a popover: Boréale's sites, the languages) are
+opened too, on one page of each language, as they are the same on the others:
+inside the screen, their targets, axe.
+
 Usage:
 
     library/boreale-site/tools/site_layout.py <site-dir> [--skip <dir>]...
@@ -82,6 +88,10 @@ FOLDERS = [d for _, d, _, _ in LANGUAGES if d]
 # Images and videos not loaded: their boxes are in the pages.
 MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
 REFRESH = re.compile(r"<meta\b[^>]*http-equiv=[\"']?refresh", re.IGNORECASE)
+# The page's look with two themes (README.md, "The landscape").
+LANDSCAPE = re.compile(r"<link\b[^>]*\bassets/landscape\.css\b", re.IGNORECASE)
+# The page's menus (Boréale's sites, the languages), wherever its look puts them.
+MENUS = "button[popovertarget]:visible"
 
 # What a page reports: how wide it is, what is wider than the screen (its
 # width: on a phone, the page's viewport widens to the page), the targets
@@ -112,6 +122,22 @@ MEASURE = """(screen) => {
   return out;
 }"""
 
+# An open menu: what of it is out of the screen (it may scroll inside), and
+# its targets under 24px.
+MENU = """(id) => {
+  const menu = document.getElementById(id), r = menu.getBoundingClientRect(), out = { outside: [], small: [] };
+  if (!menu.matches(':popover-open')) return null;
+  const { clientWidth: w, clientHeight: h } = document.documentElement;
+  for (const [side, by] of [['left', -r.left], ['top', -r.top], ['right', r.right - w], ['bottom', r.bottom - h]])
+    if (by > 1) out.outside.push(`${side} by ${Math.round(by)}px`);
+  if (menu.scrollWidth > menu.clientWidth + 1) out.outside.push(`its content by ${menu.scrollWidth - menu.clientWidth}px`);
+  for (const e of menu.querySelectorAll('a[href], button')) {
+    const b = e.getBoundingClientRect();
+    if (b.width && b.height && (b.width < 24 || b.height < 24)) out.small.push((e.textContent || '').trim().slice(0, 30));
+  }
+  return out;
+}"""
+
 
 def in_language(path):
     """A page's path in its language: its folder (fr/, zh-hant/) removed."""
@@ -122,6 +148,42 @@ def in_language(path):
 def english(path):
     """An English page, or another language's home page (fr/)."""
     return path.partition("/")[0] not in FOLDERS or in_language(path).partition("#")[0] == ""
+
+
+def landscape(path):
+    """Whether a page has the landscape's two themes."""
+    file = Path(SITE, path.partition("#")[0].partition("?")[0])
+    file = file / "index.html" if file.is_dir() else file
+    return file.is_file() and bool(LANDSCAPE.search(file.read_text(encoding="utf-8")))
+
+
+def with_menus(paths):
+    """One page of each language (the shortest path), whose menus are opened."""
+    first = {}
+    for path in sorted(paths, key=lambda p: (len(p), p)):
+        folder = path.partition("/")[0]
+        first.setdefault(folder if folder in FOLDERS else "", path)
+    return set(first.values())
+
+
+async def open_menus(page):
+    """Each menu of the page, open in its turn: its id."""
+    for button in await page.locator(MENUS).all():
+        menu = await button.get_attribute("popovertarget")
+        await button.click()
+        yield menu
+        await page.keyboard.press("Escape")
+
+
+async def new_context(browser, screen, theme, **options):
+    """A visitor on `screen`, whose system asks for `theme`."""
+    _, width, height, phone = screen
+    # In English, so the first visit stays on the page asked for (assets/lang.js).
+    context = await browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone,
+                                        has_touch=phone, locale="en-US", color_scheme=theme, reduced_motion="reduce",
+                                        **options)
+    await context.route(MEDIA, lambda route: route.abort())
+    return context
 
 
 def pages():
@@ -169,12 +231,10 @@ async def each(context, paths, visit):
     await asyncio.gather(*(worker() for _ in range(max(1, min(OPTIONS.jobs, len(paths))))))
 
 
-async def check(browser, base, screen, paths, failures):
-    name, width, height, phone = screen
-    # In English, so the first visit stays on the page asked for (assets/lang.js).
-    context = await browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone,
-                                        has_touch=phone, locale="en-US", reduced_motion="reduce")
-    await context.route(MEDIA, lambda route: route.abort())
+async def check(browser, base, screen, theme, paths, menus, failures):
+    """The `paths` on a screen in a theme, the menus opened on `menus`."""
+    name, width, _, phone = screen
+    context = await new_context(browser, screen, theme)
     found = {}
 
     async def visit(page, path):
@@ -183,9 +243,19 @@ async def check(browser, base, screen, paths, failures):
         page.on("pageerror", thrown)
         await page.goto(base + path, wait_until=OPTIONS.wait)
         m = await page.evaluate(MEASURE, width)
-        page.remove_listener("pageerror", thrown)
-        where = f"{name} ({width}px) /{path}"
+        where = f"{name} ({width}px{', dark' if theme == 'dark' else ''}) /{path}"
         problems = []
+        if path in menus:
+            async for menu in open_menus(page):
+                o = await page.evaluate(MENU, menu)
+                if o is None:
+                    problems.append(f"{where}: the menu #{menu} does not open")
+                    continue
+                if o["outside"]:
+                    problems.append(f"{where}: the menu #{menu} is out of the screen: {', '.join(o['outside'])}")
+                if o["small"]:
+                    problems.append(f"{where}: the menu #{menu} has targets under 24px: {', '.join(o['small'])}")
+        page.remove_listener("pageerror", thrown)
         if m["width"] > width + 1:
             problems.append(f"{where}: {m['width']}px wide: " + ", ".join(m["wide"]))
         if m["small"]:
@@ -200,23 +270,28 @@ async def check(browser, base, screen, paths, failures):
     failures.extend(p for path in paths for p in found.get(path, []))
 
 
-async def accessible(browser, base, paths, failures):
-    name, width, height, phone = SCREENS[0]
+async def accessible(browser, base, theme, paths, menus, failures):
+    """axe on the `paths` in a theme, on an iPhone, and on the open menus on `menus`."""
     # axe is a script added to the page, which the site's CSP refuses.
-    context = await browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone,
-                                        has_touch=phone, locale="en-US", bypass_csp=True, reduced_motion="reduce")
-    await context.route(MEDIA, lambda route: route.abort())
+    context = await new_context(browser, SCREENS[0], theme, bypass_csp=True)
     source = open(AXE, encoding="utf-8").read()
     found = {}
+
+    async def axe(page, where, inside=None):
+        violations = await page.evaluate("""([tags, inside]) => axe.run(inside || document, {
+            runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
+          .then((r) => r.violations.map((v) => ({ id: v.id, help: v.help,
+            where: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) })))""", [AXE_TAGS, inside])
+        return [f"axe {where}: {v['id']} ({v['help']}): {', '.join(v['where'])}" for v in violations]
 
     async def visit(page, path):
         await page.goto(base + path, wait_until=OPTIONS.wait)
         await page.add_script_tag(content=source)
-        violations = await page.evaluate("""(tags) => axe.run(document, {
-            runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })
-          .then((r) => r.violations.map((v) => ({ id: v.id, help: v.help,
-            where: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) })))""", AXE_TAGS)
-        found[path] = [f"axe /{path}: {v['id']} ({v['help']}): {', '.join(v['where'])}" for v in violations]
+        where = f"/{path}{' (dark)' if theme == 'dark' else ''}"
+        found[path] = await axe(page, where)
+        if path in menus:
+            async for menu in open_menus(page):
+                found[path] += await axe(page, f"{where}, the menu #{menu} open", f"#{menu}")
 
     await each(context, paths, visit)
     await context.close()
@@ -228,20 +303,27 @@ async def main():
     wide = [p for p in every if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
         if OPTIONS.wide else every
     axe = [p for p in every if english(p)] if OPTIONS.axe_english else every
+    both = {p for p in every if landscape(p)}
+    # The light theme, Playwright's own, for every page; the dark one for those that have it.
+    themes = [("light", every)] + ([("dark", both)] if both else [])
     base = serve()
     failures = []
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM") or None)
-        for screen in SCREENS:
-            await check(browser, base, screen, every if screen is SCREENS[0] else wide, failures)
-        if AXE:
-            await accessible(browser, base, axe, failures)
+        for theme, has in themes:
+            for screen in SCREENS:
+                paths = [p for p in (every if screen is SCREENS[0] else wide) if p in has]
+                await check(browser, base, screen, theme, paths, with_menus(both.intersection(paths)), failures)
+            if AXE:
+                paths = [p for p in axe if p in has]
+                await accessible(browser, base, theme, paths, with_menus(both.intersection(paths)), failures)
         await browser.close()
     for f in failures:
         print(f"::error::{f}" if os.environ.get("GITHUB_ACTIONS") else f)
     others = f"{len(every)} pages on {len(SCREENS)} screens" if wide is every else \
         f"{len(every)} pages on an iPhone, {len(wide)} on each of {len(SCREENS) - 1} other screens"
-    print(f"site layout: {others}" + (f", {len(axe)} with axe" if AXE else "") + f", {len(failures)} problem(s)")
+    print(f"site layout: {others}" + (f", {len(axe)} with axe" if AXE else "")
+          + (f", {len(both)} in both themes" if both else "") + f", {len(failures)} problem(s)")
     return 1 if failures else 0
 
 

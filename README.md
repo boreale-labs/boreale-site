@@ -155,7 +155,9 @@ The workflow checks the submodule out (`submodules: true`) and runs
 `library/boreale-site/tools/site_layout.py <site-dir>`: every page on five
 screens, axe on an iPhone (`SITE_AXE=<axe.min.js>`), the pages that send their
 visitor on at once left out; wider than the screen, a script that throws, a
-target under 24px, a field under 16px on a phone (iOS zooms) fail. A site of
+target under 24px, a field under 16px on a phone (iOS zooms) fail. A page in the landscape (it loads `landscape.css`) goes through all of it in both themes, and its menus
+(each visible `<button popovertarget>`) are opened on one page of each language: inside the screen, targets of 24px, axe. Any
+other page is opened once, as before; there is nothing to set. A site of
 many pages chooses fewer:
 
 | Option | What |
@@ -175,7 +177,7 @@ many pages chooses fewer:
 `tools/capture_shots.py <out-dir>` takes the screenshots of the home pages
 from the web simulators of PlayGuard and Pulka as they are published
 (`guard.boreale.dev/simulator/`, `shelf.boreale.dev/simulator/`): the app's
-canvas, in English and the dark theme, its first tab chosen, the focus without
+canvas, in English and the dark theme unless told otherwise, its first tab chosen, the focus without
 its glow, no seasonal decoration and a frozen console time, so that two runs of
 the same build give the same picture. It writes `playguard.webp` and
 `pulka.webp`, 960x540, the size the pages give their `<img>`. Playwright
@@ -188,9 +190,29 @@ a browser of its own).
 | `--version <shot>=1.4.0` | The version the badge shows (a release's, without a commit); the build's own without it. |
 | `--base <shot>=<url>` | Another simulator: a pull request's (`.../pr-<n>/simulator/`) or a local build. |
 | `--tab <shot>=console` | Another first tab than the shot's own (Today for PlayGuard, Catalogue for Pulka). |
+| `--language <code>` | A language (`fr-CA`), several times, or `all` fifteen; English without it. |
+| `--theme light\|dark\|both` | The app's theme; both as soon as `--language` or `--phone` is given. |
+| `--phone` | The phone's cut too: a part of the screen, 640x560, large enough to be read there. |
+| `--jobs <n>` | Simulators open at once (2 by default). |
+
+With `--language`, `--theme` or `--phone`, the files are named by what they show, in the languages' folders of a built site
+(English at the root): `playguard-light.webp`, `fr/playguard-dark.webp`, `fr/playguard-phone-light.webp`. Everything a page in the
+landscape needs, and its picture:
+
+```sh
+library/boreale-site/tools/capture_shots.py site/assets/shots --only playguard --version playguard=1.4.0 \
+    --language all --theme both --phone
+```
+
+```python
+shots = f"{root}assets/shots/{boreale.folder(language)}playguard"
+landscape.shot(f"{shots}-light.webp", catalog["shot_alt"], 960, 540, dark=f"{shots}-dark.webp",
+               phone=(f"{shots}-phone-light.webp", f"{shots}-phone-dark.webp", 640, 560))
+```
 
 `.github/workflows/shots.yml` runs it (`workflow_call` for an app's release
-workflow, once the new simulator is published, `workflow_dispatch` by hand) and
+workflow, once the new simulator is published, `workflow_dispatch` by hand; `languages`, `theme` and `phone` are the
+options above) and
 keeps the files as the artifact `shots`; the pages that show them take them
 from there.
 
