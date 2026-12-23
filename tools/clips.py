@@ -86,10 +86,10 @@ def view(cuts, now):
 
 def write(frames, target, size, cuts, quality=29):
     """The clip `target`, `size` pixels (both even), showing `cuts` (view()) of the screen. `quality`: x264's, lower is better."""
-    from PIL import Image
-
     if size[0] % 2 or size[1] % 2:
         raise ValueError(f"clip: {size}, an odd size")
+    from PIL import Image
+
     times = [when for when, _ in frames]
     Path(target).parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = subprocess.Popen(
