@@ -305,7 +305,7 @@ class Sample(unittest.TestCase):
     def test_sample_passes_every_check(self):
         errors, count = check.pages(self.out, self.site, chrome=True)
         self.assertEqual(errors, [])
-        self.assertEqual(count, 30)
+        self.assertEqual(count, 45)
 
     def test_home_has_the_canvas_and_inner_does_not(self):
         home = (self.out / "index.html").read_text(encoding="utf-8")

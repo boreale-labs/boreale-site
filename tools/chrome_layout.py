@@ -6,7 +6,8 @@
 
 At 1280px: the header is 72px, on one row, the pill before GitHub, the content
 1180px wide, the first section's content 88px under its top (its own padding
-and the first element's margin, whatever that element is). At 768px and 390px: two rows, the
+and the first element's margin, whatever that element is; 8% of the screen,
+72 to 104px, in the landscape: assets/landscape.css). At 768px and 390px: two rows, the
 links on the second, the pill first, GitHub hidden, the fading edge only when
 the row scrolls, nothing wider than the screen. The content's width is the
 first section's own box less its padding. `<page>`: a path from the site's
@@ -53,7 +54,8 @@ MEASURE = """() => {
       if (e.getBoundingClientRect().right > innerWidth + 1 && wideOnes.length < 3) wideOnes.push(e.tagName.toLowerCase() + ' "' + (e.textContent || '').trim().slice(0, 40) + '"');
     }
   }
-  return { top: box('.top'), brand: box('.top .brand'), nav: box('.top .nav'), cta: box('.nav-cta'), gh: box('.nav-gh'),
+  const landscape = !!document.querySelector('link[href$="assets/landscape.css"]');
+  return { landscape, top: box('.top'), brand: box('.top .brand'), nav: box('.top .nav'), cta: box('.nav-cta'), gh: box('.nav-gh'),
            settings: box('.settings'), section: box('main .section'), lead,
            wide: document.documentElement.scrollWidth, wideOnes, inner, screen: innerWidth, more: !!nav && nav.classList.contains('more'),
            scrolls: !!nav && nav.scrollWidth > nav.clientWidth + 2 };
@@ -87,8 +89,9 @@ def problems(width, m, rhythm=True, header=True, cta=True):
             found.append("a pill, on a site without one")
         if m["more"] != m["scrolls"]:
             found.append("the fading edge does not follow the row's scroll")
-    if rhythm and m["section"] and m["lead"] is not None and width > 860 and round(m["lead"]) != 88:
-        found.append(f"section rhythm {m['lead']}px, not 88")
+    wanted = min(104, max(72, width * 0.08)) if m.get("landscape") else 88
+    if rhythm and m["section"] and m["lead"] is not None and width > 860 and abs(m["lead"] - wanted) > 0.5:
+        found.append(f"section rhythm {m['lead']}px, not {wanted:g}")
     if m["inner"] and width >= 1280 and round(m["inner"]) != 1180:
         found.append(f"content {m['inner']}px, not 1180")
     return found
