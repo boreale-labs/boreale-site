@@ -142,6 +142,27 @@
   matchMedia('(min-width: 1201px)').addEventListener('change', close);
 })();
 
+// What moves in a home page's scene (landscape.js), once the page is there and
+// has nothing else to do; not for a visitor who asked for less motion.
+(function () {
+  if (!document.querySelector('.scene')) return;
+  const less = matchMedia('(prefers-reduced-motion: reduce)');
+  const address = document.currentScript.src.replace(/chrome\.js/, 'landscape.js');
+  let asked = false;
+  function load() {
+    if (asked || less.matches) return;
+    asked = true;
+    const script = document.createElement('script');
+    script.src = address;
+    document.head.append(script);
+  }
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 200));
+  // After the light has come up (landscape.css, s-light).
+  const soon = () => setTimeout(idle, 1200);
+  if (document.readyState === 'complete') soon(); else addEventListener('load', soon);
+  less.addEventListener('change', load);
+})();
+
 // What a phone shows in less height (landscape.css): the footer's columns, the
 // lists marked `fold` and what is marked `fold-one` open one by one under
 // their names, which are plain titles again on a wider screen; a row to swipe

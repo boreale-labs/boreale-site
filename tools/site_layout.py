@@ -9,7 +9,8 @@ headless Chromium (Playwright), failing when one:
   fit): the page scrolls sideways;
 - throws (site.js, lang.js);
 - has a target under 24px a finger cannot hit (WCAG 2.2, 2.5.8);
-- has a field under 16px on a phone (iOS zooms into it when it is touched).
+- has a field under 16px on a phone (iOS zooms into it when it is touched);
+- has a scene (assets/landscape.js) that throws once it moves, or whose button does not stop it.
 
 Every page on a small phone (320), an iPhone (402x874), a phone in landscape
 (874x402), a tablet (1024) and a desktop (1440); images and videos not
@@ -27,7 +28,8 @@ A page in the landscape (assets/landscape.css) is opened in both its themes,
 light and dark, by every check above; any other page once, as it has one look.
 Its menus (a button that opens a popover: Boréale's sites, the languages) are
 opened too, on one page of each language, as they are the same on the others:
-inside the screen, their targets, axe.
+inside the screen, their targets, axe. The scene is seen moving on the home page, on an iPhone and
+on a desktop, in each browser; every other check asks for less motion.
 
 Usage:
 
@@ -65,6 +67,7 @@ import sys
 import threading
 from pathlib import Path
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -94,6 +97,8 @@ MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
 REFRESH = re.compile(r"<meta\b[^>]*http-equiv=[\"']?refresh", re.IGNORECASE)
 # The page's look with two themes (README.md, "The landscape").
 LANDSCAPE = re.compile(r"<link\b[^>]*\bassets/landscape\.css\b", re.IGNORECASE)
+# A home page's scene, which moves (README.md, "Motion").
+SCENE = re.compile(r"<div\b[^>]*\bclass=\"scene\b")
 # The page's menus (Boréale's sites, the languages), wherever its look puts them.
 MENUS = "button[popovertarget]:visible"
 
@@ -306,6 +311,29 @@ async def accessible(browser, base, theme, paths, menus, failures):
     failures.extend(p for path in paths for p in found.get(path, []))
 
 
+async def moving(browser, base, failures):
+    """The home page's scene, for a visitor who did not ask for less motion: alive, stopped by its button, then again."""
+    for screen in (SCREENS[0], SCREENS[-1]):
+        name, width, height, phone = screen
+        more = {} if browser.browser_type.name == "firefox" else {"is_mobile": phone}
+        context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, locale="en-US",
+                                            color_scheme="dark", reduced_motion="no-preference", **more)
+        page = await context.new_page()
+        where = f"{browser.browser_type.name}, {name}: what moves in the scene"
+        page.on("pageerror", lambda e, where=where: failures.append(f"{where}: {e}"))
+        await page.goto(base, wait_until="load")
+        try:
+            for held in (False, True, False):
+                await page.wait_for_selector(f".scene.live{'.held' if held else ':not(.held)'}", state="attached", timeout=15_000)
+                box = await page.locator(".s-pause").bounding_box()
+                if not box or min(box["width"], box["height"]) < 24 or box["x"] < 0 or box["x"] + box["width"] > width:
+                    failures.append(f"{where}: its button is not on the screen, or under 24px: {box}")
+                await page.locator(".s-pause").click(timeout=5_000)
+        except PlaywrightError as e:
+            failures.append(f"{where}: {str(e).splitlines()[0]}")
+        await context.close()
+
+
 async def main():
     every = pages()
     wide = [p for p in every if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
@@ -315,12 +343,15 @@ async def main():
     # The light theme, Playwright's own, for every page; the dark one for those that have it.
     themes = [("light", every)] + ([("dark", both)] if both else [])
     names = list(dict.fromkeys(OPTIONS.browser)) or ["chromium"]
+    home = Path(SITE, "index.html")
     base = serve()
     failures = []
     async with async_playwright() as p:
         for name in names:
             path = os.environ.get("PLAYWRIGHT_CHROMIUM") if name == "chromium" else None
             browser = await p[name].launch(executable_path=path or None)
+            if home.is_file() and SCENE.search(home.read_text(encoding="utf-8")):
+                await moving(browser, base, failures)
             for theme, has in themes:
                 for screen in SCREENS:
                     paths = [p for p in (every if screen is SCREENS[0] else wide) if p in has]
