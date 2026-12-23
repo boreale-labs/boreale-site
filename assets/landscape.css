@@ -211,7 +211,7 @@ p, dd, figcaption, small { text-wrap: pretty; }
 @keyframes f-wind { from { transform: skewY(-3deg); } to { transform: skewY(6deg) scaleX(.95); } }
 .scene.live .f-ring { animation: f-ring 1.8s ease-in-out infinite alternate; transform-origin: 0 -20px; }
 @keyframes f-ring { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-@media (max-width: 760px) { .f-moonrise { transform: translate(880px, 262px); } }
+@media (max-width: 760px) { .f-moonrise { transform: translate(880px, 262px); } .f-large { transform: translate(890px, 262px); } .f-large > * { transform: scale(1.12); } }
 @media (prefers-color-scheme: light) { .f-moonrise { display: none; } }
 /* The button that stops it: in the corner, on the water, or higher in the scene
    when the water is under the screen's end: wherever something moves, it shows. */
