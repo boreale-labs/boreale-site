@@ -313,8 +313,8 @@ async def accessible(browser, base, theme, paths, menus, failures):
 
 async def moving(browser, base, failures):
     """The home page's scene, for a visitor who did not ask for less motion: alive, stopped by its button, then again;
-    on a phone on an ordinary day, on the last screen on Christmas Eve."""
-    for screen, day in ((SCREENS[0], "none"), (SCREENS[-1], "2026-12-24")):
+    on a phone on an ordinary day, on the last screen on Christmas Eve, and on a day the rest of the year's drawings are for."""
+    for screen, day in ((SCREENS[0], "none"), (SCREENS[-1], "2026-12-24"), (SCREENS[-1], "2027-10-31")):
         name, width, height, phone = screen
         more = {} if browser.browser_type.name == "firefox" else {"is_mobile": phone}
         context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=phone, locale="en-US",

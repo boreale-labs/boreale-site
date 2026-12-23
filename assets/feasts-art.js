@@ -135,7 +135,7 @@
     return shape(`M${n(from)} ${GROUND + 2.4}C${n(a + 120)} ${GROUND - 0.6} ${n(a + 140)} ${GROUND - 1.6} ${n(a + 176)} ${GROUND - 1.6}H${n(b - 176)}C${n(b - 140)} ${GROUND - 1.6} ${n(b - 120)} ${GROUND - 0.6} ${n(to)} ${GROUND + 2.4}${low}Z`, 'f-snow');
   }
   const moon = () => `<circle r="150" class="f-halo"/><circle r="46" class="f-moon"/>`
-    + shape('M-30-20q8-14 22-16q8 2 6 9q8-1 9 6q-2 9-12 9q-3 8-13 7q-14-3-12-15zM2 2q8-7 17-3q4-6 11-1q6 9 1 19q-5 8-13 6q-3 6-11 4q-9-6-8-14q-3-6 3-11zM-28 8q6-5 11 0q4 8-2 13q-8 2-11-4q-1-5 2-9zM14-28q6-3 10 2q1 6-5 7q-6-1-5-9z', 'f-seas');
+    + shape(feast.moon === 'rabbit' ? year.rabbit : 'M-30-20q8-14 22-16q8 2 6 9q8-1 9 6q-2 9-12 9q-3 8-13 7q-14-3-12-15zM2 2q8-7 17-3q4-6 11-1q6 9 1 19q-5 8-13 6q-3 6-11 4q-9-6-8-14q-3-6 3-11zM-28 8q6-5 11 0q4 8-2 13q-8 2-11-4q-1-5 2-9zM14-28q6-3 10 2q1 6-5 7q-6-1-5-9z', 'f-seas');
   const gift = (x, w, h, css, bow = 'f-gold') => shape(`M${n(x - w / 2)} ${GROUND - h}h${w}v${h}h${-w}z`, css)
     + shape(`M${n(x - w * 0.09)} ${GROUND - h}h${n(w * 0.18)}v${h}h${n(-w * 0.18)}z`, bow)
     + line(`M${n(x)} ${GROUND - h}c-3-5-7-4-5-1s5 1 5 1c3-5 7-4 5-1s-5 1-5 1`, 1.4, `f-none ${bow}-line`);
@@ -239,6 +239,11 @@
   }
   const cargo = { pine: smallPine, clock, cake, kings, mochi };
 
+  // The rest of the year's (feasts-year.js), drawn with the same hand.
+  const year = window.boreale_year && window.boreale_year.drawings({ n, some, glow, dot, line, shape, star, bulb, lights, GROUND });
+  if (year) { Object.assign(cargo, year.cargo); Object.assign(flyer, year.flyers); }
+  const whole = year ? year.whole : {}, shore = feast.town ? town : year && year.shores[feast.shore];
+
   // ---- Laid in the scene.
   const SVG = 'http://www.w3.org/2000/svg';
   function group(html, css) {
@@ -291,8 +296,8 @@
     });
     main.querySelectorAll('.s-land').forEach((land) => land.after(group(bank(land), 'f-in')));
   }
-  const behind = (feast.moon ? `<g class="f-moonrise">${moon()}</g>` : '')
-    + (feast.town ? `<g class="f-town"><g id="f-far">${town(26)}${town(1226)}</g><g mask="url(#s-water)"><use href="#f-far" transform="matrix(1 0 0 -1 0 ${2 * SHORE + 2})"/></g></g>` : '');
+  const behind = (feast.moon ? `<g class="f-moonrise${feast.moon === true ? '' : ` f-large f-${feast.moon}`}">${moon()}</g>` : '')
+    + (shore ? `<g class="f-town"><g id="f-far">${shore(26, false)}${shore(1226, true)}</g><g mask="url(#s-water)"><use href="#f-far" transform="matrix(1 0 0 -1 0 ${2 * SHORE + 2})"/></g></g>` : '');
   if (behind) main.before(layer(behind, 'f-in'));
   if (feast.sky) {
     // By itself in a small drawing, which the light's layer carries across the sky.
@@ -304,7 +309,7 @@
     main.before(svg);
   }
   if (feast.boat) {
-    const drawn = lamp() + cargo[feast.boat]() + hull();
+    const drawn = whole[feast.boat] ? whole[feast.boat]() : lamp() + cargo[feast.boat]() + hull();
     main.after(layer(`<g class="f-boat"><g class="f-mirror" transform="scale(1 -.8)">${drawn}</g><g class="f-bob">${drawn}</g></g>`, 'f-in'));
   }
   if (feast.bamboo) main.querySelector('#s-place').append(group(bamboo(455) + bamboo(985), 'f-in'));
