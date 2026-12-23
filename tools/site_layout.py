@@ -34,7 +34,7 @@ Usage:
     library/boreale-site/tools/site_layout.py <site-dir> [--skip <dir>]...
         [--skip-page <glob>]... [--extra <path>]... [--extra-if <dir>]
         [--wait load|networkidle] [--wide <glob>]... [--axe-english]
-        [--jobs <n>]
+        [--jobs <n>] [--browser chromium|firefox|webkit]...
 
 --skip: a folder of the site not walked for pages (assets/ always is);
 --skip-page: a page left out, its path (fr/docs/dev/) matching the glob;
@@ -47,9 +47,12 @@ desktop open too, its path in its language (docs/config/, '' for the home
 page) matching the glob, in each language; without it, they open every page;
 --axe-english: axe on every English page and each other language's home
 page, rather than every page;
---jobs: pages open at once (SITE_LAYOUT_JOBS, 6 by default).
-Needs Playwright for Python with Chromium, PLAYWRIGHT_CHROMIUM=<path> for a
-browser of its own.
+--jobs: pages open at once (SITE_LAYOUT_JOBS, 6 by default);
+--browser: the browsers the pages are opened in (Chromium by default), axe in
+the first one only. Playwright's Firefox has no phone mode: there, a phone is
+its screen's size and its touch.
+Needs Playwright for Python with those browsers, PLAYWRIGHT_CHROMIUM=<path>
+for a Chromium of its own.
 """
 import argparse
 import asyncio
@@ -77,6 +80,7 @@ ARGS.add_argument("--wait", choices=["load", "networkidle"], default="load")
 ARGS.add_argument("--wide", action="append", default=[])
 ARGS.add_argument("--axe-english", action="store_true")
 ARGS.add_argument("--jobs", type=int, default=int(os.environ.get("SITE_LAYOUT_JOBS") or 6))
+ARGS.add_argument("--browser", action="append", choices=["chromium", "firefox", "webkit"], default=[])
 OPTIONS = ARGS.parse_args()
 SITE = OPTIONS.site
 AXE = os.environ.get("SITE_AXE")
@@ -178,9 +182,11 @@ async def open_menus(page):
 async def new_context(browser, screen, theme, **options):
     """A visitor on `screen`, whose system asks for `theme`."""
     _, width, height, phone = screen
+    if browser.browser_type.name != "firefox":  # which refuses the option
+        options["is_mobile"] = phone
     # In English, so the first visit stays on the page asked for (assets/lang.js).
-    context = await browser.new_context(viewport={"width": width, "height": height}, is_mobile=phone,
-                                        has_touch=phone, locale="en-US", color_scheme=theme, reduced_motion="reduce",
+    context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=phone,
+                                        locale="en-US", color_scheme=theme, reduced_motion="reduce",
                                         **options)
     await context.route(MEDIA, lambda route: route.abort())
     return context
@@ -234,6 +240,8 @@ async def each(context, paths, visit):
 async def check(browser, base, screen, theme, paths, menus, failures):
     """The `paths` on a screen in a theme, the menus opened on `menus`."""
     name, width, _, phone = screen
+    if browser.browser_type.name != "chromium":
+        name = f"{browser.browser_type.name}, {name}"
     context = await new_context(browser, screen, theme)
     found = {}
 
@@ -306,24 +314,28 @@ async def main():
     both = {p for p in every if landscape(p)}
     # The light theme, Playwright's own, for every page; the dark one for those that have it.
     themes = [("light", every)] + ([("dark", both)] if both else [])
+    names = list(dict.fromkeys(OPTIONS.browser)) or ["chromium"]
     base = serve()
     failures = []
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM") or None)
-        for theme, has in themes:
-            for screen in SCREENS:
-                paths = [p for p in (every if screen is SCREENS[0] else wide) if p in has]
-                await check(browser, base, screen, theme, paths, with_menus(both.intersection(paths)), failures)
-            if AXE:
-                paths = [p for p in axe if p in has]
-                await accessible(browser, base, theme, paths, with_menus(both.intersection(paths)), failures)
-        await browser.close()
+        for name in names:
+            path = os.environ.get("PLAYWRIGHT_CHROMIUM") if name == "chromium" else None
+            browser = await p[name].launch(executable_path=path or None)
+            for theme, has in themes:
+                for screen in SCREENS:
+                    paths = [p for p in (every if screen is SCREENS[0] else wide) if p in has]
+                    await check(browser, base, screen, theme, paths, with_menus(both.intersection(paths)), failures)
+                if AXE and name == names[0]:
+                    paths = [p for p in axe if p in has]
+                    await accessible(browser, base, theme, paths, with_menus(both.intersection(paths)), failures)
+            await browser.close()
     for f in failures:
         print(f"::error::{f}" if os.environ.get("GITHUB_ACTIONS") else f)
     others = f"{len(every)} pages on {len(SCREENS)} screens" if wide is every else \
         f"{len(every)} pages on an iPhone, {len(wide)} on each of {len(SCREENS) - 1} other screens"
     print(f"site layout: {others}" + (f", {len(axe)} with axe" if AXE else "")
-          + (f", {len(both)} in both themes" if both else "") + f", {len(failures)} problem(s)")
+          + (f", {len(both)} in both themes" if both else "")
+          + (f", in {', '.join(names)}" if names != ["chromium"] else "") + f", {len(failures)} problem(s)")
     return 1 if failures else 0
 
 
