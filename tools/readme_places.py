@@ -54,4 +54,77 @@ def shore() -> str:
     return pines((350, 96), (378, 64), (516, 58), (652, 74), (788, 60), (924, 78), (1064, 102), (1092, 68)) + cabins
 
 
-PLACES = {"kit": kit, "link": link, "shore": shore}
+def window() -> str:
+    """A long low house, nearly all of it one window with its bar on top: glfw opens windows."""
+    return (pines((452, 104), (484, 68), (968, 74), (1000, 112), (1030, 70)) + landscape.glow(720, GROUND - 66, 210)
+            + f'<path class="s-build-2" d="M544 {GROUND}v-126h352v126z"/>'
+            f'<path class="s-build" d="M520 {GROUND - 122}L560 {GROUND - 152}H880L920 {GROUND - 122}z"/>'
+            f'<path class="s-window" d="M568 {GROUND - 108}h304v90h-304z"/>'
+            f'<path class="s-build-2" d="M568 {GROUND - 90}h304v5h-304z"/>'
+            + "".join(f'<circle class="s-build-2" cx="{x}" cy="{GROUND - 99}" r="4"/>' for x in (582, 597, 612))
+            + f'<path class="s-build" d="M800 {GROUND - 62}l34 14-14 5 9 15-7 4-9-15-10 10z"/>')
+
+
+def curve() -> str:
+    """A footbridge in one curve from bank to bank, a lantern on each of its posts: nanovg draws curves."""
+    left, right, rise = 500, 940, 230
+
+    def on_curve(t: float) -> tuple[float, float]:
+        return left + (right - left) * t, GROUND - 4 * rise / 2 * t * (1 - t)
+
+    posts = ""
+    for t in (0.14, 0.32, 0.5, 0.68, 0.86):
+        x, y = on_curve(t)
+        posts += (f'{landscape.glow(round(x, 1), round(y - 44, 1), 36)}<path class="s-build" d="M{x - 2:.1f} {y:.1f}v-38h4v38z"/>'
+                  f'<circle class="s-window" cx="{x:.1f}" cy="{y - 44:.1f}" r="7"/>')
+    middle = (left + right) / 2
+    return (pines((372, 98), (402, 64), (1040, 66), (1070, 104)) + cabin(448) + cabin(992) + posts
+            + f'<path class="s-line" style="stroke:var(--build)" stroke-width="13" d="M{left - 8} {GROUND}Q{middle} {GROUND - rise} {right + 8} {GROUND}"/>'
+            + f'<path class="s-line" style="stroke:var(--build)" stroke-width="3" d="M{left} {GROUND - 22}Q{middle} {GROUND - rise - 24} {right} {GROUND - 22}"/>')
+
+
+def boards() -> str:
+    """Two lit boards on the shore, a picture and a letter: stb reads images and fonts."""
+    def board(x: float, inside: str) -> str:
+        return (landscape.glow(x, GROUND - 92, 120)
+                + f'<path class="s-build" d="M{x - 62} {GROUND}v-40h8v40zM{x + 54} {GROUND}v-40h8v40z"/>'
+                f'<path class="s-build" d="M{x - 88} {GROUND - 150}h176v118h-176z"/>'
+                f'<path class="s-window" d="M{x - 78} {GROUND - 140}h156v98h-156z"/>' + inside)
+
+    picture = (f'<path class="s-build-2" d="M542 {GROUND - 42}l46-62 26 34 20-22 64 50z"/>'
+               f'<circle class="s-build-2" cx="662" cy="{GROUND - 116}" r="11"/>')
+    letter = (f'<path class="s-build-2" fill-rule="evenodd" d="M788 {GROUND - 54}L813 {GROUND - 128}h14L852 {GROUND - 54}h-14l-5-16h-26l-5 16z'
+              f'M811 {GROUND - 82}h18l-9-29z"/>')
+    return pines((436, 100), (466, 66), (720, 70), (976, 72), (1008, 106)) + board(620, picture) + board(820, letter)
+
+
+def store() -> str:
+    """A storehouse with its front open on three shelves of crates: libromfs keeps an app's files inside it."""
+    shelves = ""
+    for row, crates in enumerate((((640, 34), (682, 22), (730, 44)), ((636, 24), (668, 48), (766, 30)), ((646, 44), (700, 30), (738, 52)))):
+        y = GROUND - 92 + 36 * row
+        shelves += f'<path class="s-build" d="M622 {y}h196v5h-196z"/>' + "".join(
+            f'<path class="s-build-2" d="M{x} {y}v-20h{wide}v20z"/>' for x, wide in crates)
+    return (pines((430, 72), (984, 76), (1064, 104), (1092, 64), (344, 102)) + cabin(500) + landscape.glow(720, GROUND - 70, 190)
+            + f'<path class="s-build-2" d="M594 {GROUND}v-134h252v134z"/>'
+            f'<path class="s-build" d="M572 {GROUND - 128}L720 {GROUND - 204}L868 {GROUND - 128}z"/>'
+            f'<path class="s-window" d="M622 {GROUND - 122}h196v117h-196z"/>' + shelves
+            + f'<path class="s-build" d="M906 {GROUND}v-34h38v34zM916 {GROUND - 34}v-28h30v28z"/>')
+
+
+def wake() -> str:
+    """A sailing boat that leaves the shore, and the wake it draws on the water: Sillage is a boat's wake."""
+    water = landscape.SHORE
+    return (pines((330, 104), (362, 70), (520, 64)) + cabin(440) + landscape.glow(800, water - 24, 80)
+            + f'<path class="s-build" d="M792 {water - 22}v-176h5v176z"/>'
+            f'<path style="fill:#eef4fb" d="M802 {water - 190}Q884 {water - 104} 892 {water - 34}H802z"/>'
+            f'<path style="fill:#eef4fb" opacity=".72" d="M787 {water - 170}Q738 {water - 96} 726 {water - 34}H787z"/>'
+            f'<path class="s-build" d="M706 {water - 24}H914Q900 {water + 4} 872 {water + 6}H744Q718 {water + 4} 706 {water - 24}z"/>'
+            f'<circle class="s-window" cx="800" cy="{water - 11}" r="5"/>'
+            + "".join(f'<path class="s-line" style="stroke:#eef4fb" opacity="{light}" stroke-width="{thick}" d="M{start} {water + down}Q{start - 120} {water + down + 2} {stop} {water + down + bend}"/>'
+                      for start, stop, down, bend, thick, light in ((716, 452, 7, 3, 3, .7), (738, 400, 16, 12, 3.5, .5), (776, 372, 26, 24, 4, .32))))
+
+
+PLACES = {"kit": kit, "link": link, "shore": shore, "window": window, "curve": curve, "boards": boards, "store": store, "wake": wake}
+# The land of a place that does not stand on the common one.
+GROUNDS = {"curve": landscape.shore(190, 700) + landscape.shore(740, 1250), "wake": landscape.shore(230, 640)}

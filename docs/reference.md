@@ -393,9 +393,13 @@ slogan), drawn as the share images are.
 ```sh
 # a project with a site: its built pages
 python3 tools/readme_banner.py <project>/.github/readme --site <built-site> --line "Parental controls for the Nintendo Switch, on the console"
-# a project without one: a place of tools/readme_places.py (kit, link, shore), its name and mark
+# a project without one: a place of tools/readme_places.py (kit, link, shore; window, curve, boards, store for the forks; wake), its name and mark
 python3 tools/readme_banner.py <project>/.github/readme --place kit --name boreale-kit --mark <mark.svg> --line "…"
 ```
+
+With `--share`, `social-preview.jpg` too: the picture GitHub shows for a link to
+the repository, uploaded by hand in its settings. A fork's line says whose
+library it is ("Boréale's fork of …"): the banner must not pass it off as ours.
 
 Needs Playwright for Python and Pillow. The README shows them with:
 
