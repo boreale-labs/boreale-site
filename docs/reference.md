@@ -157,7 +157,10 @@ The workflow checks the submodule out (`submodules: true`) and runs
 screens, axe on an iPhone (`SITE_AXE=<axe.min.js>`), the pages that send their
 visitor on at once left out; wider than the screen, a script that throws, a
 target under 24px, a field under 16px on a phone (iOS zooms) fail. A page in the landscape (it loads `landscape.css`) goes through all of it in both themes, and its menus
-(each visible `<button popovertarget>`) are opened on one page of each language: inside the screen, targets of 24px, axe. Any
+(each visible `<button popovertarget>`) are opened on one page of each language: inside the screen, targets of 24px, axe. Its texts are
+seen at 200% as well, the size a visitor asks for in the browser (Chromium, an iPhone and a desktop, the pages of `--wide`): nothing
+wider than the screen, cut at its edge, or left small by a size in pixels. In a site's CSS, a text's size is in `rem` and the width a
+layout changes at in `em` (`matchMedia` too); a drawing's own texts, in an `<svg>`, keep its units. Any
 other page is opened once, as before; there is nothing to set. A site of
 many pages chooses fewer:
 
@@ -469,7 +472,8 @@ footer = site.footer(language, catalog, root,
   how the projects are made (`.footer-made`): "Human-led · AI-assisted", who designs, reviews
   and signs, that AI coding assistants help write, and a link to boreale.dev's `how/`
   (`chrome_ai`, `chrome_made`, `chrome_how`); `made=False` leaves it out.
-- `Site.skip(catalog)` is the skip link; `Site.anchor(href, label, medium, css, current)`
+- `Site.skip(catalog)` is the skip link: `Site.links_out(page)`, given the whole page, sends it to the hero above `<main>` (the
+  title is there), which it names `opening`; a page without a hero keeps `#main`. `check.py` refuses a link that goes past the title; `Site.anchor(href, label, medium, css, current)`
   one link by the same rules.
 - Classes `chrome.css` provides: `.sky`, `.sky-home`, `.top`, `.brand`, `.nav`,
   `.nav-cta`, `.nav-gh`, `.settings`, `.wrap`, `.section` (`.narrow`), `.section-head`,

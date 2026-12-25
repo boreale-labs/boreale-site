@@ -139,7 +139,7 @@
   if (!nav.hidePopover) return;
   const close = () => { if (nav.matches(':popover-open')) nav.hidePopover(); };
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
-  matchMedia('(min-width: 1201px)').addEventListener('change', close);
+  matchMedia('(min-width: 75.0625em)').addEventListener('change', close);
 })();
 
 // What moves in a home page's scene (landscape.js), once the page is there and
@@ -174,7 +174,7 @@
 // their names, which are plain titles again on a wider screen; a row to swipe
 // takes the keyboard.
 (function () {
-  const phone = matchMedia('(max-width: 600px)');
+  const phone = matchMedia('(max-width: 37.5em)');
   const parts = document.querySelectorAll('.footer-head .footer-cols > *, .fold > *, .fold-one');
   const rows = document.querySelectorAll('.swipe');
   // Still found by the browser's own search, where it can.
@@ -235,7 +235,7 @@
 // stopped or scrolled out of view. Fetched only then; without script, or with
 // a key held, its link opens the video.
 (function () {
-  const phone = matchMedia('(max-width: 600px)');
+  const phone = matchMedia('(max-width: 37.5em)');
   const dark = matchMedia('(prefers-color-scheme: dark)');
   for (const link of document.querySelectorAll('.shot-play')) {
     const picture = link.closest('.shot').querySelector('picture');

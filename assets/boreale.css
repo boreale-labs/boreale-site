@@ -73,11 +73,11 @@
 .lang-button:has(+ .langs:popover-open) .chevron { transform: rotate(180deg); color: var(--aurora); }
 .lang-code { display: none; font: 500 0.8125rem var(--mono); }
 /* A language's flag before its name, in the button and in the menu. */
-.flag { flex: none; font: 18px/1 "Twemoji Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.flag { flex: none; font: 1.125rem/1 "Twemoji Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .langs .flag { margin-right: 10px; }
 .langs {
   position: absolute; inset: auto; top: 72px; right: 16px; margin: 0;
-  width: min(460px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto; padding: 8px;
+  width: min(28.75rem, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto; padding: 8px;
   list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
   border: 1px solid var(--night-line); border-radius: 16px; color: var(--snow);
   background: radial-gradient(120% 80% at 0% 0%, rgb(0 255 204 / 0.08), transparent 60%),
@@ -91,13 +91,13 @@
 .langs a[aria-current] { background: var(--menu-here); box-shadow: inset 2px 0 0 var(--aurora); font-weight: 600; }
 /* On a phone: the button shows the flag and the language's code; the menu
    in one column where two do not fit. */
-@media (max-width: 640px) {
+@media (max-width: 40em) {
   .lang-name { display: none; }
   .lang-code { display: inline; }
   .settings { margin-left: auto; }
   .lang-button { gap: 6px; padding: 0 8px 0 10px; }
 }
-@media (max-width: 420px) {
+@media (max-width: 26.25em) {
   .lang-button .chevron { display: none; }
   .langs { grid-template-columns: minmax(0, 1fr); }
   .langs a { white-space: normal; }
@@ -118,14 +118,14 @@
 .switcher:has(.sites:popover-open) .chevron { transform: rotate(180deg); color: var(--aurora); }
 .sites {
   position: absolute; inset: auto; top: 72px; left: 16px; margin: 0;
-  width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 96px); overflow: auto; padding: 8px;
+  width: min(25rem, calc(100vw - 24px)); max-height: calc(100vh - 96px); overflow: auto; padding: 8px;
   border: 1px solid var(--night-line); border-radius: 16px; color: var(--snow);
   background: radial-gradient(120% 80% at 0% 0%, rgb(0 255 204 / 0.08), transparent 60%),
               radial-gradient(100% 80% at 100% 100%, rgb(138 92 255 / 0.1), transparent 60%), var(--night);
   box-shadow: var(--menu-shadow);
 }
 .sites::backdrop { background: transparent; }
-.sites-title { margin: 14px 10px 6px; padding-top: 12px; border-top: 1px solid var(--night-line); font: 400 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mist); }
+.sites-title { margin: 14px 10px 6px; padding-top: 12px; border-top: 1px solid var(--night-line); font: 400 0.75rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mist); }
 .sites ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .sites a {
   display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: center; align-items: center; gap: 4px 12px;
@@ -137,11 +137,11 @@
 /* The status goes under the line about the site, in every language: beside it, a
    long one (Portuguese) squeezed the text into a narrow column. */
 .sites a:has(.status) img { grid-row: span 2; }
-.sites strong { display: block; color: var(--snow); font: 600 16px/1.3 var(--display); letter-spacing: -0.01em; }
-.sites-version { margin-left: 6px; font: 400 12px var(--mono); letter-spacing: 0; color: var(--aurora); }
-.sites small { display: block; color: var(--mist); font: 400 14px/1.35 var(--body); }
+.sites strong { display: block; color: var(--snow); font: 600 1rem/1.3 var(--display); letter-spacing: -0.01em; }
+.sites-version { margin-left: 6px; font: 400 0.75rem var(--mono); letter-spacing: 0; color: var(--aurora); }
+.sites small { display: block; color: var(--mist); font: 400 0.875rem/1.35 var(--body); }
 .sites .status {
-  font: 500 11px/1.6 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  font: 500 0.6875rem/1.6 var(--mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
   color: var(--soon); border: 1px solid var(--soon-line); border-radius: 999px; padding: 1px 8px;
   grid-column: 2; justify-self: start;
 }

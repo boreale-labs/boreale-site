@@ -31,9 +31,10 @@
     if (event.newState !== "open") return;
     const box = button.getBoundingClientRect();
     const screen = document.documentElement.clientWidth;
-    const fixed = getComputedStyle(menu).position === "fixed"; // landscape.css's
+    const style = getComputedStyle(menu);
+    const fixed = style.position === "fixed"; // landscape.css's
     menu.style.top = `${box.bottom + (fixed ? 0 : window.scrollY) + 6}px`;
-    const width = Math.min(460, screen - 24); // boreale.css's width
+    const width = parseFloat(style.width) || Math.min(460, screen - 24); // boreale.css's
     menu.style.left = `${Math.max(12, Math.min(box.right - width, screen - width - 12)) + (fixed ? 0 : window.scrollX)}px`;
     requestAnimationFrame(() => menu.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }));
   });

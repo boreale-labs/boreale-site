@@ -112,6 +112,9 @@ class Page(HTMLParser):
         self.chrome_css = False
         self.landscape_css = False
         self.chrome_js = False
+        # Where the skip link goes, the ids and the title met on the way to it.
+        self.skip = None
+        self.passed = False
         # What the page loads at once, from the site itself: its scripts, its stylesheets, its images not set to load later.
         self.eager = []
 
@@ -182,6 +185,10 @@ class Page(HTMLParser):
             self.lang = a.get("lang")
         kind = self.context(tag, a)
         self.chrome(tag, a, kind)
+        if tag == "a" and "skip" in (a.get("class") or "").split() and self.skip is None:
+            self.skip = (a.get("href") or "").removeprefix("#")
+        if tag == "h1" and self.skip and self.skip not in self.ids and a.get("id") != self.skip:
+            self.passed = True
         if tag not in VOID:
             self.stack.append((tag, kind))
         if tag == "meta" and a.get("name") == "referrer" and a.get("content") == "no-referrer":
@@ -247,6 +254,8 @@ def chrome_problems(page: Page, site: Site, cta: bool = True) -> list:
     h = page.header
     if not page.chrome_css and not page.landscape_css:
         problems.append("neither assets/chrome.css nor assets/landscape.css is loaded")
+    if page.passed:
+        problems.append(f"the skip link goes past the page's title, to #{page.skip} (Site.links_out() on the whole page sends it to the hero)")
     if page.chrome_css and page.landscape_css:
         problems.append("assets/chrome.css and assets/landscape.css are both loaded, a page has one look")
     if page.landscape_css and page.canvas:

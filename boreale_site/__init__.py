@@ -304,6 +304,8 @@ def own_site(url: str) -> bool:
                          any(path == f"/{o}" or path.startswith(f"/{o}/") for o in ("jigsawfr", "boreale-labs")))
 
 
+SKIP = '<a class="skip" href="#main">'
+HERO = re.compile(r'<(?:section|div)\b[^<>]*\bclass="hero[ "][^<>]*>')
 LINK_OUT = re.compile(r'<a\b[^<>]*?\bhref="(https?://[^"]*)"[^<>]*>')
 CHEVRON = ('<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" '
            'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
@@ -315,6 +317,27 @@ SUPPORT = [("GitHub Sponsors", "https://github.com/sponsors/JigSawFr"), ("Ko-fi"
 
 # The picture shown for a link to a page (og:image), its size: tools/share_images.py draws them.
 SHARE_SIZE = (1280, 640)
+
+
+def opening(page: str) -> str:
+    """A whole page whose skip link goes to its hero. The page's title, what it says and its first buttons are there, above
+    <main>, and a skip to <main> passes over them. The hero is a place of its own (`opening`), named by its title. A page
+    without skip link or hero is left as it is, and so is one done already."""
+    hero = HERO.search(page, 0, max(page.find("<main"), 0))
+    if not hero or SKIP not in page or re.search(r'\bid="opening"', page):
+        return page
+    tag, inside = hero.group(0), page[hero.end():page.find("<main")]
+    own = re.search(r'\bid="([^"]+)"', tag)
+    name = ""
+    title = re.search(r"<h1\b[^>]*>", inside)
+    if title and tag.startswith("<section") and "aria-label" not in tag:
+        given = re.search(r'\bid="([^"]+)"', title.group(0))
+        if not given:
+            inside = inside.replace("<h1", '<h1 id="opening-title"', 1)
+        name = f' aria-labelledby="{given.group(1) if given else "opening-title"}"'
+    tag = tag[:-1] + ("" if own else ' id="opening"') + ("" if "tabindex=" in tag else ' tabindex="-1"') + name + ">"
+    page = page[:hero.start()] + tag + inside + page[page.find("<main"):]
+    return page.replace(SKIP, f'<a class="skip" href="#{own.group(1) if own else "opening"}">', 1)
 
 
 class Site:
@@ -436,7 +459,9 @@ class Site:
 
     def links_out(self, text: str) -> str:
         """A whole page's links out, tagged and with their referrer rule:
-        before <main> the medium is "nav", in <footer> "footer", else "link"."""
+        before <main> the medium is "nav", in <footer> "footer", else "link".
+        Its skip link too: to the hero it has above <main> (opening())."""
+        text = opening(text)
         main, footer = text.find("<main"), text.find("<footer")
 
         def one(m):
@@ -527,8 +552,9 @@ class Site:
     # -- The page chrome (assets/chrome.css, assets/chrome.js).
 
     def skip(self, catalog: dict) -> str:
-        """The first link of a page: to its <main id="main">."""
-        return f'<a class="skip" href="#main">{catalog["chrome_skip"]}</a>'
+        """The first link of a page: to its <main id="main">, or to its hero,
+        above <main>, once links_out() has gone over the page."""
+        return f'{SKIP}{catalog["chrome_skip"]}</a>'
 
     @staticmethod
     def sky(home: bool = False, canvas: bool = True, veils: bool = True) -> str:

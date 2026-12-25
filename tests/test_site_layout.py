@@ -41,6 +41,14 @@ class Themes(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("both themes", result.stdout)
 
+    def test_the_texts_at_200_percent(self):
+        self.assertEqual(self.layout("landscape", "p { font-size: 0.875rem }", "<p>Small</p>").returncode, 0)
+        result = self.layout("landscape", "p { font-size: 14px }", "<p>Small</p>")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('texts at 200%) /: texts that stay small, their size in pixels: p "Small" (14px)', result.stdout)
+        result = self.layout("landscape", "div { overflow: hidden } p { width: 20rem; white-space: nowrap }", "<div><p>Cut</p></div>")
+        self.assertIn('cut at the edge of the screen: p "Cut" by', result.stdout)
+
     def test_the_menus(self):
         self.assertEqual(self.layout("landscape", body=MENU % ("8px", "40px")).returncode, 0)
         result = self.layout("landscape", body=MENU % ("5000px", "10px"))
