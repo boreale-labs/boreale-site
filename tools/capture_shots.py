@@ -2,7 +2,7 @@
 """The sites' screenshots, taken from the web simulators (docs/reference.md, "The screenshots").
 
 Opens the simulator of PlayGuard (guard.boreale.dev/simulator/) and of Pulka
-(shelf.boreale.dev/simulator/) in headless Chromium (Playwright), waits for the
+(pulka.boreale.dev/simulator/) in headless Chromium (Playwright), waits for the
 app's first screen, and saves its canvas as a 960x540 WebP: the `playguard.webp`
 and `pulka.webp` of boreale.dev's home page and of the sites' own pages.
 
@@ -83,7 +83,7 @@ SHOTS = {
         "phone": (100, 85, 640, 560),
     },
     "pulka": {
-        "base": "https://shelf.boreale.dev/simulator/",
+        "base": "https://pulka.boreale.dev/simulator/",
         "tab": "catalogue",
         "params": {"still_focus": "1", "no_festive": "1"},
         "phone": (163, 205, 505, 442),

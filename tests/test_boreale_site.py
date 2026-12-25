@@ -19,7 +19,7 @@ from boreale_site import check  # noqa: E402
 
 class Links(unittest.TestCase):
     def test_own_site(self):
-        for url in ("https://boreale.dev/", "https://shelf.boreale.dev/fr/", "https://github.com/boreale-labs/Pulka",
+        for url in ("https://boreale.dev/", "https://pulka.boreale.dev/fr/", "https://github.com/boreale-labs/Pulka",
                     "https://github.com/boreale-labs", "https://github.com/JigSawFr/workbench",
                     "https://github.com/jigsawfr/boreale/releases", "https://github.com/JigSawFr"):
             self.assertTrue(boreale.own_site(url), url)
@@ -158,8 +158,8 @@ class Releases(unittest.TestCase):
 
     def test_soon_deduced(self):
         html = self.switcher(boreale.Releases({"playguard": "1.3.0", "pulka": "0.9.0"}))
-        shelf = html[html.index('shelf.boreale.dev'):]
-        self.assertNotIn("Coming soon", shelf[:shelf.index("</li>")])
+        pulka = html[html.index('pulka.boreale.dev'):]
+        self.assertNotIn("Coming soon", pulka[:pulka.index("</li>")])
         sdk = html[html.index('sdk.lantern'):]
         self.assertIn("Coming soon", sdk[:sdk.index("</li>")])
 
