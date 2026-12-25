@@ -181,7 +181,7 @@ many pages chooses fewer:
 
 `tools/capture_shots.py <out-dir>` takes the screenshots of the home pages
 from the web simulators of PlayGuard and Pulka as they are published
-(`guard.boreale.dev/simulator/`, `shelf.boreale.dev/simulator/`): the app's
+(`guard.boreale.dev/simulator/`, `pulka.boreale.dev/simulator/`): the app's
 canvas, in English and the dark theme unless told otherwise, its first tab chosen, the focus without
 its glow, no seasonal decoration and a frozen console time, so that two runs of
 the same build give the same picture. It writes `playguard.webp` and
