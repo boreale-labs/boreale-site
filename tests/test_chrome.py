@@ -149,10 +149,10 @@ class Footer(unittest.TestCase):
         self.assertIn('<li><a href="docs/">Start</a></li>', out)
         self.assertIn('href="https://github.com/boreale-labs/PlayGuard" referrerpolicy="strict-origin">Repo', out)
         self.assertIn("<p>Free software.</p>", out)
-        self.assertIn('<p class="footer-fine">Fine print.</p>', out)
+        self.assertIn('<p class="footer-fine">Fine print. <button class="count-choice"', out)
         self.assertIn('href="https://ko-fi.com/jigsawfr" rel="noreferrer"', out)
         self.assertNotIn("Ko-fi", self.footer(support=False))
-        self.assertNotIn('footer-fine', self.footer())
+        self.assertIn('<p class="footer-fine"><button class="count-choice"', self.footer())
 
     def test_entries_take_attributes(self):
         out = self.footer(columns=[("Docs", [

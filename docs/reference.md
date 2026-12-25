@@ -587,14 +587,15 @@ Atlas's `.cards .way` single-column rules (use `.stack`), a `minmax(...)` re-dec
   Content-Security-Policy may reach Umami's gateway and nothing else. What it
   is told of a page is filtered for every site (`borealeSeen()`, at the top of
   `assets/umami.js`): the path and `utm_source`, `utm_medium` and
-  `utm_campaign`, never the rest of the query nor the `#fragment` (a search, a
-  filter, a pasted text, a code); the title the page was served with, not one
+  `utm_campaign`, never the rest of the query nor the `#fragment` (a form's
+  link, a pasted text, a code); the title the page was served with, not one
   a script wrote; of the page before, the same on our site, another site's
-  origin alone, nothing of a server at home; of a gesture
-  (`umami.track("copy")`), its name. A page whose address changes only in what
-  is left out counts once. A site that wants to say more of its screens passes
-  `before_send="name"` to `audience()`: its function gets the filtered count
-  and returns it, completed, or `null` to leave it out. A link
+  origin alone, nothing of a server at home; the theme (`tag`). A page whose
+  address changes only in what is left out counts once. A site that wants to
+  say more of its screens passes `before_send="name"` to `audience()`: its
+  function gets the filtered count and returns it, completed, or `null` to
+  leave it out. What the visitor does there is counted too, as named events:
+  see "What a visitor does", below. A link
   to another of Boréale's sites carries `utm_source` (the site's `utm` in
   `sites.json`) and `utm_medium` (`nav`, `footer` or `link`); a link to the
   site itself or to anyone else carries none.
@@ -602,6 +603,46 @@ Atlas's `.cards .way` single-column rules (use `.stack`), a `minmax(...)` re-dec
   issues, a security flaw through a private advisory.
 - Nothing loaded from another site: no inline script or style, the fonts
   served with the site.
+
+### What a visitor does
+
+An event is a name and at most one property, `what`: Umami's plan counts each
+property as an event more, and stops for the month once it is spent. Every
+site has these with nothing to write, from `assets/umami.js`:
+
+| Event | When | `what` |
+|---|---|---|
+| `outbound`, `download` | a link to another site, to a file | the site, and on GitHub the repository; `other` for a site the script does not know (a visitor's own server is one) |
+| `download-here` | a file of the site's own | its name |
+| `unfold` | a `<details>` opened | its `id`, else its place on the page |
+| `watch` | a screenshot set playing | the nearest `id` |
+| `language` | a language chosen | its folder |
+| `read-0` to `read-100` | a page longer than the screen, once, as it is left: how far, by quarters | the last section reached |
+| `lost` | the page not found | |
+| `error` | a script of the site's that failed, three a page at most | the file and the line, never the message |
+
+A site marks the rest in its HTML:
+
+- `data-audience="search"` on a field: `search`, or `search-none` when the
+  site has put `data-audience-found="0"` on it, once the visitor is done (Enter,
+  a press elsewhere, the page left), never at each key. What looks like an
+  e-mail address, a link, a server, a phone number, a code or a token is not
+  sent, nor what is longer than 80 characters;
+- `data-audience="filter"` on a form or a box: each list, tick or radio button
+  changed in it, `filter`, `platform=switch`. Text fields are not read;
+- `data-audience="name"` or `"name:what"` on anything pressed;
+- `data-audience="private"` on a part of the page where nothing is read: a
+  visitor's own list, a server's address, a code.
+
+From a script, `borealeCount("name", "what")` (absent when the tracker is
+blocked: `window.borealeCount?.(...)`). `what` is a word of the site's own,
+never a text the visitor wrote or pasted. A page counts 60 events at most.
+
+A new kind of thing told is written in boreale.dev's privacy page first, in
+its fifteen languages.
+
+The footer's last line has a button not to be counted on that site, and to be
+again: it sets `umami.disabled` in the browser, which the tracker reads.
 
 ## Reusable workflow
 

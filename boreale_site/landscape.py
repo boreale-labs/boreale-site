@@ -122,7 +122,7 @@ def footer(site: Site, language: str, catalog: dict, root: str, columns=(), abou
         f'      <div class="footer-cols">{"".join(cols)}</div>\n    </div>\n'
         f'    <div class="footer-family"><h2>{catalog["sites_label"]}</h2><ul>{others}</ul></div>\n'
         f'    <div class="footer-end">{site.made(language, catalog) if made else ""}'
-        f'<p class="footer-fine">{f"<span>{fine}</span> " if fine else ""}{notice}</p></div>\n  </div>\n</footer>')
+        f'<p class="footer-fine">{f"<span>{fine}</span> " if fine else ""}{notice} {site.count_choice(catalog)}</p></div>\n  </div>\n</footer>')
 
 
 # ---- The scene.

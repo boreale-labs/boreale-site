@@ -26,6 +26,8 @@
   "shot_watch": "動きを見る",
   "shot_stop": "停止",
   "chrome_legal": "プライバシーと法的情報",
+  "chrome_uncount": "訪問を集計しない",
+  "chrome_recount": "訪問をまた集計する",
   "chrome_support": "プロジェクトを支援",
   "chrome_part_of": "Boréale のプロジェクト",
   "chrome_ai": "人が主導・AI が補助",
