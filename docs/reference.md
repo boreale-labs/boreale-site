@@ -641,6 +641,10 @@ never a text the visitor wrote or pasted. A page counts 60 events at most.
 A new kind of thing told is written in boreale.dev's privacy page first, in
 its fifteen languages.
 
+The sites share one counter, yet a visitor who goes from one to another is two
+visits that nothing links: Umami tells visits apart by the network address and
+the browser's name, and the script adds the site's own to the latter.
+
 The footer's last line has a button not to be counted on that site, and to be
 again: it sets `umami.disabled` in the browser, which the tracker reads.
 

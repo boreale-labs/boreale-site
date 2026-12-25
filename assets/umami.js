@@ -83,6 +83,9 @@
       tag: theme() });
     delete told.data;
     delete told.id;
+    // Umami tells visits apart by the network address and the browser's name: with
+    // the site's in it, a visitor of two of our sites is two visits, never one followed.
+    if (navigator.userAgent) told.userAgent = `${navigator.userAgent} ${location.hostname}`;
     if (told.name) {
       if (!/^[a-z][a-z0-9-]{1,39}$/.test(told.name) || gestures >= MOST) return null;
       const what = about(told.name, sent.data && sent.data.what);
