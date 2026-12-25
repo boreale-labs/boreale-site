@@ -89,6 +89,29 @@ class SkyAndSkip(unittest.TestCase):
         self.assertNotIn("no-veils", boreale.Site.sky(home=True))
         self.assertEqual(boreale.Site.sky(veils=False), '<div class="sky">')
 
+    def test_the_skip_link_goes_to_the_hero(self):
+        site = boreale.Site("atlas")
+        page = site.skip(CATALOG) + '<section class="hero"><h1>Title</h1></section><main id="main"><h1>Other</h1></main>'
+        done = site.links_out(page)
+        self.assertIn('<a class="skip" href="#opening">', done)
+        self.assertIn('<section class="hero" id="opening" tabindex="-1" aria-labelledby="opening-title"><h1 id="opening-title">Title', done)
+        self.assertIn('<main id="main"><h1>Other', done)
+        self.assertEqual(site.links_out(done), done)
+        # A hero and a title with their own ids keep them.
+        own = site.links_out(site.skip(CATALOG) + '<section class="hero hero-inner" id="top"><h1 class="a" id="name">T</h1></section><main id="main">')
+        self.assertIn('href="#top"', own)
+        self.assertIn('id="top" tabindex="-1" aria-labelledby="name"><h1 class="a" id="name">', own)
+        # No hero above <main>: to <main>.
+        plain = site.skip(CATALOG) + '<main id="main"><section class="hero"><h1>T</h1></section></main>'
+        self.assertEqual(site.links_out(plain), plain)
+
+    def test_a_skip_link_past_the_title_is_refused(self):
+        site = boreale.Site("atlas")
+        for target, wrong in (("main", True), ("opening", False)):
+            page = check.Page(site)
+            page.feed(f'<a class="skip" href="#{target}">Skip</a><section class="hero" id="opening"><h1>T</h1></section><main id="main"></main>')
+            self.assertEqual(any("skip link" in p for p in check.chrome_problems(page, site)), wrong)
+
     def test_skip(self):
         self.assertEqual(boreale.Site("atlas").skip(CATALOG), '<a class="skip" href="#main">Skip to content</a>')
 

@@ -26,6 +26,9 @@ layout nor their colours, differ).
 
 A page in the landscape (assets/landscape.css) is opened in both its themes,
 light and dark, by every check above; any other page once, as it has one look.
+Its texts are seen at 200% too, the size a visitor asks for in the browser, on
+an iPhone and on a desktop (Chromium, the light theme, the pages of --wide):
+not wider than the screen, and none that stays small, its size in pixels.
 Its menus (a button that opens a popover: Boréale's sites, the languages) are
 opened too, on one page of each language, as they are the same on the others:
 inside the screen, their targets, axe. The scene is seen moving on the home page, on an iPhone and
@@ -91,6 +94,9 @@ AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 # (name, width, height, a phone): the iPhone first, which sees every page.
 SCREENS = [("iPhone", 402, 874, True), ("small phone", 320, 640, True), ("phone in landscape", 874, 402, True),
            ("tablet", 1024, 768, False), ("desktop", 1440, 900, False)]
+# A visitor's own text size, 200% of the browser's, and the least a text is then: 14px, the smallest there is, has grown well over it.
+LARGE = 32
+LARGE_LEAST = 18
 FOLDERS = [d for _, d, _, _ in LANGUAGES if d]
 # Images and videos not loaded: their boxes are in the pages.
 MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
@@ -129,6 +135,33 @@ MEASURE = """(screen) => {
     if (parseFloat(getComputedStyle(e).fontSize) < 16) out.fields.push(e.id || e.name || e.tagName.toLowerCase());
   }
   return out;
+}"""
+
+# The texts smaller than `least`, those of a drawing and those out of sight left out.
+STAYED = """(least) => {
+  const out = new Map(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const e = walk.currentNode.parentElement, text = walk.currentNode.data.trim();
+    if (!text || e.closest('svg, script, style, noscript, template, .sr') || !e.checkVisibility()) continue;
+    const size = parseFloat(getComputedStyle(e).fontSize);
+    const name = e.tagName.toLowerCase() + (e.classList.length ? '.' + e.classList[0] : '');
+    if (size < least && !out.has(name)) out.set(name, `${name} "${text.slice(0, 30)}" (${Math.round(size * 10) / 10}px)`);
+  }
+  return [...out.values()].slice(0, 12);
+}"""
+
+# The texts cut at the screen's edge: out of it, in what neither scrolls nor widens the page.
+CUT = """(screen) => {
+  const out = [];
+  for (const e of document.querySelectorAll('h1, h2, h3, h4, p, a, button, dt, dd, summary, label')) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || r.right <= screen + 1 || e.closest('svg, [aria-hidden="true"], .skip, .sr') || !e.checkVisibility()) continue;
+    let a = e.parentElement;
+    while (a && getComputedStyle(a).overflowX === 'visible') a = a.parentElement;
+    if (a && ['hidden', 'clip'].includes(getComputedStyle(a).overflowX) || getComputedStyle(e).position === 'fixed' || e.closest('.top'))
+      out.push(`${e.tagName.toLowerCase()} "${(e.textContent || '').trim().slice(0, 40)}" by ${Math.round(r.right - screen)}px`);
+  }
+  return out.slice(0, 5);
 }"""
 
 # An open menu: what of it is out of the screen (it may scroll inside), and
@@ -283,6 +316,39 @@ async def check(browser, base, screen, theme, paths, menus, failures):
     failures.extend(p for path in paths for p in found.get(path, []))
 
 
+async def large(browser, base, screen, paths, menus, failures):
+    """The `paths` for a visitor whose browser has its texts at 200%, the menus opened on `menus`."""
+    name, width, _, _ = screen
+    context = await new_context(browser, screen, "light")
+    found = {}
+
+    async def visit(page, path):
+        client = await context.new_cdp_session(page)
+        await client.send("Page.setFontSizes", {"fontSizes": {"standard": LARGE, "fixed": LARGE * 13 // 16}})
+        await page.goto(base + path, wait_until=OPTIONS.wait)
+        where = f"{name} ({width}px, texts at 200%) /{path}"
+        m = await page.evaluate(MEASURE, width)
+        problems = [f"{where}: {m['width']}px wide: " + ", ".join(m["wide"])] if m["width"] > width + 1 else []
+        cut = await page.evaluate(CUT, width)
+        if cut:
+            problems.append(f"{where}: cut at the edge of the screen: {', '.join(cut)}")
+        stayed = await page.evaluate(STAYED, LARGE_LEAST)
+        if path in menus:
+            async for menu in open_menus(page):
+                o = await page.evaluate(MENU, menu)
+                if o is None or o["outside"]:
+                    problems.append(f"{where}: the menu #{menu} " + (f"is out of the screen: {', '.join(o['outside'])}" if o else "does not open"))
+                stayed += [s for s in await page.evaluate(STAYED, LARGE_LEAST) if s not in stayed]
+        if stayed:
+            problems.append(f"{where}: texts that stay small, their size in pixels: {', '.join(stayed)}")
+        await client.detach()
+        found[path] = problems
+
+    await each(context, paths, visit)
+    await context.close()
+    failures.extend(p for path in paths for p in found.get(path, []))
+
+
 async def accessible(browser, base, theme, paths, menus, failures):
     """axe on the `paths` in a theme, on an iPhone, and on the open menus on `menus`."""
     # axe is a script added to the page, which the site's CSP refuses.
@@ -362,6 +428,10 @@ async def main():
                 if AXE and name == names[0]:
                     paths = [p for p in axe if p in has]
                     await accessible(browser, base, theme, paths, with_menus(both.intersection(paths)), failures)
+            if name == "chromium":
+                paths = [p for p in wide if p in both]
+                for screen in (SCREENS[0], SCREENS[-1]) if paths else ():
+                    await large(browser, base, screen, paths, with_menus(paths), failures)
             await browser.close()
     for f in failures:
         print(f"::error::{f}" if os.environ.get("GITHUB_ACTIONS") else f)

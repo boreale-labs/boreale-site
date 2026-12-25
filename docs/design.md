@@ -155,6 +155,6 @@ at night and at dawn, in English, French, German and Japanese. Look at the pictu
 
 **Themes, reach, speed**
 - [ ] Both themes: each screenshot in its own, each drawing readable, no colour that belongs to the other.
-- [ ] `tools/site_layout.py` with axe and `tools/chrome_layout.py --languages` find nothing; the page holds at 200% zoom and with less motion asked.
+- [ ] `tools/site_layout.py` with axe and `tools/chrome_layout.py --languages` find nothing; the page holds at 200% zoom, with the browser's texts at 200% (sizes in `rem`), and with less motion asked.
 - [ ] What moves in the scene: seen for a minute, it does not pull the eye from the title; its button stops all of it, and starts it again.
 - [ ] On a simulated phone, the main content is there within 1.5s and nothing moves once placed (CLS under 0.05).
