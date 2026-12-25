@@ -3,6 +3,7 @@ of a page in the landscape, its menus, and the pages of the old look left as the
 
 import importlib.util
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,13 @@ class Themes(unittest.TestCase):
         # as it is a move inside the page when that page is still open.
         moved = "<script>addEventListener('hashchange', () => { throw new Error('still open'); });</script>"
         result = self.layout("chrome", body=moved, options=("--jobs", "1", "--extra", "#view"))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_image_from_elsewhere_is_not_waited_for(self):
+        # A server that takes the call and never answers, at an address with no extension, as an image proxy's.
+        with socket.create_server(("127.0.0.1", 0), backlog=64) as silent:
+            image = f'<img src="http://localhost:{silent.getsockname()[1]}/?url=cover.jpg&w=240" width="24" height="24" alt="">'
+            result = self.layout("chrome", body=image, options=("--wait", "networkidle"))
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_the_menus(self):

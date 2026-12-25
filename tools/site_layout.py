@@ -100,6 +100,8 @@ LARGE_LEAST = 18
 FOLDERS = [d for _, d, _, _ in LANGUAGES if d]
 # Images and videos not loaded: their boxes are in the pages.
 MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
+# Another site's address: its images often have no extension (an image proxy's), and one slow to answer held the page past its 30 s.
+ELSEWHERE = re.compile(r"^https?://(?!127\.0\.0\.1[:/])")
 REFRESH = re.compile(r"<meta\b[^>]*http-equiv=[\"']?refresh", re.IGNORECASE)
 # The page's look with two themes (docs/reference.md, "The landscape").
 LANDSCAPE = re.compile(r"<link\b[^>]*\bassets/landscape\.css\b", re.IGNORECASE)
@@ -227,6 +229,7 @@ async def new_context(browser, screen, theme, **options):
                                         locale="en-US", color_scheme=theme, reduced_motion="reduce",
                                         **options)
     await context.route(MEDIA, lambda route: route.abort())
+    await context.route(ELSEWHERE, lambda route: route.abort() if route.request.resource_type in ("image", "media") else route.fallback())
     return context
 
 
