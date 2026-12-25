@@ -13,6 +13,7 @@
   "sites_pulka": "ゲームライブラリを本体で",
   "sites_aurore": "それらを支える UI ライブラリ",
   "sites_atlas": "すべてのプラットフォームの、すべてのゲームの地図",
+  "sites_bivouac": "本体の更新についていく自作ソフト",
   "sites_lantern": "サーバーとゲーム機をつなぐプロトコル",
   "sites_sdk": "あなたのホームブリューで話す Lantern、8つの言語で",
   "sites_bridge": "サーバーはそのまま、本体をつなぐだけ",

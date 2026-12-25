@@ -102,7 +102,7 @@ class Script(unittest.TestCase):
         self.assertIn('<a href="../fr/" aria-current="true">', out)
         self.assertIn('href="https://atlas.boreale.dev/fr/?utm_source=guard&utm_medium=nav" referrerpolicy="strict-origin"', out)
         self.assertIn('<em class="status draft">Brouillon</em>', out)
-        self.assertEqual(out.count("<img"), 9)
+        self.assertEqual(out.count("<img"), 10)
 
     def test_a_newer_file_and_none_leave_the_page_as_it_is(self):
         self.assertIn("kept", self.fill(self.data | {"schema": 99}))

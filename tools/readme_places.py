@@ -125,6 +125,25 @@ def wake() -> str:
                       for start, stop, down, bend, thick, light in ((716, 452, 7, 3, 3, .7), (738, 400, 16, 12, 3.5, .5), (776, 372, 26, 24, 4, .32))))
 
 
-PLACES = {"kit": kit, "link": link, "shore": shore, "window": window, "curve": curve, "boards": boards, "store": store, "wake": wake}
+def camp() -> str:
+    """Four tents round a fire, three of them lit: Bivouac says which homebrew still follows the console."""
+    def tent(x: float, w: float, h: float, lit: bool = True) -> str:
+        top = GROUND - h
+        light = (f'<path class="s-window" d="M{x - w * .17:.1f} {GROUND}Q{x - w * .05:.1f} {GROUND - h * .4:.1f} {x} {top + h * .2:.1f}'
+                 f'Q{x + w * .05:.1f} {GROUND - h * .4:.1f} {x + w * .17:.1f} {GROUND}Z"/>') if lit else ""
+        return (f'{landscape.glow(x, round(GROUND - h * .35, 1), round(w * .85, 1)) if lit else ""}'
+                f'<path class="s-build-2" d="M{x - w / 2} {GROUND}Q{x - w * .16:.1f} {GROUND - h * .55:.1f} {x} {top}'
+                f'Q{x + w * .16:.1f} {GROUND - h * .55:.1f} {x + w / 2} {GROUND}Z"/>{light}'
+                f'<path class="s-build" d="M{x - 1.6} {top - 9}h3.2v12h-3.2z"/>')
+
+    x = 690
+    fire = (landscape.smoke(x, GROUND - 34) + landscape.glow(x, GROUND - 14, 80)
+            + f'<path class="s-window" d="M{x - 11} {GROUND - 4}C{x - 17} {GROUND - 18} {x - 3} {GROUND - 22} {x - 2} {GROUND - 37}'
+            f'C{x + 9} {GROUND - 27} {x + 16} {GROUND - 15} {x + 10} {GROUND - 4}Z"/><path class="s-build" d="M{x - 22} {GROUND - 5}h44v5h-44z"/>')
+    return (pines((330, 74), (366, 122), (404, 88), (958, 96), (996, 140), (1038, 104), (1078, 66))
+            + tent(478, 96, 64) + tent(584, 122, 84) + fire + tent(790, 112, 76) + tent(888, 78, 50, lit=False))
+
+
+PLACES = {"camp": camp, "kit": kit, "link": link, "shore": shore, "window": window, "curve": curve, "boards": boards, "store": store, "wake": wake}
 # The land of a place that does not stand on the common one.
 GROUNDS = {"curve": landscape.shore(190, 700) + landscape.shore(740, 1250), "wake": landscape.shore(230, 640)}
