@@ -26,6 +26,8 @@
   "shot_watch": "Ver en acción",
   "shot_stop": "Parar",
   "chrome_legal": "Privacidad y aviso legal",
+  "chrome_uncount": "No contar mis visitas",
+  "chrome_recount": "Volver a contar mis visitas",
   "chrome_support": "Apoyar el proyecto",
   "chrome_part_of": "Un proyecto de Boréale",
   "chrome_ai": "Dirigido por una persona · Asistido por IA",
@@ -34,5 +36,5 @@
   "sim_home": "Inicio",
   "sim_try": "Para probar primero",
   "sim_turn": "Gira el móvil: la pantalla crece, con los botones a ambos lados.",
-  "sim_foot": "Una consola inventada: nada que instalar, y todo se queda en tu navegador."
+  "sim_foot": "Una consola inventada: nada que instalar, y lo que configures se queda en tu navegador."
 }

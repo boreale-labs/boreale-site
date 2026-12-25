@@ -25,12 +25,33 @@ const { script, attributes, url, referrer, title, before, steps } = JSON.parse(f
 const sent = [], later = (ms) => new Promise((done) => setTimeout(done, ms));
 const place = new URL(url);
 const move = (_state, _title, to) => { if (to != null) place.href = new URL(to, place.href).href; };
-const document = { title, referrer, readyState: "complete", addEventListener() {},
+const heard = {};   // the page's listeners: fire("change", element) plays one
+const hear = (name, act) => { (heard[name] ??= []).push(act); };
+const document = { title, referrer, readyState: "complete", addEventListener: hear, querySelector: () => null, querySelectorAll: () => [],
+  visibilityState: "visible", documentElement: { dataset: {}, scrollHeight: 4000, hasAttribute: () => false },
   currentScript: { getAttribute: (name) => attributes[name] ?? null } };
 const page = { document, location: place, history: { pushState: move, replaceState: move },
   screen: { width: 1280, height: 800 }, navigator: { language: "en" }, localStorage: { getItem: () => null },
-  addEventListener() {}, URL, URLSearchParams, TextEncoder, crypto, setTimeout, clearTimeout, console,
+  innerHeight: 800, scrollY: 0, addEventListener: hear, URL, URLSearchParams, TextEncoder, crypto, setTimeout, clearTimeout, console,
   fetch: async (to, { body }) => { sent.push({ to, ...JSON.parse(body) }); return { ok: true, json: async () => ({ cache: "c" }) }; } };
+// An element, made of what the script asks of one: its tag, its attributes, what it is in.
+page.make = (tag, attributes, within) => {
+  const data = Object.fromEntries(Object.entries(attributes).filter(([k]) => k.startsWith("data-"))
+    .map(([k, v]) => [k.slice(5).replace(/-(.)/g, (_, c) => c.toUpperCase()), v]));
+  const one = { ...attributes, tag, dataset: data, parentElement: within ?? null, classList: { contains: (c) => (attributes.class ?? "").split(" ").includes(c) },
+    getAttribute: (k) => attributes[k] ?? null, hasAttribute: (k) => k in attributes,
+    // One selector or several: a tag, attributes, :not(...).
+    matches: (selector) => {
+      const has = (s) => { const t = /^[a-z]+/.exec(s); return (!t || t[0] === tag)
+        && [...s.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, k, v]) => k in attributes && (v === undefined || attributes[k] === v)); };
+      const [yes, no] = selector.split(":not(");
+      return yes.split(", ").some(has) && !(no && no.slice(0, -1).split(", ").some(has));
+    },
+    closest: (selector) => { for (let at = one; at; at = at.parentElement) if (at.matches(selector)) return at; return null; } };
+  return one;
+};
+page.heard = (name) => heard[name] ?? [];
+page.fire = (name, target) => { for (const act of heard[name] ?? []) act({ target }); };
 page.window = page.self = page.top = page;
 vm.createContext(page);
 (async () => {
@@ -79,12 +100,65 @@ class Sent(unittest.TestCase):
             with self.subTest(referrer):
                 self.assertEqual(self.sent(f"{HOST}/", referrer=referrer)[0]["referrer"], told)
 
-    def test_a_gesture_is_its_name(self):
-        steps = ['umami.track("copy", { text: "secret" })', 'umami.identify("secret", { name: "secret" })',
-                 'umami.track({ url: "/x?q=secret", title: "secret", website: "w" })']
+    def gestures(self, steps, url=f"{HOST}/?q=secret"):
+        """What the named events said: (name, what)."""
+        return [(one["name"], one.get("data", {}).get("what")) for one in self.sent(url, steps) if one.get("name")]
+
+    def test_a_gesture_says_one_word(self):
+        steps = ['umami.track("copy", { text: "secret", what: "install" })', 'umami.identify("secret", { name: "secret" })',
+                 'umami.track({ url: "/x?q=secret", title: "secret", website: "w" })', 'borealeCount("Not a name", "x"); borealeCount("copy", "secret@example.org")']
         sent = self.sent(f"{HOST}/?q=secret", steps)
-        self.assertEqual([(one.get("name"), one["url"]) for one in sent], [(None, "/"), ("copy", "/"), (None, "/x")])
+        self.assertEqual([(one.get("name"), one["url"], one.get("data")) for one in sent],
+                         [(None, "/", None), ("copy", "/", {"what": "install"}), (None, "/x", None), ("copy", "/", None)])
         self.assertNotIn("secret", json.dumps(sent))
+
+    def test_a_search_counts_once_done_with(self):
+        steps = ['window.f = make("input", { type: "search", "data-audience": "search" }); for (const v of ["ze", "zel", " Zelda  II"]) { f.value = v; fire("input", f); }',
+                 'fire("change", f); fire("click", make("p", {}))',
+                 'f.dataset.audienceFound = "0"; f.value = "xyzzy"; fire("input", f); fire("submit", make("form", {}))',
+                 # A field that does not ask for it, or in a private part of the page: never read.
+                 'for (const g of [make("input", { type: "search" }), make("input", { "data-audience": "search" }, make("div", { "data-audience": "private" }))]) '
+                 '{ g.value = "secret"; fire("input", g); fire("change", g); }']
+        self.assertEqual(self.gestures(steps), [("search", "zelda ii"), ("search-none", "xyzzy")])
+
+    def test_a_search_that_looks_private_is_not_sent(self):
+        private = ["me@example.org", "https://example.org/x", "www.example.org", "nas.local", "bridge.example.org:8465", "192.168.1.10", "fd00::12:1",
+                   "06 12 34 56 78", "+33612345678", "eyJhbGciOiJIUzI1NiJ9abcdef", "k3j9x2m4q8w1", "ab12-cd34", "/home/me/games", "x" * 81, "a"]
+        public = ["mario kart 8", "pokémon écarlate", "fire emblem: three houses", "0100f2c0115b6000", "ゼルダの伝説", "f-zero 99", "1080 snowboarding",
+                  "s.t.a.l.k.e.r. 2", "nx-hbloader", "baldur's gate 3"]
+        for part in (private, public):
+            steps = [f"for (const one of {json.dumps(part, ensure_ascii=False)}) borealeCount('search', one)"]
+            self.assertEqual(self.gestures(steps), [] if part is private else [("search", one) for one in public])
+
+    def test_a_choice_and_a_marked_button(self):
+        steps = ['const box = make("form", { "data-audience": "filter" }); const pick = make("select", { name: "platform", value: "switch" }, box); fire("change", pick);'
+                 'const tick = make("input", { type: "checkbox", name: "free", checked: true }, box); fire("change", tick);'
+                 'fire("change", make("input", { type: "text", name: "server", value: "secret" }, box)); fire("change", make("select", { name: "list", value: "secret" }));'
+                 'fire("click", make("span", {}, make("button", { "data-audience": "compare:add" })))']
+        self.assertEqual(self.gestures(steps), [("filter", "platform=switch"), ("filter", "free=on"), ("compare", "add")])
+
+    def test_a_link_out_names_a_site_known(self):
+        def click(href, within="null"):
+            return f'fire("click", make("a", {{ href: {json.dumps(href)} }}, {within}));'
+        steps = [click("https://github.com/boreale-labs/PlayGuard/releases/download/v1.4.0/playguard.nro?token=secret") + click("https://github.com/boreale-labs/PlayGuard/issues/12")
+                 + click("https://store.steampowered.com/app/12/Secret/") + click("https://secret.example.org/admin/") + click("http://192.168.1.10/secret")
+                 + click("https://bivouac.boreale.dev/") + click("/fr/secret/") + click("https://github.com/x/y", 'make("p", { "data-audience": "private" })')]
+        self.assertEqual(self.gestures(steps), [("download", "github.com/boreale-labs/PlayGuard/playguard.nro"), ("outbound", "github.com/boreale-labs/PlayGuard/issues"),
+                                                ("outbound", "store.steampowered.com"), ("outbound", "other"), ("outbound", "other")])
+
+    def test_leaving_the_page(self):
+        steps = ['scrollY = 1300; fire("scroll", {}); scrollY = 0; fire("pagehide", {}); fire("pagehide", {})']
+        self.assertEqual(self.gestures(steps), [("read-50", None)])
+
+    def test_an_error_is_its_line(self):
+        steps = [f'for (const act of heard("error")) for (const f of ["{HOST}/assets/site.js?q=secret", "chrome-extension://secret/x.js"]) act({{ filename: f, lineno: 12, message: "secret" }})']
+        self.assertEqual(self.gestures(steps), [("error", "site.js:12")])
+
+    def test_a_loop_does_not_spend_the_month(self):
+        self.assertEqual(len(self.gestures(['for (let i = 0; i < 500; i++) borealeCount("copy")'])), 60)
+
+    def test_a_visitor_who_refuses_is_not_counted(self):
+        self.assertEqual(self.sent(f"{HOST}/", ['borealeCount("copy")'], before='localStorage.getItem = (key) => key === "umami.disabled" ? "1" : null;'), [])
 
     def test_the_sites_own_filter_comes_after(self):
         own = 'window.own = (type, sent) => window.hold ? null : { ...sent, url: `${sent.url}#stats` };'

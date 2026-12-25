@@ -279,6 +279,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.2; le
 .footer-ai > span { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--aurora-grad); }
 .footer-made > span:last-child { min-width: 0; }
 .footer-fine { font-size: 13px; }
+.count-choice { min-height: 32px; padding: 6px 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: start; text-decoration: underline; cursor: pointer; }
+.count-choice[hidden] { display: none; }
 .footer-cols > * { min-width: 0; overflow-wrap: anywhere; }
 .footer a { overflow-wrap: anywhere; }
 .footer::before {

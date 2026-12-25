@@ -26,6 +26,8 @@
   "shot_watch": "Ansehen",
   "shot_stop": "Stoppen",
   "chrome_legal": "Datenschutz und Impressum",
+  "chrome_uncount": "Meine Besuche nicht zählen",
+  "chrome_recount": "Meine Besuche wieder zählen",
   "chrome_support": "Das Projekt unterstützen",
   "chrome_part_of": "Ein Boréale-Projekt",
   "chrome_ai": "Vom Menschen geführt · KI-gestützt",
@@ -34,5 +36,5 @@
   "sim_home": "Startseite",
   "sim_try": "Zuerst ausprobieren",
   "sim_turn": "Drehen Sie Ihr Handy: Der Bildschirm wird größer, die Tasten liegen links und rechts.",
-  "sim_foot": "Eine erfundene Konsole: nichts zu installieren, alles bleibt in Ihrem Browser."
+  "sim_foot": "Eine erfundene Konsole: nichts zu installieren, und was Sie einstellen, bleibt in Ihrem Browser."
 }

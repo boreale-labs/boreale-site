@@ -632,6 +632,12 @@ class Site:
         return (f'<p class="footer-made"><span class="footer-ai"><span aria-hidden="true"></span>{catalog["chrome_ai"]}</span> '
                 f'<span>{catalog["chrome_made"].replace("{author}", author)} {how}</span></p>')
 
+    @staticmethod
+    def count_choice(catalog: dict) -> str:
+        """The footer's button not to be counted (assets/umami.js shows it, where the tracker is)."""
+        return (f'<button class="count-choice" type="button" hidden data-off="{attribute(catalog["chrome_uncount"])}" '
+                f'data-on="{attribute(catalog["chrome_recount"])}">{catalog["chrome_uncount"]}</button>')
+
     def footer(self, language: str, catalog: dict, root: str, columns=(), about=(), fine: str = None,
                brand: str = None, support: bool = True, legal: tuple = None, made: bool = True) -> str:
         """The page's footer (chrome.css), the same on every site: the project
@@ -676,7 +682,7 @@ class Site:
             made = "\n    " + self.made(language, catalog)
         else:
             made = ""
-        fine = f'\n    <p class="footer-fine">{fine}</p>' if fine else ""
+        fine = f'\n    <p class="footer-fine">{f"{fine} " if fine else ""}{self.count_choice(catalog)}</p>'
         return self.links_out(
             f'<footer class="footer">\n  <div class="footer-inner">\n    <div class="footer-cols">\n'
             f'        {first}\n        ' + "\n        ".join(cols) + f'\n    </div>{made}{fine}\n  </div>\n</footer>')

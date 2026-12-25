@@ -26,6 +26,8 @@
   "shot_watch": "영상 보기",
   "shot_stop": "정지",
   "chrome_legal": "개인정보 및 법적 고지",
+  "chrome_uncount": "내 방문을 집계하지 않기",
+  "chrome_recount": "내 방문을 다시 집계하기",
   "chrome_support": "프로젝트 후원하기",
   "chrome_part_of": "Boréale 프로젝트",
   "chrome_ai": "사람이 주도 · AI가 보조",
@@ -34,5 +36,5 @@
   "sim_home": "홈",
   "sim_try": "먼저 해 볼 것",
   "sim_turn": "휴대폰을 옆으로 돌리면 화면이 커지고 버튼이 양옆에 놓입니다.",
-  "sim_foot": "가상의 본체입니다. 설치할 것이 없고, 모든 것이 브라우저 안에만 남습니다."
+  "sim_foot": "가상의 본체입니다. 설치할 것이 없고, 설정한 내용은 브라우저 안에만 남습니다."
 }
