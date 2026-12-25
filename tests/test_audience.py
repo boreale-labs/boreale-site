@@ -31,7 +31,7 @@ const document = { title, referrer, readyState: "complete", addEventListener: he
   visibilityState: "visible", documentElement: { dataset: {}, scrollHeight: 4000, hasAttribute: () => false },
   currentScript: { getAttribute: (name) => attributes[name] ?? null } };
 const page = { document, location: place, history: { pushState: move, replaceState: move },
-  screen: { width: 1280, height: 800 }, navigator: { language: "en" }, localStorage: { getItem: () => null },
+  screen: { width: 1280, height: 800 }, navigator: { language: "en", userAgent: "Mozilla/5.0 Firefox/140.0" }, localStorage: { getItem: () => null },
   innerHeight: 800, scrollY: 0, addEventListener: hear, URL, URLSearchParams, TextEncoder, crypto, setTimeout, clearTimeout, console,
   fetch: async (to, { body }) => { sent.push({ to, ...JSON.parse(body) }); return { ok: true, json: async () => ({ cache: "c" }) }; } };
 // An element, made of what the script asks of one: its tag, its attributes, what it is in.
@@ -67,8 +67,8 @@ vm.createContext(page);
 
 @unittest.skipIf(shutil.which("node") is None, "Node is not installed")
 class Sent(unittest.TestCase):
-    def sent(self, url, steps=(), referrer="", title="Explorer", before="", **data):
-        tag = boreale.Site("atlas").audience("", **data)
+    def sent(self, url, steps=(), referrer="", title="Explorer", before="", site="atlas", **data):
+        tag = boreale.Site(site).audience("", **data)
         page = {"script": str(ROOT / "assets" / "umami.js"), "attributes": dict(re.findall(r'(data-[\w-]+)="([^"]*)"', tag)),
                 "url": url, "referrer": referrer, "title": title, "before": before, "steps": list(steps)}
         run = subprocess.run(["node", "-e", PAGE], input=json.dumps(page), capture_output=True, text=True, timeout=30)
@@ -156,6 +156,13 @@ class Sent(unittest.TestCase):
 
     def test_a_loop_does_not_spend_the_month(self):
         self.assertEqual(len(self.gestures(['for (let i = 0; i < 500; i++) borealeCount("copy")'])), 60)
+
+    def test_a_visit_is_one_sites(self):
+        for site in ("atlas", "pulka"):
+            host = f"{site}.boreale.dev"
+            page, gesture = self.sent(f"https://{host}/", ['borealeCount("copy")'], site=site)
+            self.assertEqual(page["userAgent"], f"Mozilla/5.0 Firefox/140.0 {host}")
+            self.assertEqual(gesture["userAgent"], page["userAgent"])
 
     def test_a_visitor_who_refuses_is_not_counted(self):
         self.assertEqual(self.sent(f"{HOST}/", ['borealeCount("copy")'], before='localStorage.getItem = (key) => key === "umami.disabled" ? "1" : null;'), [])
