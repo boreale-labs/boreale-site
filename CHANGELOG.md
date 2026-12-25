@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.4.0](https://github.com/boreale-labs/boreale-site/compare/v1.3.0...v1.4.0) (2026-12-25)
+
+
+### 🚀 Features
+
+* **audience:** count what a visitor does, by name ([#77](https://github.com/boreale-labs/boreale-site/issues/77)) ([386d389](https://github.com/boreale-labs/boreale-site/commit/386d38951d46220a2dde0207c426dbd7c067ef0a))
+* **landscape:** a scene dressed for the feasts of each language ([#61](https://github.com/boreale-labs/boreale-site/issues/61)) ([6c8f51a](https://github.com/boreale-labs/boreale-site/commit/6c8f51a36cd9a31264f71f0887f623803cc8f16b))
+* **landscape:** a scene that lives, slowly ([#60](https://github.com/boreale-labs/boreale-site/issues/60)) ([9b521fe](https://github.com/boreale-labs/boreale-site/commit/9b521fe7f06abc8600e279bcdf4d3f41e6f5fd13))
+* **landscape:** add the drawn landscape look, with a night and a dawn theme ([#49](https://github.com/boreale-labs/boreale-site/issues/49)) ([c2396e2](https://github.com/boreale-labs/boreale-site/commit/c2396e2a2ccc5c55a65d949e189230602c9be740))
+* **landscape:** redraw the landscape look, its header and its footer ([#52](https://github.com/boreale-labs/boreale-site/issues/52)) ([c86d6de](https://github.com/boreale-labs/boreale-site/commit/c86d6de9d60e55095b17da13f445760fcb25e646))
+* **landscape:** show less height on a phone ([#59](https://github.com/boreale-labs/boreale-site/issues/59)) ([e4e66d3](https://github.com/boreale-labs/boreale-site/commit/e4e66d30d82a9b339befca69977eebe86f7c051f))
+* **landscape:** the feasts of the whole year, each with its season ([#63](https://github.com/boreale-labs/boreale-site/issues/63)) ([e589f51](https://github.com/boreale-labs/boreale-site/commit/e589f515a24169a7372965cd3f0051bafc492d91))
+* **landscape:** try the screen a picture shows, and watch it in use ([#64](https://github.com/boreale-labs/boreale-site/issues/64)) ([fe3d375](https://github.com/boreale-labs/boreale-site/commit/fe3d375887680cdbf099ec20fc9ec543b93a492b))
+* **menu:** add Bivouac to Boréale's sites ([#73](https://github.com/boreale-labs/boreale-site/issues/73)) ([c589c24](https://github.com/boreale-labs/boreale-site/commit/c589c244b172a0ee092d356b2b019bd4e5235a4a))
+* **menu:** rename PlayShelf to Pulka ([#48](https://github.com/boreale-labs/boreale-site/issues/48)) ([69d21eb](https://github.com/boreale-labs/boreale-site/commit/69d21eba36e41b699922e3772622c169c2ac1a33))
+* **readme:** banners for the forks and Sillage, and share images ([#68](https://github.com/boreale-labs/boreale-site/issues/68)) ([61f68df](https://github.com/boreale-labs/boreale-site/commit/61f68df2027cfa1c2728e9fe4b4514719317ffba))
+* **share:** draw the share images from each site's own scene ([#57](https://github.com/boreale-labs/boreale-site/issues/57)) ([8b5d8af](https://github.com/boreale-labs/boreale-site/commit/8b5d8af6aa1278b75678acb7b256bd0bbd644a57))
+* **simulator:** one look for the pages an app runs in, in the landscape ([#65](https://github.com/boreale-labs/boreale-site/issues/65)) ([71b64c5](https://github.com/boreale-labs/boreale-site/commit/71b64c50a7628bb293447ac75b8784b97ab8f1cd))
+* **tools:** check both themes of the landscape and take its screenshots ([#50](https://github.com/boreale-labs/boreale-site/issues/50)) ([14eb1b2](https://github.com/boreale-labs/boreale-site/commit/14eb1b21bd39f4f37e34c336fd7a8622d5e26223))
+* **tools:** open the pages in Firefox and WebKit too ([#51](https://github.com/boreale-labs/boreale-site/issues/51)) ([11be606](https://github.com/boreale-labs/boreale-site/commit/11be606ca5fbbc0c261a90a2c1298bdb4129a248))
+* **tools:** stamp translated documentation pages from here ([#44](https://github.com/boreale-labs/boreale-site/issues/44)) ([7117ac1](https://github.com/boreale-labs/boreale-site/commit/7117ac1a5de4c952c4634ca89c225ca26db2f5c1))
+
+
+### 🐞 Bug Fixes
+
+* **audience:** count a page without what its visitor typed ([#76](https://github.com/boreale-labs/boreale-site/issues/76)) ([8bceab9](https://github.com/boreale-labs/boreale-site/commit/8bceab9db45106e8ece2b16e6498fecfaadce2e4))
+* **audience:** keep a visit to one site ([#78](https://github.com/boreale-labs/boreale-site/issues/78)) ([1f2753b](https://github.com/boreale-labs/boreale-site/commit/1f2753bb3c46eaee01cc43b22d1a122ad3ff92c4))
+* **chrome:** give footer links a 32px target ([#39](https://github.com/boreale-labs/boreale-site/issues/39)) ([a6a4f09](https://github.com/boreale-labs/boreale-site/commit/a6a4f0984d3b241b6c84a29aa9a1ef9af7536603))
+* **i18n:** address the reader formally in German and Portuguese ([#45](https://github.com/boreale-labs/boreale-site/issues/45)) ([ea0c72c](https://github.com/boreale-labs/boreale-site/commit/ea0c72c69e413d23f0f4145668b5456179a32c81))
+* **landscape:** blur the page under the header ([#56](https://github.com/boreale-labs/boreale-site/issues/56)) ([137becf](https://github.com/boreale-labs/boreale-site/commit/137becf8d257d5d3acaa49fe1028b1cc147a20c5))
+* **landscape:** keep a table's hidden text inside it ([#55](https://github.com/boreale-labs/boreale-site/issues/55)) ([83acb1b](https://github.com/boreale-labs/boreale-site/commit/83acb1b5f5ec57f66465b16bb58df32d42a75c9c))
+* **landscape:** keep the note under the hero's buttons ([#53](https://github.com/boreale-labs/boreale-site/issues/53)) ([4c60b1f](https://github.com/boreale-labs/boreale-site/commit/4c60b1f32fbc3023e476a78eb870873035ac3c61))
+* **landscape:** texts follow the size asked in the browser, the skip link goes to the title ([#69](https://github.com/boreale-labs/boreale-site/issues/69)) ([bd01aa9](https://github.com/boreale-labs/boreale-site/commit/bd01aa9281a98241db8ecccbc558bb0e28026704))
+* **layout:** do not wait for another site's images ([#79](https://github.com/boreale-labs/boreale-site/issues/79)) ([ecce8a8](https://github.com/boreale-labs/boreale-site/commit/ecce8a8740188e5c4acda882390343ec3579a745))
+* **menu:** present the Bridge as its own site does ([#62](https://github.com/boreale-labs/boreale-site/issues/62)) ([94b3140](https://github.com/boreale-labs/boreale-site/commit/94b3140a01f40ba1510b7661a68154983f3d0591))
+* **menu:** put a site's status under its description ([#46](https://github.com/boreale-labs/boreale-site/issues/46)) ([9d3c4e9](https://github.com/boreale-labs/boreale-site/commit/9d3c4e974edc53c7297cf9b3431b68caa5206058))
+* **menu:** read only X.Y.Z tags as versions ([#58](https://github.com/boreale-labs/boreale-site/issues/58)) ([4271e45](https://github.com/boreale-labs/boreale-site/commit/4271e4538fac38f0118050140046411974578cf9))
+* **menu:** send Pulka's visitors to pulka.boreale.dev ([#72](https://github.com/boreale-labs/boreale-site/issues/72)) ([1045566](https://github.com/boreale-labs/boreale-site/commit/1045566c1e3e13ec9836c027a40aaa99edd798ad))
+* **security:** resolve code scanning alerts ([#42](https://github.com/boreale-labs/boreale-site/issues/42)) ([4681533](https://github.com/boreale-labs/boreale-site/commit/4681533b82391fe7d1c07335f0a9ca49c32dc7dd))
+* **tools:** give each path its own page in the layout check ([#71](https://github.com/boreale-labs/boreale-site/issues/71)) ([e83009a](https://github.com/boreale-labs/boreale-site/commit/e83009a11cac12adbb6473168c7456539e79c353))
+* **tools:** keep every connection the layout check asks at once ([#70](https://github.com/boreale-labs/boreale-site/issues/70)) ([5daf668](https://github.com/boreale-labs/boreale-site/commit/5daf668f0d010a1a7e4f9e9033626224522cfd7d))
+* **tools:** reuse the layout check's pages, emptied between two paths ([#75](https://github.com/boreale-labs/boreale-site/issues/75)) ([5e130d2](https://github.com/boreale-labs/boreale-site/commit/5e130d2bac37aa35d904266cf2f1dff0b0261728))
+* **watch:** ask the links of a moved repository where they land ([#43](https://github.com/boreale-labs/boreale-site/issues/43)) ([90b909b](https://github.com/boreale-labs/boreale-site/commit/90b909be2466c394d6b914dea26f0f150e81080f))
+
+
+### 📚 Documentation
+
+* **readme:** plain technical terms for developers ([#67](https://github.com/boreale-labs/boreale-site/issues/67)) ([9b9e1fe](https://github.com/boreale-labs/boreale-site/commit/9b9e1fe3c6475811c2d5506988bd5f21f4a4398c))
+* **readme:** show the shared landscape first, the reference apart ([#66](https://github.com/boreale-labs/boreale-site/issues/66)) ([49feb39](https://github.com/boreale-labs/boreale-site/commit/49feb39b61eeea92ba97235717b109987d933fe6))
+
 ## [1.3.0](https://github.com/boreale-labs/boreale-site/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
