@@ -255,9 +255,16 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """Several pages open at once ask for hundreds of files. The usual queue
+    of 5 connections drops the ones over it, and a browser that asks again a
+    few seconds later reports a file that failed, or a page never done."""
+    request_queue_size = 512
+
+
 def serve():
     handler = functools.partial(Quiet, directory=SITE)
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = Server(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_address[1]}/"
 

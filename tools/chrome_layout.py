@@ -116,7 +116,10 @@ async def main(site, paths, languages, skip_rhythm, cta=True):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=site))
+
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 512  # as in site_layout.py: the usual 5 drops connections
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}/"
     failures = []
