@@ -60,8 +60,9 @@ class Links(unittest.TestCase):
     def test_audience(self):
         site = boreale.Site("aurore")
         self.assertEqual(site.audience("../"), '<script src="../assets/umami.js" defer data-website-id="'
-                         f'{boreale.UMAMI_WEBSITE}" data-domains="aurore.boreale.dev"></script>')
-        self.assertIn('data-domains="aurore.boreale.dev" data-before-send="auroreAudience"></script>',
+                         f'{boreale.UMAMI_WEBSITE}" data-domains="aurore.boreale.dev" '
+                         'data-before-send="borealeSeen"></script>')
+        self.assertIn('data-before-send="borealeSeen" data-site-before-send="auroreAudience"></script>',
                       site.audience("../", before_send="auroreAudience"))
         self.assertIn('data-tag="a&quot;b"', site.audience("", tag='a"b'))
         for key in ("website_id", "domains"):

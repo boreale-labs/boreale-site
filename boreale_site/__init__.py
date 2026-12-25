@@ -78,7 +78,8 @@ DATES = {"en-US": "{m} {d}, {y}", "de": "{d}. {m} {y}", "pt-BR": "{d} de {m} de 
 
 # The audience, counted by Umami Cloud (workbench's "Mesure d'audience"): its
 # tracker, assets/umami.js, served by each site, sends each page seen to
-# gateway.umami.is, without cookie, and only from the site's own host. One
+# gateway.umami.is, without cookie, and only from the site's own host, its
+# address without what a visitor typed or chose (borealeSeen(), there). One
 # Umami site for all of Boréale's: its Hostname filter tells them apart.
 UMAMI_WEBSITE = "6410ffdd-ae2e-4ddb-8e18-0a77e9fa374e"
 UMAMI_GATEWAY = "https://gateway.umami.is"
@@ -474,12 +475,17 @@ class Site:
         return LINK_OUT.sub(one, text)
 
     def audience(self, root: str, **data) -> str:
-        """Umami's tracker, counting only from this site's own host. `data`:
-        its other settings, each a data- attribute (before_send="name" for
-        data-before-send, a function of the page that filters what is sent);
-        the site and its host are not among them."""
+        """Umami's tracker, counting only from this site's own host, and told
+        of each page its path and our links' UTM tags alone (borealeSeen() in
+        assets/umami.js). `data`: its other settings, each a data- attribute;
+        the site and its host are not among them. before_send="name": a
+        function of the page, called after borealeSeen() with what it left,
+        that may leave the count out (None) or add to it; it must exist, or
+        nothing is counted."""
         if {"website_id", "domains"} & set(data):
             raise ValueError("audience: the website and its host are boreale-site's")
+        own = data.pop("before_send", None)
+        data = {"before_send": "borealeSeen", **({"site_before_send": own} if own else {}), **data}
         extra = "".join(f' data-{key.replace("_", "-")}="{attribute(str(value))}"' for key, value in data.items())
         return (f'<script src="{root}assets/umami.js" defer data-website-id="{UMAMI_WEBSITE}" '
                 f'data-domains="{self.host}"{extra}></script>')

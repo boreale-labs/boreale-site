@@ -37,7 +37,7 @@ catalogs = boreale.catalogs(ROOT / "site" / "i18n")       # its texts and the co
 values["switcher"] = site.switcher(language, catalog, root, boreale.latest_versions())
 # or with the site's own wordmark and home: site.switcher(..., brand=..., home=...)
 values["languages"] = site.languages(language, catalog, root, path)
-values["audience"] = site.audience(root)                  # before_send="name": data-before-send, and so on
+values["audience"] = site.audience(root)                  # before_send="name": the site's own filter, after the common one
 page = site.links_out(boreale.fill(template, values))
 ...
 shutil.copytree(ROOT / "site" / "assets", out / "assets")
@@ -584,7 +584,17 @@ Atlas's `.cards .way` single-column rules (use `.stack`), a `minmax(...)` re-dec
   where visits come from.
 - **The audience**, counted by Umami Cloud without cookie: the tracker is
   served by each site, counts only from its own host, and a page's
-  Content-Security-Policy may reach Umami's gateway and nothing else. A link
+  Content-Security-Policy may reach Umami's gateway and nothing else. What it
+  is told of a page is filtered for every site (`borealeSeen()`, at the top of
+  `assets/umami.js`): the path and `utm_source`, `utm_medium` and
+  `utm_campaign`, never the rest of the query nor the `#fragment` (a search, a
+  filter, a pasted text, a code); the title the page was served with, not one
+  a script wrote; of the page before, the same on our site, another site's
+  origin alone, nothing of a server at home; of a gesture
+  (`umami.track("copy")`), its name. A page whose address changes only in what
+  is left out counts once. A site that wants to say more of its screens passes
+  `before_send="name"` to `audience()`: its function gets the filtered count
+  and returns it, completed, or `null` to leave it out. A link
   to another of Boréale's sites carries `utm_source` (the site's `utm` in
   `sites.json`) and `utm_medium` (`nav`, `footer` or `link`); a link to the
   site itself or to anyone else carries none.
