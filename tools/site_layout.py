@@ -270,14 +270,16 @@ def serve():
 
 
 async def each(context, paths, visit):
-    """`visit(page, path)` for each path, OPTIONS.jobs pages at once."""
+    """`visit(page, path)` for each path, OPTIONS.jobs pages at once. A path has its own page: left for another path, a page
+    still asking for a file would throw there (WebKit: "due to access control checks"), and "#…" alone would not load again."""
     queue = list(reversed(paths))
 
     async def worker():
-        page = await context.new_page()
         while queue:
-            await visit(page, queue.pop())
-        await page.close()
+            path = queue.pop()
+            page = await context.new_page()
+            await visit(page, path)
+            await page.close()
 
     await asyncio.gather(*(worker() for _ in range(max(1, min(OPTIONS.jobs, len(paths))))))
 
