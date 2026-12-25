@@ -20,11 +20,9 @@ MENU = """<button popovertarget="menu" style="width:80px;height:40px">Menu</butt
 
 @unittest.skipIf(importlib.util.find_spec("playwright") is None, "Playwright is not installed")
 class Themes(unittest.TestCase):
-    def layout(self, look, css="", body="", more=None, options=()):
+    def layout(self, look, css="", body="", options=()):
         with tempfile.TemporaryDirectory() as out:
             Path(out, "index.html").write_text(PAGE.format(look=look, css=css, body=body), encoding="utf-8")
-            for name, text in (more or {}).items():
-                Path(out, name).write_text(PAGE.format(look=look, css=css, body=text), encoding="utf-8")
             env = {k: v for k, v in os.environ.items() if k not in ("SITE_AXE", "GITHUB_ACTIONS")}
             result = subprocess.run([sys.executable, str(TOOL), out, *options], capture_output=True, text=True, env=env, timeout=120)
         if "BrowserType.launch" in result.stderr:
@@ -51,10 +49,11 @@ class Themes(unittest.TestCase):
         result = self.layout("landscape", "div { overflow: hidden } p { width: 20rem; white-space: nowrap }", "<div><p>Cut</p></div>")
         self.assertIn('cut at the edge of the screen: p "Cut" by', result.stdout)
 
-    def test_a_path_has_its_own_page(self):
-        # A page left for another still answers for its own requests: its errors were said of the next.
-        once = "<script>if (window.name) throw new Error('opened after ' + window.name); window.name = location.pathname;</script>"
-        result = self.layout("chrome", body=once, more={"next.html": once}, options=("--jobs", "1"))
+    def test_a_path_starts_from_an_empty_page(self):
+        # Left for another path, a page still answers for its own errors: they were said of the next. A "#…" shows it everywhere,
+        # as it is a move inside the page when that page is still open.
+        moved = "<script>addEventListener('hashchange', () => { throw new Error('still open'); });</script>"
+        result = self.layout("chrome", body=moved, options=("--jobs", "1", "--extra", "#view"))
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_the_menus(self):

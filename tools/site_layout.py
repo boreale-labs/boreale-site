@@ -270,16 +270,17 @@ def serve():
 
 
 async def each(context, paths, visit):
-    """`visit(page, path)` for each path, OPTIONS.jobs pages at once. A path has its own page: left for another path, a page
-    still asking for a file would throw there (WebKit: "due to access control checks"), and "#…" alone would not load again."""
+    """`visit(page, path)` for each path, OPTIONS.jobs pages at once. Between two paths a page goes to about:blank: one still
+    asking for a file throws when it is left (WebKit: "due to access control checks"), which would be said of the next path, and
+    "#…" alone would not load again. A new page for each path does it too, but takes over twice as long in Firefox and WebKit."""
     queue = list(reversed(paths))
 
     async def worker():
+        page = await context.new_page()
         while queue:
-            path = queue.pop()
-            page = await context.new_page()
-            await visit(page, path)
-            await page.close()
+            await visit(page, queue.pop())
+            await page.goto("about:blank")
+        await page.close()
 
     await asyncio.gather(*(worker() for _ in range(max(1, min(OPTIONS.jobs, len(paths))))))
 
