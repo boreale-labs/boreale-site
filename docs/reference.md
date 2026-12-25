@@ -617,7 +617,7 @@ site has these with nothing to write, from `assets/umami.js`:
 | `unfold` | a `<details>` opened | its `id`, else its place on the page |
 | `watch` | a screenshot set playing | the nearest `id` |
 | `language` | a language chosen | its folder |
-| `read-0` to `read-100` | a page longer than the screen, once, as it is left: how far, by quarters | the last section reached |
+| `read-0` to `read-100` | a page longer than the screen, once, as it is left: how far, by quarters | the last section reached, none in a private part |
 | `lost` | the page not found | |
 | `error` | a script of the site's that failed, three a page at most | the file and the line, never the message |
 

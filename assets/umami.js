@@ -185,7 +185,7 @@
     reach();
     const part = Math.min(100, Math.floor(4 * (far + 8) / root.scrollHeight) * 25);
     const sections = [...document.querySelectorAll('main section[id], main h2[id]')]
-      .filter((one) => one.getBoundingClientRect().top + window.scrollY < far - 80);
+      .filter((one) => one.getClientRects().length && !kept(one) && one.getBoundingClientRect().top + window.scrollY < far - 80);
     count(`read-${Math.max(part, 0)}`, sections.length ? sections[sections.length - 1].id : undefined);
   };
   on('scroll', reach, window);
