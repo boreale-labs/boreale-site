@@ -20,11 +20,13 @@ MENU = """<button popovertarget="menu" style="width:80px;height:40px">Menu</butt
 
 @unittest.skipIf(importlib.util.find_spec("playwright") is None, "Playwright is not installed")
 class Themes(unittest.TestCase):
-    def layout(self, look, css="", body=""):
+    def layout(self, look, css="", body="", more=None, options=()):
         with tempfile.TemporaryDirectory() as out:
             Path(out, "index.html").write_text(PAGE.format(look=look, css=css, body=body), encoding="utf-8")
+            for name, text in (more or {}).items():
+                Path(out, name).write_text(PAGE.format(look=look, css=css, body=text), encoding="utf-8")
             env = {k: v for k, v in os.environ.items() if k not in ("SITE_AXE", "GITHUB_ACTIONS")}
-            result = subprocess.run([sys.executable, str(TOOL), out], capture_output=True, text=True, env=env, timeout=120)
+            result = subprocess.run([sys.executable, str(TOOL), out, *options], capture_output=True, text=True, env=env, timeout=120)
         if "BrowserType.launch" in result.stderr:
             self.skipTest("no browser")
         self.assertNotIn("Traceback", result.stderr)
@@ -48,6 +50,12 @@ class Themes(unittest.TestCase):
         self.assertIn('texts at 200%) /: texts that stay small, their size in pixels: p "Small" (14px)', result.stdout)
         result = self.layout("landscape", "div { overflow: hidden } p { width: 20rem; white-space: nowrap }", "<div><p>Cut</p></div>")
         self.assertIn('cut at the edge of the screen: p "Cut" by', result.stdout)
+
+    def test_a_path_has_its_own_page(self):
+        # A page left for another still answers for its own requests: its errors were said of the next.
+        once = "<script>if (window.name) throw new Error('opened after ' + window.name); window.name = location.pathname;</script>"
+        result = self.layout("chrome", body=once, more={"next.html": once}, options=("--jobs", "1"))
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_the_menus(self):
         self.assertEqual(self.layout("landscape", body=MENU % ("8px", "40px")).returncode, 0)
