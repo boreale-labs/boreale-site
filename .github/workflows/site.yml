@@ -410,7 +410,7 @@ jobs:
         run: |
           printf '%s\n' "$SCRIPT" > "$RUNNER_TEMP/gate.sh"
           bash -e "$RUNNER_TEMP/gate.sh"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         id: pages
         if: inputs.pages_artifact && (inputs.gate == '' || steps.gate.outputs.publish == 'true')
         with:
