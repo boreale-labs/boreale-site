@@ -16,6 +16,7 @@
     ]},
     {"title": "sites_open", "sites": [
       {"key": "atlas", "name": "Atlas", "url": "https://atlas.boreale.dev/", "utm": "atlas", "repo": "boreale-labs/Atlas", "status": "preview"},
+      {"key": "bivouac", "name": "Bivouac", "url": "https://bivouac.boreale.dev/", "utm": "bivouac", "repo": "boreale-labs/Bivouac", "status": "preview"},
       {"key": "lantern", "name": "Lantern", "url": "https://lantern.boreale.dev/", "utm": "lantern", "repo": "boreale-labs/lantern", "status": "draft"},
       {"key": "sdk", "name": "Lantern SDK", "url": "https://sdk.lantern.boreale.dev/", "utm": "sdk", "repo": "boreale-labs/lantern-sdk", "status": "soon"},
       {"key": "bridge", "name": "Lantern Bridge", "url": "https://bridge.lantern.boreale.dev/", "utm": "bridge", "repo": "boreale-labs/lantern-bridge", "status": "soon"}

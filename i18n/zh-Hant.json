@@ -13,6 +13,7 @@
   "sites_pulka": "在主機上管理你的遊戲庫",
   "sites_aurore": "它們背後的介面函式庫",
   "sites_atlas": "所有平台上所有遊戲的地圖",
+  "sites_bivouac": "跟得上主機更新的自製軟體",
   "sites_lantern": "伺服器與主機之間的協定",
   "sites_sdk": "在你的自製軟體中使用 Lantern，支援八種語言",
   "sites_bridge": "伺服器不用換，主機連上就行",
