@@ -462,13 +462,15 @@ footer = site.footer(language, catalog, root,
   `sky(home=True, canvas=False)`. The veils and stars under a home's hero
   (`.sky-home:not(.no-veils) ~ main`) are left out with `veils=False` (the page not found). Nothing moves with `prefers-reduced-motion`, or while
   the sky is out of view.
-- **`Site.footer(language, catalog, root, columns, about, fine, brand, support, legal, made)`**: the
+- **`Site.footer(language, catalog, root, columns, about, fine, brand, support, legal, made, takedown)`**: the
   project (mark, name, `about` lines, "A Boréale project"), the site's own `columns`
   (`[(heading, [(text, href) or (text, href, {attributes})])]`, texts ready for the page;
   the attributes (lang, hreflang, rel, class) go through the rules for links out), Boréale's sites **read from
   `sites.json`** (the others, in its order, and the legal notice, so a site added or ha
   appears everywhere), the support (`support=False` to leave it out), the fine print. `legal=(text, href)` replaces
-  the legal notice's link (boreale.dev's) with the site's own, by the same rules for links out. Above the fine print,
+  the legal notice's link (boreale.dev's) with the site's own, by the same rules for links out. Every footer links the
+  removal (DMCA) requests under its columns: boreale.dev's `takedown/`, in the language's folder, or the site's own
+  page with `takedown=(text, href)`, written as `legal` is (`catalog["chrome_takedown"]` is the text). Above the fine print,
   how the projects are made (`.footer-made`): "Human-led · AI-assisted", who designs, reviews
   and signs, that AI coding assistants help write, and a link to boreale.dev's `how/`
   (`chrome_ai`, `chrome_made`, `chrome_how`); `made=False` leaves it out.
@@ -483,7 +485,7 @@ footer = site.footer(language, catalog, root,
   `--accent`, `--gutter-l/r`, `--edge-l/r`, `--content`). What stays in a site's
   `site.css`: its hero, its mock visuals, its documentation, cards of its own kind
   (featured, small, with a screen), and any accent of its own.
-- Texts: `chrome_skip`, `chrome_legal`, `chrome_support`, `chrome_part_of` are common
+- Texts: `chrome_skip`, `chrome_legal`, `chrome_takedown`, `chrome_support`, `chrome_part_of` are common
   (`i18n/`, fifteen languages); a catalog that has one stops the build.
 
 `check.pages(..., chrome=True, bare=(), cta=True)` keeps a built page to it: one

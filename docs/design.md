@@ -45,8 +45,8 @@ reference (tables, options, every call of an API) has a page of its own, under `
 **The header**: three to five links, to sections of the page or pages of the site, in the page's order; one call to
 action, the opening's main action in one or two words. Nothing that leaves the site but GitHub.
 
-**The footer**: two or three columns of two to five links. Boréale's other sites, the support and the legal notice are
-already in it: do not repeat them.
+**The footer**: two or three columns of two to five links. Boréale's other sites, the support, the legal notice and
+the removal (DMCA) requests are already in it: do not repeat them (a site with its own removal page passes `takedown=`).
 
 ## What makes each site its own
 

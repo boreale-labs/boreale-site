@@ -92,10 +92,11 @@ def header(site: Site, language: str, catalog: dict, root: str, path: str, links
 
 
 def footer(site: Site, language: str, catalog: dict, root: str, columns=(), about=(), fine: str = None,
-           brand: str = None, support: bool = True, legal: tuple = None, made: bool = True) -> str:
+           brand: str = None, support: bool = True, legal: tuple = None, made: bool = True, takedown: tuple = None) -> str:
     """The page's footer, at night in both themes: the project and the site's
     own columns, then Boréale's other sites with their marks (sites.json's),
-    then how it is made, the legal notice and the fine print. The arguments
+    then how it is made, the legal notice, the removal requests
+    and the fine print. The arguments
     are Site.footer()'s."""
     folder_ = folder(language)
     name = brand if brand is not None else (
@@ -122,7 +123,7 @@ def footer(site: Site, language: str, catalog: dict, root: str, columns=(), abou
         f'      <div class="footer-cols">{"".join(cols)}</div>\n    </div>\n'
         f'    <div class="footer-family"><h2>{catalog["sites_label"]}</h2><ul>{others}</ul></div>\n'
         f'    <div class="footer-end">{site.made(language, catalog) if made else ""}'
-        f'<p class="footer-fine">{f"<span>{fine}</span> " if fine else ""}{notice} {site.count_choice(catalog)}</p></div>\n  </div>\n</footer>')
+        f'<p class="footer-fine">{f"<span>{fine}</span> " if fine else ""}{notice} <span aria-hidden="true">·</span> {site.takedown(language, catalog, takedown)} {site.count_choice(catalog)}</p></div>\n  </div>\n</footer>')
 
 
 # ---- The scene.
