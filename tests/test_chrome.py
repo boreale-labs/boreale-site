@@ -149,10 +149,10 @@ class Footer(unittest.TestCase):
         self.assertIn('<li><a href="docs/">Start</a></li>', out)
         self.assertIn('href="https://github.com/boreale-labs/PlayGuard" referrerpolicy="strict-origin">Repo', out)
         self.assertIn("<p>Free software.</p>", out)
-        self.assertIn('<p class="footer-fine">Fine print. <button class="count-choice"', out)
+        self.assertIn('<p class="footer-fine">Fine print. <a href="https://boreale.dev/takedown/', out)
         self.assertIn('href="https://ko-fi.com/jigsawfr" rel="noreferrer"', out)
         self.assertNotIn("Ko-fi", self.footer(support=False))
-        self.assertIn('<p class="footer-fine"><button class="count-choice"', self.footer())
+        self.assertIn('<p class="footer-fine"><a href="https://boreale.dev/takedown/', self.footer())
 
     def test_entries_take_attributes(self):
         out = self.footer(columns=[("Docs", [
@@ -184,6 +184,14 @@ class Footer(unittest.TestCase):
         # Not given: boreale.dev's, in the language's folder.
         self.assertIn("https://boreale.dev/de/legal/", self.footer("ha", language="de"))
 
+    def test_removal_requests(self):
+        # The common page, in the language's folder; a site's own instead, written as legal is.
+        out = self.footer("playguard", "fr")
+        self.assertRegex(out, r'<a href="https://boreale.dev/fr/takedown/\?utm_source=guard&amp;utm_medium=footer"[^>]*>Demandes de retrait \(DMCA\)</a>')
+        out = self.footer("atlas", takedown=("Removals", "takedown/", {"aria-current": "page"}))
+        self.assertIn('<a href="takedown/" aria-current="page">Removals</a>', out)
+        self.assertNotIn("https://boreale.dev/takedown/", out)
+
     def test_how_it_is_made(self):
         out = self.footer("atlas", "fr")
         self.assertIn('<p class="footer-made">', out)
@@ -206,7 +214,7 @@ class Footer(unittest.TestCase):
 
 class Catalogs(unittest.TestCase):
     def test_new_texts_in_every_language(self):
-        keys = {"chrome_skip", "chrome_legal", "chrome_support", "chrome_part_of", "chrome_ai", "chrome_made", "chrome_how"}
+        keys = {"chrome_skip", "chrome_legal", "chrome_takedown", "chrome_support", "chrome_part_of", "chrome_ai", "chrome_made", "chrome_how"}
         for code, catalog in boreale.common_catalogs().items():
             self.assertTrue(keys <= set(catalog), code)
             self.assertTrue(all(catalog[k].strip() for k in keys), code)

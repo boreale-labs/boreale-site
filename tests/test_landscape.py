@@ -223,6 +223,18 @@ class Pieces(unittest.TestCase):
         self.assertIn("<dt>A</dt>", landscape.rows(((name, "one") for name in "A"), phone="fold"))
 
 
+class Removals(unittest.TestCase):
+    def test_every_footer_leads_to_the_removal_requests(self):
+        for language, folder in (("en-US", ""), ("pt-BR", "pt-br/"), ("zh-Hant", "zh-hant/")):
+            catalog = boreale.common_catalogs()[language]
+            out = landscape.footer(SITE, language, catalog, "")
+            self.assertIn(f"https://boreale.dev/{folder}takedown/", out)
+            self.assertIn(catalog["chrome_takedown"], out)
+        out = landscape.footer(SITE, "en-US", boreale.common_catalogs()["en-US"], "", takedown=("Removals", "takedown/"))
+        self.assertIn('<a href="takedown/">Removals</a>', out)
+        self.assertNotIn("https://boreale.dev/takedown/", out)
+
+
 class Pages(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

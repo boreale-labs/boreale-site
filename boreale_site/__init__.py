@@ -632,6 +632,12 @@ class Site:
         return (f'<p class="footer-made"><span class="footer-ai"><span aria-hidden="true"></span>{catalog["chrome_ai"]}</span> '
                 f'<span>{catalog["chrome_made"].replace("{author}", author)} {how}</span></p>')
 
+    def takedown(self, language: str, catalog: dict, own: tuple = None) -> str:
+        """The footer's link to ask for a removal (DMCA): boreale.dev's page,
+        common to every site, or `own`, (text, href[, {attributes}])."""
+        text, href, *more = own or (catalog["chrome_takedown"], f"https://boreale.dev/{folder(language)}takedown/")
+        return self.anchor(href, text, "footer", attrs=(more or [None])[0])
+
     @staticmethod
     def count_choice(catalog: dict) -> str:
         """The footer's button not to be counted (assets/umami.js shows it, where the tracker is)."""
@@ -639,7 +645,7 @@ class Site:
                 f'data-on="{attribute(catalog["chrome_recount"])}">{catalog["chrome_uncount"]}</button>')
 
     def footer(self, language: str, catalog: dict, root: str, columns=(), about=(), fine: str = None,
-               brand: str = None, support: bool = True, legal: tuple = None, made: bool = True) -> str:
+               brand: str = None, support: bool = True, legal: tuple = None, made: bool = True, takedown: tuple = None) -> str:
         """The page's footer (chrome.css), the same on every site: the project
         (name, `about` lines), the site's own `columns`, Boréale's sites, read
         from sites.json so that a site added appears everywhere, then the
@@ -657,6 +663,9 @@ class Site:
         legal    (text, href): the site's own legal notice instead of boreale.dev's
                  in Boréale's column, written as `columns` entries are (the same
                  rules for links out, UTM tags to our sites included).
+        takedown (text, href): the site's own page for removal (DMCA) requests
+                 instead of boreale.dev's takedown/, written as `legal` is. It
+                 is under the columns, on every site.
         made     False: no line on how the projects are made (the AI
                  disclosure: who designs, reviews and signs, that AI coding
                  assistants help write, a link to boreale.dev's how/)."""
@@ -682,7 +691,8 @@ class Site:
             made = "\n    " + self.made(language, catalog)
         else:
             made = ""
-        fine = f'\n    <p class="footer-fine">{f"{fine} " if fine else ""}{self.count_choice(catalog)}</p>'
+        removal = self.takedown(language, catalog, takedown)
+        fine = f'\n    <p class="footer-fine">{f"{fine} " if fine else ""}{removal} {self.count_choice(catalog)}</p>'
         return self.links_out(
             f'<footer class="footer">\n  <div class="footer-inner">\n    <div class="footer-cols">\n'
             f'        {first}\n        ' + "\n        ".join(cols) + f'\n    </div>{made}{fine}\n  </div>\n</footer>')
