@@ -11,7 +11,8 @@ how to compose a page in the landscape is in [design.md](design.md).
 | `works-with.json` | What works with Boréale's apps, which the apps and sites read: `entries` of `key`, `name`, `kind` (`companion`, `app`, `integration`), `by`, `ours`, `url` (a page, in https, never a file to download), `about` (the fifteen languages), `with` (keys of `sites.json`), `platforms` (`switch`, `switch2`), and optionally `detect`, what shows it is there: `nro` (paths from the SD card's root), `module` (its `bl:link` module), `integration` (the Home Assistant integration's retained message). `schema` 1; a reader treats another schema as no list, leaves unknown fields aside and skips an entry of a `kind` it does not know. `boreale_site.check_works_with()` checks it, in the library's tests. To list a project: its code is public under a free licence and released (or its page is online), its author says it works with the app or Boréale saw it, it carries no keys, signature patches or copied games and downloads none, and it gets around no parental control; `by` names its author. It is removed when the author asks or the project is gone. |
 | `i18n/<language>.json` | The texts every site uses (the menu of Boréale's sites, the language button), in the fifteen languages. A site's catalog does not repeat them: the build stops if it does. |
 | `assets/` | Copied into each built site's `assets/`: the fonts (SIL Open Font License, the flags' CC-BY 4.0), each site's mark (`marks/`), Umami's tracker (`umami.js`), `lang.js`, `boreale.css` (the brand's colours and fonts, the language menu, the menu of Boréale's sites) and `boreale.js` (where the two menus open). A site that has one of them too stops the build. |
-| `boreale_site/` | Python's standard library only: the languages (English as `en-US`, the consoles' and the apps' code), flags and dates, `fill()`, the two menus, the links out and their UTM tags (`Site`, `untagged()` for Markdown served as it is), the projects' latest releases read from GitHub at build time, which also decide "coming soon" (`latest_versions()`), the common assets and catalogs; `boreale_site.check`, the checks every built site passes. |
+| `boreale_site/` | Python's standard library only (but `product.py`, below): the languages (English as `en-US`, the consoles' and the apps' code), flags and dates, `fill()`, the two menus, the links out and their UTM tags (`Site`, `untagged()` for Markdown served as it is), the projects' latest releases read from GitHub at build time, which also decide "coming soon" (`latest_versions()`), the common assets and catalogs; `boreale_site.check`, the checks every built site passes. |
+| `boreale_site/product.py`, `boreale_site/product.js` | The website of a console app (below, "An app's site"); the script is copied into its `assets/` by the build, not into the other sites'. Needs Python-Markdown. |
 | `assets/chrome.css`, `assets/chrome.js` | v4's page chrome, PlayGuard's look: the header, the sky, the container and the sections' rhythm, buttons, the pill, the card, the footer (below). Loaded after `boreale.css`; a site that does not load them is untouched. |
 | `assets/landscape.css`, `boreale_site/landscape.py` | The landscape: the look that replaces the v4 chrome, site after site, with a night and a dawn theme (below). A page that keeps `chrome.css` is untouched. |
 | `tools/sample_site.py`, `tools/sample/` | The reference pages (a home and an inner page in the v4 chrome, `landscape/` and `parts/` in the landscape, in the fifteen languages) built with the helpers. Not copied to a site. |
@@ -177,6 +178,38 @@ many pages chooses fewer:
 | `--browser chromium\|firefox\|webkit` | The browsers the pages are opened in, several times for several (Chromium by default; the workflow's `browsers`, which installs them). axe runs in the first one. |
 
 `PLAYWRIGHT_CHROMIUM=<path>` points at a browser of its own.
+
+## An app's site
+
+PlayGuard's and Pulka's sites are built the same way: a home page, the documentation (`docs/*.md` and its translations)
+in two versions (the latest release's, out of its tag, and main's), the changelog with what is coming, search, a 404,
+a sitemap, the releases' Atom feed and `llms.txt`. `boreale_site/product.py` does all of it (its first lines say what
+it reads in the repository and which environment variables); the app's `tools/build_site.py` subclasses `Product`:
+
+```python
+from boreale_site import product
+
+class Pulka(product.Product):
+    key, name = "pulka", "Pulka"                       # sites.json, resources/i18n/<language>/pulka.json
+    repo_url = "https://github.com/boreale-labs/Pulka"
+    docs = [("getting-started", "guide"), ("config", "reference")]
+    faq = ["what", "own"]                              # faq_<q>_q and faq_<q>_a of site/i18n/
+    simulator_url = "https://pulka.boreale.dev/simulator/"
+
+    def home_page(self, t, lang, to_root, assets): ...  # (body, hero)
+    def nav(self, t, lang, home, path): ...             # (the header's links, the current one's key)
+    def llms_intro(self, t, version): ...               # llms.txt's first lines
+
+sys.exit(Pulka(__doc__).main())
+```
+
+The rest of what an app may change (screenshots, additions to a documentation page, the policy, the footer's bug link)
+is the methods under "What an app may change". The build needs `CHANGELOG.md`, `.release-please-manifest.json`,
+`site/assets/` (its `site.css` and `site.js`, no `product.js`), `branding/icon.svg` and `mark.svg`, and in `images/`
+`apple-touch-icon.png`, `favicon.ico`, `icon-192.png` and `icon-512.png`. A page loads `site.js` then `product.js`:
+`site.js` keeps what is the app's alone, `product.js` has the documentation's search, the larger screenshots, the copy
+buttons, the changelog's "what changed since", and makes `.table` and `[data-scrolls]` reachable by the keyboard while
+they scroll.
 
 ## The screenshots
 
