@@ -220,6 +220,65 @@ def read_sites(path: Path = LIBRARY / "sites.json") -> list:
     return groups
 
 
+# ---- What works with Boréale's apps (works-with.json), which the apps and sites read.
+
+WORKS_WITH_SCHEMA = 1
+WORKS_WITH_KINDS = ("companion", "app", "integration")
+PLATFORMS = ("switch", "switch2")
+
+
+def check_works_with(path: Path = LIBRARY / "works-with.json", sites: list = None) -> list:
+    """What is wrong with works-with.json (docs/reference.md): the file of this
+    schema, unique keys, https links to a page (never to a file to download),
+    a text in every language, `with` naming sites of sites.json. Unknown
+    fields are left aside, as its readers do."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return [f"{path.name}: {error}"]
+    if not isinstance(data, dict) or data.get("schema") != WORKS_WITH_SCHEMA:
+        return [f"{path.name}: schema is not {WORKS_WITH_SCHEMA}"]
+    known = {s["key"] for _, group in (read_sites() if sites is None else sites) for s in group}
+    errors, keys = [], set()
+    entries = data.get("entries")
+    if not isinstance(entries, list) or not entries:
+        return [f"{path.name}: no entries"]
+    for number, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append(f"{path.name}: entry {number} is not an object")
+            continue
+        key = entry.get("key")
+        where = f"{path.name}: {key or f'entry {number}'}"
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", key):
+            errors.append(f"{where}: key is not lower-case words joined by hyphens")
+        elif key in keys:
+            errors.append(f"{where}: key used twice")
+        keys.add(str(key))
+        for field in ("name", "by"):
+            if not str(entry.get(field) or "").strip():
+                errors.append(f"{where}: no {field}")
+        if entry.get("kind") not in WORKS_WITH_KINDS:
+            errors.append(f"{where}: kind is not one of {', '.join(WORKS_WITH_KINDS)}")
+        if not isinstance(entry.get("ours"), bool):
+            errors.append(f"{where}: ours is not true or false")
+        url = str(entry.get("url") or "")
+        if not url.startswith("https://"):
+            errors.append(f"{where}: url is not https")
+        if "/releases/download/" in url or "/archive/" in url or url.lower().endswith((".zip", ".nro", ".nsp", ".ovl")):
+            errors.append(f"{where}: url is a file to download, not a page")
+        about = entry.get("about") if isinstance(entry.get("about"), dict) else {}
+        errors += [f"{where}: no about in {code}" for code in CODES if not str(about.get(code) or "").strip()]
+        for field, allowed in (("with", known), ("platforms", PLATFORMS)):
+            values = entry.get(field)
+            if not isinstance(values, list) or not values or any(v not in allowed for v in values):
+                errors.append(f"{where}: {field} is empty or names something unknown")
+        detect = entry.get("detect", {})
+        for nro in detect.get("nro", []) if isinstance(detect, dict) else []:
+            if nro.startswith("/") or ".." in nro.split("/") or not nro.endswith(".nro"):
+                errors.append(f"{where}: {nro} is not an .nro's path from the SD card's root")
+    return errors
+
+
 class Releases(dict):
     """{site key: version} of the sites that have a published release.
     `unknown`: the keys whose releases could not be read, which say nothing
