@@ -18,6 +18,7 @@ It is written for Boréale's sites, with their names and marks in it; the code c
 ## What it provides
 
 - **Page frame**: header menu, footer, language picker, light and dark themes, styles, fonts.
+- **App sites**: the builder PlayGuard's and Pulka's sites share: documentation in two versions, changelog, search, `llms.txt`.
 - **Scenes**: the inline SVG landscape of each home page, with its seasonal variants.
 - **i18n**: 15 catalogs; the build fails on a missing key.
 - **Privacy**: no cookie, `no-referrer`, a Content-Security-Policy, nothing loaded from a third party but the Umami audience beacon.
