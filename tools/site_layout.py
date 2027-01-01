@@ -40,6 +40,7 @@ Usage:
         [--skip-page <glob>]... [--extra <path>]... [--extra-if <dir>]
         [--wait load|networkidle] [--wide <glob>]... [--axe-english]
         [--jobs <n>] [--browser chromium|firefox|webkit]...
+        [--shard <i>/<n>] [--report <file.json>]
 
 --skip: a folder of the site not walked for pages (assets/ always is);
 --skip-page: a page left out, its path (fr/docs/dev/) matching the glob;
@@ -55,7 +56,11 @@ page, rather than every page;
 --jobs: pages open at once (SITE_LAYOUT_JOBS, 6 by default);
 --browser: the browsers the pages are opened in (Chromium by default), axe in
 the first one only. Playwright's Firefox has no phone mode: there, a phone is
-its screen's size and its touch.
+its screen's size and its touch;
+--shard: one part of n of the check, for n machines at once: a share of the
+pages of about the same work, the home page's scene in the first part; the n parts together are the whole
+check, each page on the same screens as in one run;
+--report: also what was checked and found, as JSON, for tools/layout_summary.py.
 Needs Playwright for Python with those browsers, PLAYWRIGHT_CHROMIUM=<path>
 for a Chromium of its own.
 """
@@ -64,10 +69,12 @@ import asyncio
 import fnmatch
 import functools
 import http.server
+import json
 import os
 import re
 import sys
 import threading
+import time
 from pathlib import Path
 
 from playwright.async_api import Error as PlaywrightError
@@ -87,6 +94,18 @@ ARGS.add_argument("--wide", action="append", default=[])
 ARGS.add_argument("--axe-english", action="store_true")
 ARGS.add_argument("--jobs", type=int, default=int(os.environ.get("SITE_LAYOUT_JOBS") or 6))
 ARGS.add_argument("--browser", action="append", choices=["chromium", "firefox", "webkit"], default=[])
+
+
+def part(text):
+    """`--shard 2/4`: (2, 4)."""
+    i, _, n = text.partition("/")
+    if not (i.isdigit() and n.isdigit() and 1 <= int(i) <= int(n)):
+        raise argparse.ArgumentTypeError(f"{text}: <i>/<n> with 1 <= i <= n")
+    return int(i), int(n)
+
+
+ARGS.add_argument("--shard", type=part, default=(1, 1))
+ARGS.add_argument("--report")
 OPTIONS = ARGS.parse_args()
 SITE = OPTIONS.site
 AXE = os.environ.get("SITE_AXE")
@@ -231,6 +250,22 @@ async def new_context(browser, screen, theme, **options):
     await context.route(MEDIA, lambda route: route.abort())
     await context.route(ELSEWHERE, lambda route: route.abort() if route.request.resource_type in ("image", "media") else route.fallback())
     return context
+
+
+def shares(found, wide, count):
+    """The site's pages in `count` parts of about the same work, the same in every part's own run: the longest pages first,
+    each to the part with the least so far. A page's work is its size, on as many screens as open it."""
+    def work(path):
+        file = Path(SITE, path.partition("#")[0].partition("?")[0])
+        file = file / "index.html" if file.is_dir() else file
+        return ((file.stat().st_size if file.is_file() else 0) + 20_000) * (len(SCREENS) if path in wide else 1)
+
+    parts, loads = [set() for _ in range(count)], [0] * count
+    for path in sorted(found, key=lambda p: (-work(p), p)):
+        lightest = loads.index(min(loads))
+        parts[lightest].add(path)
+        loads[lightest] += work(path)
+    return parts
 
 
 def pages():
@@ -417,13 +452,22 @@ async def moving(browser, base, failures):
 
 
 async def main():
-    every = pages()
-    wide = [p for p in every if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
-        if OPTIONS.wide else every
-    axe = [p for p in every if english(p)] if OPTIONS.axe_english else every
-    both = {p for p in every if landscape(p)}
+    started = time.monotonic()
+    index, count = OPTIONS.shard
+    found = pages()
+    wide = [p for p in found if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
+        if OPTIONS.wide else found
+    # This part's pages. Every list is made on the whole site, menus included, and each part takes its own pages of them: the
+    # parts together check what one run does.
+    mine = shares(found, set(wide), count)[index - 1]
+
+    def ours(paths):
+        return [p for p in paths if p in mine]
+
+    axe = [p for p in found if english(p)] if OPTIONS.axe_english else found
+    both = {p for p in found if landscape(p)}
     # The light theme, Playwright's own, for every page; the dark one for those that have it.
-    themes = [("light", every)] + ([("dark", both)] if both else [])
+    themes = [("light", found)] + ([("dark", both)] if both else [])
     names = list(dict.fromkeys(OPTIONS.browser)) or ["chromium"]
     home = Path(SITE, "index.html")
     base = serve()
@@ -432,27 +476,35 @@ async def main():
         for name in names:
             path = os.environ.get("PLAYWRIGHT_CHROMIUM") if name == "chromium" else None
             browser = await p[name].launch(executable_path=path or None)
-            if home.is_file() and SCENE.search(home.read_text(encoding="utf-8")):
+            if index == 1 and home.is_file() and SCENE.search(home.read_text(encoding="utf-8")):
                 await moving(browser, base, failures)
             for theme, has in themes:
                 for screen in SCREENS:
-                    paths = [p for p in (every if screen is SCREENS[0] else wide) if p in has]
-                    await check(browser, base, screen, theme, paths, with_menus(both.intersection(paths)), failures)
+                    whole = [p for p in (found if screen is SCREENS[0] else wide) if p in has]
+                    if ours(whole):
+                        await check(browser, base, screen, theme, ours(whole), with_menus(both.intersection(whole)), failures)
                 if AXE and name == names[0]:
-                    paths = [p for p in axe if p in has]
-                    await accessible(browser, base, theme, paths, with_menus(both.intersection(paths)), failures)
+                    whole = [p for p in axe if p in has]
+                    if ours(whole):
+                        await accessible(browser, base, theme, ours(whole), with_menus(both.intersection(whole)), failures)
             if name == "chromium":
-                paths = [p for p in wide if p in both]
-                for screen in (SCREENS[0], SCREENS[-1]) if paths else ():
-                    await large(browser, base, screen, paths, with_menus(paths), failures)
+                whole = [p for p in wide if p in both]
+                for screen in (SCREENS[0], SCREENS[-1]) if ours(whole) else ():
+                    await large(browser, base, screen, ours(whole), with_menus(whole), failures)
             await browser.close()
     for f in failures:
         print(f"::error::{f}" if os.environ.get("GITHUB_ACTIONS") else f)
-    others = f"{len(every)} pages on {len(SCREENS)} screens" if wide is every else \
-        f"{len(every)} pages on an iPhone, {len(wide)} on each of {len(SCREENS) - 1} other screens"
-    print(f"site layout: {others}" + (f", {len(axe)} with axe" if AXE else "")
-          + (f", {len(both)} in both themes" if both else "")
+    pages_of, wide_of, axe_of, both_of = (len(ours(list(paths))) for paths in (found, wide, axe, both))
+    others = f"{pages_of} pages on {len(SCREENS)} screens" if wide is found else \
+        f"{pages_of} pages on an iPhone, {wide_of} on each of {len(SCREENS) - 1} other screens"
+    print(f"site layout{f' {index}/{count}' if count > 1 else ''}: {others}" + (f", {axe_of} with axe" if AXE else "")
+          + (f", {both_of} in both themes" if both_of else "")
           + (f", in {', '.join(names)}" if names != ["chromium"] else "") + f", {len(failures)} problem(s)")
+    if OPTIONS.report:
+        with open(OPTIONS.report, "w", encoding="utf-8") as report:
+            json.dump({"schema": 1, "shard": index, "shards": count, "pages": pages_of, "screens": len(SCREENS),
+                       "browsers": names, "axe": axe_of if AXE else 0, "both_themes": both_of,
+                       "seconds": round(time.monotonic() - started), "problems": failures}, report)
     return 1 if failures else 0
 
 
