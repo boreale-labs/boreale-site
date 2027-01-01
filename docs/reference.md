@@ -113,6 +113,9 @@ and what it names that the browser fetches at once from the site (scripts,
 stylesheets, images not set to `loading="lazy"`). A page over it is reported with
 its weight; none by default.
 
+For a site of tens of thousands of pages, `jobs=os.cpu_count()` shares them between as many processes: the same
+errors, in the same order. One by default.
+
 ### The links out
 
 `tools/check_links.py <built-dir>` follows the links to other sites of a built site (each address once, HEAD then GET,

@@ -336,6 +336,14 @@ class Site(unittest.TestCase):
                 (out / path).write_text(page.replace('src="assets/', f'src="{root}assets/'), encoding="utf-8")
             return check.pages(out, site or boreale.Site("atlas"), **options)[0]
 
+    def test_pages_shared_between_processes(self):
+        files = {"index.html": '<a href="docs/#setup">s</a><a href="docs/#nothing">n</a>'}
+        files.update({f"p{at:02d}/index.html": f'<a href="../nowhere-{at}/">x</a>' for at in range(30)})
+        files["docs/index.html"] = '<h2 id="setup">s</h2>'
+        alone = self.errors(files)
+        self.assertEqual(len(alone), 31)
+        self.assertEqual(self.errors(files, jobs=3), alone)
+
     def test_anchor_in_another_page(self):
         files = {"index.html": '<a href="docs/#setup">s</a><a href="docs/#nothing">n</a>',
                  "docs/index.html": '<h2 id="setup">Setup</h2><a href="../#main">home</a>'}
