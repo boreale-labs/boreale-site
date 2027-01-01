@@ -45,7 +45,6 @@ jobs:
       pages_artifact: true
       artifact_name: sample-site
       artifact_retention_days: 1
-      shards: 3   # the parts, the summary job, and the output of the first
 
   # The check alone, on the artifact the first job kept.
   layout-only:
@@ -61,6 +60,23 @@ jobs:
       download_path: build
       axe_english: true
       wide: '[""]'
+
+  # The same check on three machines: the parts and their summary job. Apart
+  # from the jobs a ruleset requires, whose names change with `shards`.
+  sharded:
+    needs: sample
+    permissions:
+      contents: read
+      pages: read
+    uses: ./.github/workflows/site.yml
+    with:
+      library: .
+      submodules: false
+      download_artifact: sample-site
+      download_path: build
+      axe_english: true
+      wide: '["", "inner/", "landscape/", "parts/"]'
+      shards: 3
 
   # The artifact is there, and the output names it.
   output:
