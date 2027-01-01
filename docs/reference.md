@@ -779,11 +779,11 @@ the same pages on the same screens between them as one job would. The caller's
 `library/boreale-site` submodule must be at a commit that has `--shard`: move
 it with the `uses:` ref.
 
-The jobs are then named `<job> / site (1/4)`…, and a `<job> / summary` job
-writes one summary for them all. A ruleset that requires `<job> / site` needs
-those names, or `shards` left at 1. `pages_artifact`, `artifact_name` and
-`gate` are the first part's; a part that fails fails the call, so a deploy job
-that `needs` it does not run.
+The parts are then named `<job> / site (1/4)`…, and a last job, `<job> / site`,
+writes one summary for them all. It is green only when every part is, so a
+ruleset that requires `<job> / site` needs no change. `pages_artifact`,
+`artifact_name` and `gate` are the first part's; a part that fails fails the
+call, so a deploy job that `needs` it does not run.
 
 ### A site that builds elsewhere
 

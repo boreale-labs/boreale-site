@@ -194,7 +194,8 @@ env:
 
 jobs:
   site:
-    # `site` with one machine, as before (rulesets name it `<job> / site`).
+    # `site` with one machine; with several, that name goes to the job that
+    # gathers them (rulesets require `<job> / site`).
     name: ${{ strategy.job-total > 1 && format('site ({0}/{1})', matrix.shard, strategy.job-total) || 'site' }}
     strategy:
       # Every part says what it found, whatever the others do.
@@ -468,11 +469,12 @@ jobs:
           include-hidden-files: ${{ inputs.include_hidden }}
           retention-days: ${{ inputs.artifact_retention_days }}
 
-  # With several machines: one summary of what they all found. The parts
-  # fail the run themselves; this one only says it.
+  # With several machines: one summary of what they all found, and the check a
+  # ruleset requires (`<job> / site`), green only when every part is.
   summary:
+    name: ${{ inputs.layout && inputs.shards > 1 && 'site' || 'summary' }}
     needs: site
-    if: ${{ !cancelled() && inputs.layout && inputs.shards > 1 }}
+    if: ${{ always() && inputs.layout && inputs.shards > 1 }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -502,3 +504,8 @@ jobs:
         run: |
           shopt -s nullglob
           python3 -I "$LIBRARY/tools/layout_summary.py" "$RUNNER_TEMP"/reports/*/layout-report.json --shards "$SHARDS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Every part passed
+        if: always()
+        env:
+          PARTS: ${{ needs.site.result }}
+        run: test "$PARTS" = success || { echo "::error::The layout check did not pass on every machine ($PARTS)"; exit 1; }
