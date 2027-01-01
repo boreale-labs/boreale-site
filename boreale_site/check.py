@@ -33,9 +33,12 @@ tools/check_site.py:
   canvas#sky outside a home's sky. A site can no longer drift from the rest.
 """
 import fnmatch
+import functools
 import json
+import math
 import os
 import re
+from concurrent.futures import ProcessPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
@@ -339,7 +342,8 @@ def llms(out: Path, site: Site, name: str = "llms.txt") -> list:
 
 
 def pages(out: Path, site: Site, skip: tuple = ("assets",), apart: tuple = (), tracker: bool = True,
-          base: str = None, chrome: bool = False, bare: tuple = (), cta: bool = True, budget: int = None) -> tuple:
+          base: str = None, chrome: bool = False, bare: tuple = (), cta: bool = True, budget: int = None,
+          jobs: int = 1) -> tuple:
     """Every page of the built site `out` checked: (errors, how many pages).
     `skip`: folders not walked (assets, a site's data), wherever they are.
     `apart`: folders of the site's root built apart (simulator, demo): not
@@ -352,8 +356,8 @@ def pages(out: Path, site: Site, skip: tuple = ("assets",), apart: tuple = (), t
     page's path: a page without them); `cta`: False for a site whose header
     has no call to action. `budget`: the most bytes a page may load at once (its
     HTML and what it names that the browser fetches at once from the site:
-    scripts, stylesheets, images not set to load=lazy), None for no limit."""
-    errors = []
+    scripts, stylesheets, images not set to load=lazy), None for no limit. `jobs`: the processes the pages are shared
+    between, for a site of tens of thousands of them; the errors are the same, in the same order."""
     apart = [Path(a).parts for a in apart]
 
     def built_apart(parts) -> bool:
@@ -362,7 +366,27 @@ def pages(out: Path, site: Site, skip: tuple = ("assets",), apart: tuple = (), t
     found = [p for p in sorted(out.rglob("*.html"))
              if not set(p.relative_to(out).parts[:-1]) & set(skip) and not built_apart(p.relative_to(out).parts)]
     if not found:
-        errors.append(f"no page in {out}")
+        return [f"no page in {out}"], 0
+    check = functools.partial(_check, out=out, site=site, apart=apart, tracker=tracker, base=base, chrome=chrome,
+                              bare=bare, cta=cta, budget=budget)
+    if jobs <= 1 or len(found) < 2:
+        return check(found), len(found)
+    # Several shares for each process, so that none waits long for the last; neighbours stay together, and so
+    # do the pages they read for their anchors.
+    size = math.ceil(len(found) / (jobs * 8))
+    with ProcessPoolExecutor(jobs) as processes:
+        shares = processes.map(check, [found[at:at + size] for at in range(0, len(found), size)])
+        return [error for errors in shares for error in errors], len(found)
+
+
+def _check(found: list, out: Path, site: Site, apart: list, tracker: bool, base: str, chrome: bool, bare: tuple,
+           cta: bool, budget: int) -> list:
+    """What is wrong with the pages `found` of the site `out` (pages())."""
+    errors = []
+
+    def built_apart(parts) -> bool:
+        return any(tuple(parts[:len(a)]) == a for a in apart)
+
     read = {}
 
     def parse(path: Path) -> Page:
@@ -455,4 +479,4 @@ def pages(out: Path, site: Site, skip: tuple = ("assets",), apart: tuple = (), t
                     errors.append(f"{name}: #{fragment} is not on the page")
             elif fragment not in parse(target).ids:
                 errors.append(f"{name}: {link}: #{fragment} is not on {target.relative_to(root).as_posix()}")
-    return errors, len(found)
+    return errors
