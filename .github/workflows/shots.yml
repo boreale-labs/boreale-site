@@ -69,7 +69,7 @@ permissions:
 env:
   # The same Playwright as the layout check (site.yml).
   PLAYWRIGHT_VERSION: 1.65.2
-  PILLOW_VERSION: 12.0.0
+  PILLOW_VERSION: 13.0.0
 
 jobs:
   shots:

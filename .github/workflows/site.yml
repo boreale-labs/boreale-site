@@ -189,8 +189,8 @@ env:
   PLAYWRIGHT_VERSION: 1.65.2
   # axe-core, for the accessibility check: its npm package, checked against
   # the hash it had when pinned.
-  AXE_VERSION: 4.13.0
-  AXE_SHA256: 096912f6e77b4b695fc9304b7be65091db42d98de054da674ae222a11cb33f70
+  AXE_VERSION: 4.14.1
+  AXE_SHA256: e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745
 
 jobs:
   site:
