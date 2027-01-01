@@ -57,8 +57,8 @@ page, rather than every page;
 --browser: the browsers the pages are opened in (Chromium by default), axe in
 the first one only. Playwright's Firefox has no phone mode: there, a phone is
 its screen's size and its touch;
---shard: one part of n of the check, for n machines at once: every n-th page,
-the home page's scene in the first part; the n parts together are the whole
+--shard: one part of n of the check, for n machines at once: a share of the
+pages of about the same work, the home page's scene in the first part; the n parts together are the whole
 check, each page on the same screens as in one run;
 --report: also what was checked and found, as JSON, for tools/layout_summary.py.
 Needs Playwright for Python with those browsers, PLAYWRIGHT_CHROMIUM=<path>
@@ -252,6 +252,22 @@ async def new_context(browser, screen, theme, **options):
     return context
 
 
+def shares(found, wide, count):
+    """The site's pages in `count` parts of about the same work, the same in every part's own run: the longest pages first,
+    each to the part with the least so far. A page's work is its size, on as many screens as open it."""
+    def work(path):
+        file = Path(SITE, path.partition("#")[0].partition("?")[0])
+        file = file / "index.html" if file.is_dir() else file
+        return ((file.stat().st_size if file.is_file() else 0) + 20_000) * (len(SCREENS) if path in wide else 1)
+
+    parts, loads = [set() for _ in range(count)], [0] * count
+    for path in sorted(found, key=lambda p: (-work(p), p)):
+        lightest = loads.index(min(loads))
+        parts[lightest].add(path)
+        loads[lightest] += work(path)
+    return parts
+
+
 def pages():
     """Every page found (but those that send their visitor on and those
     left out), and the --extra ones."""
@@ -439,15 +455,15 @@ async def main():
     started = time.monotonic()
     index, count = OPTIONS.shard
     found = pages()
-    # This part's pages: every count-th of the site, so that each part has pages of every kind and language. The lists are made
-    # on the whole site, menus included, and each part takes its own pages of them: the parts together check what one run does.
-    mine = set(found[index - 1::count])
+    wide = [p for p in found if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
+        if OPTIONS.wide else found
+    # This part's pages. Every list is made on the whole site, menus included, and each part takes its own pages of them: the
+    # parts together check what one run does.
+    mine = shares(found, set(wide), count)[index - 1]
 
     def ours(paths):
         return [p for p in paths if p in mine]
 
-    wide = [p for p in found if any(fnmatch.fnmatchcase(in_language(p), g) for g in OPTIONS.wide)] \
-        if OPTIONS.wide else found
     axe = [p for p in found if english(p)] if OPTIONS.axe_english else found
     both = {p for p in found if landscape(p)}
     # The light theme, Playwright's own, for every page; the dark one for those that have it.

@@ -151,7 +151,7 @@ on:
         type: number
         default: 10
       shards:
-        description: "Machines the layout check is split between, 1 to 4: each builds or downloads the site and opens every n-th page. The caller's library/boreale-site must know `--shard` (docs/reference.md)."
+        description: "Machines the layout check is split between, 1 to 4: each builds or downloads the site and opens its share of the pages. The caller's library/boreale-site must know `--shard` (docs/reference.md)."
         type: number
         default: 1
       # --- after the checks

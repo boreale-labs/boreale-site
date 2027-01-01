@@ -774,7 +774,7 @@ screenshots with it installs it in its own job.
 ### A long layout check: several machines
 
 The check is the longest part of most sites' runs. `shards: 4` splits it: four
-jobs, each building (or downloading) the site and opening every fourth page,
+jobs, each building (or downloading) the site and opening a quarter of the pages,
 the same pages on the same screens between them as one job would. The caller's
 `library/boreale-site` submodule must be at a commit that has `--shard`: move
 it with the `uses:` ref.
