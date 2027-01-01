@@ -150,6 +150,10 @@ on:
         description: "The layout check's timeout, apart from installing its browser."
         type: number
         default: 10
+      shards:
+        description: "Machines the layout check is split between, 1 to 4: each builds or downloads the site and opens every n-th page. The caller's library/boreale-site must know `--shard` (docs/reference.md)."
+        type: number
+        default: 1
       # --- after the checks
       gate:
         description: "A script that decides whether the Pages artifact is kept: it writes `publish=true` to $GITHUB_OUTPUT to keep it. Empty keeps it. Run only when `pages_artifact` is true."
@@ -190,6 +194,13 @@ env:
 
 jobs:
   site:
+    # `site` with one machine, as before (rulesets name it `<job> / site`).
+    name: ${{ strategy.job-total > 1 && format('site ({0}/{1})', matrix.shard, strategy.job-total) || 'site' }}
+    strategy:
+      # Every part says what it found, whatever the others do.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.layout && (inputs.shards >= 4 && '[1,2,3,4]' || inputs.shards == 3 && '[1,2,3]' || inputs.shards == 2 && '[1,2]') || '[1]') }}
     runs-on: ${{ inputs.runs_on }}
     timeout-minutes: ${{ inputs.timeout_minutes }}
     # The caller must grant at least these: a called workflow cannot raise
@@ -369,6 +380,7 @@ jobs:
           AXE_ENGLISH: ${{ inputs.axe_english }}
           JOBS: ${{ inputs.jobs }}
           BROWSERS: ${{ inputs.browsers }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           export SITE_AXE="$RUNNER_TEMP/axe.min.js"
           export VENV="$HOME/.cache/playwright-venv"
@@ -396,14 +408,46 @@ jobs:
           if strings("BROWSERS") not in ([], ["chromium"]):
               for browser in strings("BROWSERS"):
                   args += ["--browser", browser]
+          # Both only when the caller's library knows them.
+          if not os.environ["SHARD"].endswith("/1"):
+              args += ["--shard", os.environ["SHARD"]]
+          if os.path.isfile(os.environ["LIBRARY"] + "/tools/layout_summary.py"):
+              args += ["--report", os.environ["RUNNER_TEMP"] + "/layout-report.json"]
           python = os.environ["VENV"] + "/bin/python"
           os.execv(python, [python, "-u", os.environ["LIBRARY"] + "/tools/site_layout.py", os.environ["DIRECTORY"], *args])
           PY
+      # The verdict and what failed, first on the run's page: here with one
+      # machine, in the `summary` job when there are several.
+      - name: Summary
+        if: always() && inputs.layout && strategy.job-total == 1
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: |
+          if [ -f "$RUNNER_TEMP/layout-report.json" ]; then
+            python3 -I "$LIBRARY/tools/layout_summary.py" "$RUNNER_TEMP/layout-report.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # This call's name for its reports, the same in every part and in the
+      # summary: a run may call this workflow more than once.
+      - name: The report's name
+        id: report
+        if: always() && strategy.job-total > 1
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          SHARD: ${{ matrix.shard }}
+        run: echo "name=layout-report-$(printf '%s' "$INPUTS" | sha256sum | cut -c1-12)-$SHARD" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && strategy.job-total > 1
+        with:
+          name: ${{ steps.report.outputs.name }}
+          path: ${{ runner.temp }}/layout-report.json
+          if-no-files-found: ignore
+          retention-days: 1
+          overwrite: true   # a re-run of the failed part
       # Whether to keep it: main's site is published unless a scheduled build
       # made exactly the one served (a script of the caller's).
       - name: Anything new to publish
         id: gate
-        if: inputs.pages_artifact && inputs.gate != ''
+        if: matrix.shard == 1 && inputs.pages_artifact && inputs.gate != ''
         env:
           SCRIPT: ${{ inputs.gate }}
           GITHUB_TOKEN: ${{ inputs.github_token && github.token || '' }}
@@ -412,14 +456,49 @@ jobs:
           bash -e "$RUNNER_TEMP/gate.sh"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         id: pages
-        if: inputs.pages_artifact && (inputs.gate == '' || steps.gate.outputs.publish == 'true')
+        if: matrix.shard == 1 && inputs.pages_artifact && (inputs.gate == '' || steps.gate.outputs.publish == 'true')
         with:
           path: ${{ inputs.directory }}
           include-hidden-files: ${{ inputs.include_hidden }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.artifact_name != ''
+        if: matrix.shard == 1 && inputs.artifact_name != ''
         with:
           name: ${{ inputs.artifact_name }}
           path: ${{ inputs.directory }}
           include-hidden-files: ${{ inputs.include_hidden }}
           retention-days: ${{ inputs.artifact_retention_days }}
+
+  # With several machines: one summary of what they all found. The parts
+  # fail the run themselves; this one only says it.
+  summary:
+    needs: site
+    if: ${{ !cancelled() && inputs.layout && inputs.shards > 1 }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: The library
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: test "$LIBRARY" = . || git submodule update --init --depth 1 -- "$LIBRARY"
+      - name: The reports' name
+        id: report
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+        run: echo "pattern=layout-report-$(printf '%s' "$INPUTS" | sha256sum | cut -c1-12)-*" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ steps.report.outputs.pattern }}
+          path: ${{ runner.temp }}/reports
+      - name: Summary
+        env:
+          LIBRARY: ${{ inputs.library }}
+          SHARDS: ${{ inputs.shards >= 4 && 4 || inputs.shards }}
+        run: |
+          shopt -s nullglob
+          python3 -I "$LIBRARY/tools/layout_summary.py" "$RUNNER_TEMP"/reports/*/layout-report.json --shards "$SHARDS" >> "$GITHUB_STEP_SUMMARY"

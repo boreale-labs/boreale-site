@@ -756,6 +756,7 @@ All optional. A list is a JSON array of strings in a string:
 | `skip`, `skip_page`, `extra`, `wide` | `[]` | `--skip`, `--skip-page`, `--extra`, `--wide` (above). |
 | `extra_if`, `wait`, `axe_english`, `jobs` | `""`, `load`, `false`, `0` | `--extra-if`, `--wait`, `--axe-english`, `--jobs` (0: the check's own). |
 | `layout_timeout_minutes` | `10` | The check's timeout, apart from installing its browser (20). |
+| `shards` | `1` | Machines the layout check is split between (1 to 4), below. |
 | `pages_artifact` | `false` | Keep `directory` as the Pages artifact. |
 | `gate` | `""` | A script that writes `publish=true` to `$GITHUB_OUTPUT` to keep the Pages artifact (a scheduled build whose site is the one served says nothing). Run only when `pages_artifact` is true. |
 | `include_hidden` | `true` | `.nojekyll` and `.well-known/` in the artifacts. |
@@ -769,6 +770,20 @@ Python is the runner's `python3` (3.14 on `ubuntu-26.04`): the sites' tools
 use the standard library and the Markdown and YAML modules `apt` installs,
 which a `setup-python` would hide. Node is not needed here; a site that takes
 screenshots with it installs it in its own job.
+
+### A long layout check: several machines
+
+The check is the longest part of most sites' runs. `shards: 4` splits it: four
+jobs, each building (or downloading) the site and opening every fourth page,
+the same pages on the same screens between them as one job would. The caller's
+`library/boreale-site` submodule must be at a commit that has `--shard`: move
+it with the `uses:` ref.
+
+The jobs are then named `<job> / site (1/4)`…, and a `<job> / summary` job
+writes one summary for them all. A ruleset that requires `<job> / site` needs
+those names, or `shards` left at 1. `pages_artifact`, `artifact_name` and
+`gate` are the first part's; a part that fails fails the call, so a deploy job
+that `needs` it does not run.
 
 ### A site that builds elsewhere
 

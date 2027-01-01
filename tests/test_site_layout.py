@@ -70,6 +70,23 @@ class Themes(unittest.TestCase):
         self.assertIn("the menu #menu is out of the screen: right by", result.stdout)
         self.assertIn("the menu #menu has targets under 24px: One", result.stdout)
 
+    def test_the_shards_together_are_one_run(self):
+        # Four pages, each too wide for the screen: three parts say, between them, exactly what one run says.
+        with tempfile.TemporaryDirectory() as out:
+            for name in ("index", "a", "b", "c"):
+                Path(out, f"{name}.html").write_text(PAGE.format(look="chrome", css="h1 { width: 3000px }", body=""), encoding="utf-8")
+            env = {k: v for k, v in os.environ.items() if k not in ("SITE_AXE", "GITHUB_ACTIONS")}
+
+            def run(*options):
+                result = subprocess.run([sys.executable, str(TOOL), out, *options], capture_output=True, text=True, env=env, timeout=120)
+                if "BrowserType.launch" in result.stderr:
+                    self.skipTest("no browser")
+                return sorted(line for line in result.stdout.splitlines() if not line.startswith("site layout"))
+
+            whole = run()
+            self.assertEqual(len(whole), 20)
+            self.assertEqual(sorted(sum((run("--shard", f"{i}/3") for i in (1, 2, 3)), [])), whole)
+
 
 if __name__ == "__main__":
     unittest.main()
