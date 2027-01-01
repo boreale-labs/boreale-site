@@ -5,7 +5,7 @@
       {"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/", "utm": "boreale"}
     ]},
     {"title": "sites_homebrew", "sites": [
-      {"key": "playguard", "name": "PlayGuard", "url": "https://guard.boreale.dev/", "utm": "guard", "repo": "boreale-labs/PlayGuard"},
+      {"key": "playguard", "name": "PlayGuard", "url": "https://guard.boreale.dev/", "utm": "guard", "repo": "boreale-labs/PlayGuard", "connect": ["https://raw.githubusercontent.com"]},
       {"key": "pulka", "name": "Pulka", "url": "https://pulka.boreale.dev/", "utm": "pulka", "repo": "boreale-labs/Pulka", "status": "soon"}
     ]},
     {"title": "sites_integrations", "sites": [
@@ -15,8 +15,8 @@
       {"key": "aurore", "name": "Aurore", "url": "https://aurore.boreale.dev/", "utm": "aurore", "repo": "boreale-labs/Aurore"}
     ]},
     {"title": "sites_open", "sites": [
-      {"key": "atlas", "name": "Atlas", "url": "https://atlas.boreale.dev/", "utm": "atlas", "repo": "boreale-labs/Atlas", "status": "preview"},
-      {"key": "bivouac", "name": "Bivouac", "url": "https://bivouac.boreale.dev/", "utm": "bivouac", "repo": "boreale-labs/Bivouac", "status": "preview"},
+      {"key": "atlas", "name": "Atlas", "url": "https://atlas.boreale.dev/", "utm": "atlas", "repo": "boreale-labs/Atlas", "status": "preview", "collected": ["g/"]},
+      {"key": "bivouac", "name": "Bivouac", "url": "https://bivouac.boreale.dev/", "utm": "bivouac", "repo": "boreale-labs/Bivouac", "status": "preview", "connect": ["https://api.github.com", "https://raw.githubusercontent.com"], "collected": ["news/"]},
       {"key": "lantern", "name": "Lantern", "url": "https://lantern.boreale.dev/", "utm": "lantern", "repo": "boreale-labs/lantern", "status": "draft"},
       {"key": "sdk", "name": "Lantern SDK", "url": "https://sdk.lantern.boreale.dev/", "utm": "sdk", "repo": "boreale-labs/lantern-sdk", "status": "soon"},
       {"key": "bridge", "name": "Lantern Bridge", "url": "https://bridge.lantern.boreale.dev/", "utm": "bridge", "repo": "boreale-labs/lantern-bridge", "status": "soon"}

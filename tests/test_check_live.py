@@ -31,6 +31,11 @@ class PageTest(unittest.TestCase):
         html = GOOD.replace(GATEWAY, "https://tracker.example")
         self.assertIn("connect-src", live.page_problems(parsed(html))[0])
 
+    def test_a_host_the_site_declares_is_allowed(self):
+        html = GOOD.replace(GATEWAY, f"{GATEWAY} https://api.example.org")
+        self.assertIn("connect-src", live.page_problems(parsed(html))[0])
+        self.assertEqual(live.page_problems(parsed(html), ("https://api.example.org",)), [])
+
     def test_a_redirect_is_left_alone(self):
         self.assertEqual(live.page_problems(parsed('<meta http-equiv="refresh" content="0; url=/en/">')), [])
 

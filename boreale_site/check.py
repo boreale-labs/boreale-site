@@ -76,14 +76,15 @@ def link_problem(attrs: dict, site: Site) -> str:
     return ""
 
 
-def policy_problem(content: str) -> str:
+def policy_problem(content: str, also: tuple = ()) -> str:
     """What is wrong with a page's Content-Security-Policy's connect-src: it
-    may reach the site itself and Umami's gateway, nothing else."""
+    may reach the site itself and Umami's gateway, and the hosts a site says it
+    reads (`also`), nothing else."""
     for part in content.split(";"):
         words = part.split()
         if words and words[0] == "connect-src":
             sources = set(words[1:])
-            if UMAMI_GATEWAY not in sources or sources - {"'self'", UMAMI_GATEWAY}:
+            if UMAMI_GATEWAY not in sources or sources - {"'self'", UMAMI_GATEWAY, *also}:
                 return f"its policy's connect-src is {' '.join(words[1:])}, not 'self' and Umami's alone"
             return ""
     return "its policy has no connect-src for Umami"

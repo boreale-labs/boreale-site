@@ -9,9 +9,11 @@ Reads the addresses from sites.json (a site added there is watched without a cha
   (14 by default), so that a renewal that stopped is reported before the site breaks;
 - the pages: the home page and the pages of the same site it links to (at most 80, the simulators, built apart, left out) answer 200, each carries the
   Content-Security-Policy whose connect-src is 'self' and Umami's gateway alone (boreale_site.check.policy_problem) and
-  `<meta name="referrer" content="no-referrer">`; a page that only redirects is not asked for either;
+  `<meta name="referrer" content="no-referrer">`; a page that only redirects is not asked for either. A site that
+  reads more than Umami says which hosts in `connect` (sites.json);
 - the links out: every link to another site on those pages, as tools/check_links.py follows them (once each across all
-  the sites, 404 and 410, an error that stays, an address that does not resolve, a certificate that does not hold).
+  the sites, 404 and 410, an error that stays, an address that does not resolve, a certificate that does not hold). A link held only by pages
+  under a site's `collected` paths (data gathered from elsewhere) is listed as gone upstream and fails nothing.
 
 It reaches the network, so it is not a build check: workflows/watch.yml runs it every day, and a failed run is the
 report. The exit code is 1 when anything is wrong. Standard library only.
@@ -71,15 +73,15 @@ class Page(HTMLParser):
             self.links.append(urldefrag(a["href"])[0])
 
 
-def page_problems(page: Page) -> list[str]:
+def page_problems(page: Page, also: tuple = ()) -> list[str]:
     """What is wrong with a page of a site, from what it says of itself."""
     if page.redirect:
         return []
     problems = []
     if page.policy is None:
         problems.append("no Content-Security-Policy")
-    elif policy_problem(page.policy):
-        problems.append(policy_problem(page.policy))
+    elif policy_problem(page.policy, also):
+        problems.append(policy_problem(page.policy, also))
     if not page.no_referrer:
         problems.append('no <meta name="referrer" content="no-referrer">')
     return problems
@@ -151,7 +153,7 @@ def watch(site: dict, minimum: float, timeout: float) -> tuple[list[str], dict]:
             continue
         page = Page()
         page.feed(text)
-        problems += [f"{current}: {p}" for p in page_problems(page)]
+        problems += [f"{current}: {p}" for p in page_problems(page, tuple(site.get("connect", ())))]
         queue += [u for u in same_site_pages(current, page.links) if u not in seen]
         for link in page.links:
             if link.startswith(("http://", "https://")) and not check_links.skipped(link, ()) and urlparse(link).hostname != host:
@@ -212,10 +214,14 @@ def main(argv: list[str]) -> int:
         time.sleep(RETRY_PAUSE)
         results[url] = check_links.verdict(canonical(url, repos), args.timeout)
     broken = {u: r for u, r in results.items() if r[0] == "broken"}
+    # A link that only pages made of collected data hold dies on its own, upstream: said, but not a failure.
+    collected = tuple(urljoin(s["url"], path) for s in sites for path in s.get("collected", ()))
+    rotten = {u for u in broken if collected and all(page.startswith(collected) for page in links[u])}
     for url, (_, seen) in broken.items():
-        print(f"broken: {url} ({seen}), on {', '.join(links[url][:3])}" + (" …" if len(links[url]) > 3 else ""))
-    print(f"check_live: {len(sites)} sites, {failed} problems, {len(links)} links out, {len(broken)} broken")
-    return 1 if failed or broken else 0
+        word = "gone upstream" if url in rotten else "broken"
+        print(f"{word}: {url} ({seen}), on {', '.join(links[url][:3])}" + (" …" if len(links[url]) > 3 else ""))
+    print(f"check_live: {len(sites)} sites, {failed} problems, {len(links)} links out, {len(broken) - len(rotten)} broken, {len(rotten)} gone upstream")
+    return 1 if failed or len(broken) > len(rotten) else 0
 
 
 if __name__ == "__main__":
