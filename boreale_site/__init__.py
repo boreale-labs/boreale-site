@@ -798,10 +798,39 @@ class Site:
 
 # ---- The built site.
 
+# IndexNow (indexnow.org): the key every site of Boréale serves at its root, so
+# that Bing and the engines that share it take the addresses the deployment
+# sends them (tools/indexnow.py). Public by design: it only proves that who
+# sends an address can publish on that host.
+INDEXNOW_KEY = "44b35ef5de799ce4d4e78e41b5c2d0c0"
+
+
+def summary(text: str, limit: int = 160) -> str:
+    """`text` as a page's description: whole when it fits in `limit` characters,
+    else its first sentences, else cut between two words with an ellipsis."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    kept = ""
+    for sentence in re.finditer(r".+?(?:[.!?](?=\s|$)|[。！？]|$)", text, re.S):
+        if len(kept) + len(sentence.group()) > limit:
+            break
+        kept += sentence.group()
+    if len(kept.strip()) >= 70:   # shorter says too little of the page
+        return kept.strip()
+    cut = text[:limit - 1]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.(—–-") + "…"
+
+
 def copy_assets(out: Path) -> None:
     """The common assets into <out>/assets/ (the site's own copied there
     already): fonts, marks, the tracker, lang.js, boreale.css and boreale.js.
-    A site that has one of them too stops the build: it lives here."""
+    A site that has one of them too stops the build: it lives here. And, at
+    the site's root, IndexNow's key file."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
     target = out / "assets"
     for source in sorted(p for p in ASSETS.rglob("*") if p.is_file()):
         to = target / source.relative_to(ASSETS)

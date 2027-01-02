@@ -37,5 +37,6 @@
   "sim_home": "Accueil",
   "sim_try": "À essayer en premier",
   "sim_turn": "Tournez votre téléphone : l'écran grandit, les boutons de chaque côté.",
-  "sim_foot": "Une console inventée : rien à installer, et vos réglages restent dans votre navigateur."
+  "sim_foot": "Une console inventée : rien à installer, et vos réglages restent dans votre navigateur.",
+  "changelog_description": "Ce qui change à chaque version de {{name}}, version par version, avec sa date."
 }

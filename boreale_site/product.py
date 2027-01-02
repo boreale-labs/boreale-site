@@ -54,7 +54,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from . import LANGUAGES, OG_LOCALES, UMAMI_GATEWAY, Releases, Site, common_catalogs, copy_assets, folder as lang_dir
-from . import changed, landscape, latest_versions
+from . import changed, landscape, latest_versions, summary
 
 # What these sites' pages run beside their own site.js (copied into assets/ by
 # main(); the other sites of Boréale do not get it).
@@ -766,9 +766,7 @@ class Product:
             for cls, label, i in (("prev", "previous", at - 1), ("next", "next", at + 1)) if 0 <= i < len(names))
         # The page's description: its first paragraph (the one under the title).
         first = re.search(r"<p>(.*?)</p>", body, re.S)
-        description = plain(first.group(1)) if first else ""
-        if len(description) > 180:
-            description = description[:177].rsplit(" ", 1)[0] + "…"
+        description = summary(plain(first.group(1))) if first else ""
         return title, translated, description, body, f"""    <div class="doc">
       <nav class="doc-nav" aria-label="{t('docs_title')}">
 {versions}
@@ -1160,6 +1158,7 @@ class Product:
             self.write(out, f"{base}changelog/index.html",
                        self.page(t, lang, to_root + "../", "changelog/", t("footer_changelog", escape=False),
                                  self.changelog_body(t, lang),
+                                 description=t("changelog_description").replace("{{name}}", self.name),
                                  hero=self.inner_hero(t("footer_changelog", escape=False)),
                                  languages=written["changelog/"]))
             pages += 1
