@@ -144,6 +144,26 @@ since performance is noisy. The workflow `lighthouse.yml` runs it every Monday (
 `only` input): the report is the run's summary and the artifact `lighthouse`, and a failed run is the alert. Node and a Chrome
 are needed (the runner has both); Lighthouse is pinned in the script (`LIGHTHOUSE`).
 
+### Search engines
+
+`site.indexing(language, path, lost=False, languages=None)` writes a page's
+canonical address and `hreflang`, `site.sitemap(paths, languages=None,
+lastmod=None)` the `sitemap.xml`.
+
+A page that a language shows in English (documentation not translated, English
+release notes) is not that language's page: give both the codes that have it in
+their own words, `languages=["en-US", "fr"]` to `indexing()` and
+`{path: codes}` to `sitemap()`. The page stays where it is, its canonical is the
+English one, it gives no `hreflang` and the others and the sitemap leave it out.
+`lang.js` then leaves a visitor on the English page.
+
+`lastmod` is `{path: "YYYY-MM-DD"}` or `{path: {code: date}}`, from the source's
+real date: `boreale_site.changed(root, *paths, rev="HEAD")` reads it from git,
+and gives `None` (no `lastmod`) in a shallow clone, so the workflow checks out
+with `fetch_depth: 0`. Never the build's date.
+
+The app sites (`product.py`) do all of this by themselves.
+
 ### llms.txt
 
 `site.llms(title, summary, descriptions, links=())` writes the site's

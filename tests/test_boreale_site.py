@@ -6,6 +6,7 @@ import re
 import json
 import os
 import sys
+import subprocess
 import tempfile
 import unittest
 from datetime import date
@@ -282,6 +283,49 @@ class Checks(unittest.TestCase):
             # an image that loads later does not count
             (out / "index.html").write_text(PAGE.format(body=body.replace(' loading="lazy"', ""), connect="'self' https://gateway.umami.is"), encoding="utf-8")
             self.assertEqual(len(check.pages(out, site, budget=400 * 1024)[0]), 1)
+
+    def test_untranslated_page(self):
+        site = boreale.Site("atlas")
+        english = f'<link rel="canonical" href="{site.url}docs/">'
+        self.assertEqual(site.indexing("de", "docs/", languages=["en-US", "fr"]), english)
+        french = site.indexing("fr", "docs/", languages=["fr"])   # English is always one
+        self.assertIn(f'<link rel="canonical" href="{site.url}fr/docs/">', french)
+        self.assertEqual(re.findall(r'hreflang="([^"]+)"', french), ["en", "fr", "x-default"])
+
+    def test_sitemap(self):
+        site = boreale.Site("atlas")
+        found = site.sitemap(["", "docs/"], languages={"docs/": ["fr"]},
+                             lastmod={"docs/": {"en-US": "2026-03-01", "fr": "2026-03-02"}})
+        addresses = re.findall(r"<loc>([^<]+)</loc>", found)
+        self.assertEqual(len(addresses), len(boreale.CODES) + 2)
+        self.assertIn(f"{site.url}fr/docs/", addresses)
+        self.assertNotIn(f"{site.url}de/docs/", found)   # neither listed nor an alternate
+        self.assertIn(f"<loc>{site.url}fr/docs/</loc>\n    <lastmod>2026-03-02</lastmod>", found)
+        self.assertEqual(found.count("<lastmod>"), 2)
+        self.assertEqual(site.sitemap([""]).count("<lastmod>"), 0)
+
+    def test_changed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "full"
+            root.mkdir()
+            self.assertIsNone(boreale.changed(root, "a"))   # no repository
+
+            def git(*args, when="2026-03-01T12:00:00Z"):
+                subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.org",
+                                "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                               check=True, capture_output=True,
+                               env={**os.environ, "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when})
+            git("init", "-q")
+            for name, when in (("a", "2026-03-01T12:00:00Z"), ("b", "2026-03-05T12:00:00Z")):
+                (root / name).write_text(name, encoding="utf-8")
+                git("add", name, when=when)
+                git("commit", "-qm", name, when=when)
+            self.assertEqual(boreale.changed(root, "a"), "2026-03-01")
+            self.assertEqual(boreale.changed(root), "2026-03-05")
+            self.assertIsNone(boreale.changed(root, "c"))
+            shallow = Path(d) / "shallow"
+            subprocess.run(["git", "clone", "-q", "--depth", "1", root.as_uri(), str(shallow)], check=True)
+            self.assertIsNone(boreale.changed(shallow, "a"))
 
     def test_llms(self):
         site = boreale.Site("atlas")

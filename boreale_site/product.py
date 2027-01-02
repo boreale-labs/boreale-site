@@ -33,6 +33,10 @@ names, its home page and what only its site has, and calls main():
 - SITE_URL is the site's address, SITE_BASE the path its 404.html starts from,
   SITE_NOINDEX=1 keeps a pull request's preview out of search engines,
   SITE_SCREENSHOTS names the folder of the console's screenshots.
+- A documentation page a language shows in English, and the changelog outside
+  English, has its canonical on the English page and is left out of that
+  language's hreflang and of the sitemap. The sitemap's lastmod comes from
+  git's history (fetch-depth: 0 in the workflow).
 
 Needs Python-Markdown, which nothing else in boreale-site does.
 """
@@ -50,7 +54,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from . import LANGUAGES, OG_LOCALES, UMAMI_GATEWAY, Releases, Site, common_catalogs, copy_assets, folder as lang_dir
-from . import landscape, latest_versions
+from . import changed, landscape, latest_versions
 
 # What these sites' pages run beside their own site.js (copied into assets/ by
 # main(); the other sites of Boréale do not get it).
@@ -534,20 +538,19 @@ class Product:
         return f"{self.name} — {t('tagline', escape=False)}"
 
     def page(self, t, lang, to_root, path, title, body, description=None, body_class="", full_title=None,
-             structured=(), markdown_url=None, indexed=True, hero="", home=False, lost=""):
+             structured=(), markdown_url=None, indexed=True, hero="", home=False, lost="", languages=None):
         """A whole page: `path` is its place under the language's folder ('' or 'docs/x/').
         The header stands on the sky with the `hero` under it: the `home` page's
-        and its scene, else the page's name (boreale-site's landscape)."""
+        and its scene, else the page's name (boreale-site's landscape).
+        `languages`: those that have the page in their own words, all the
+        site's by default (Site.indexing())."""
         code, _, _, html_lang = next(l for l in self.languages if l[0] == lang)
         description = description or t("meta_description")
         head = []
         if indexed:
-            url = self.site.address(lang, path)
-            head.append(f'  <link rel="canonical" href="{url}">')
-            head += [f'  <link rel="alternate" hreflang="{hl}" href="{self.url}{f"{d}/" if d else ""}{path}">'
-                     for _, d, _, hl in self.languages]
-            head.append(f'  <link rel="alternate" hreflang="x-default" href="{self.url}{path}">')
-            head.append(f'  <meta property="og:url" content="{url}">')
+            written = languages if languages is not None else [l[0] for l in self.languages]
+            head.append(textwrap.indent(self.site.indexing(lang, path, languages=written), "  "))
+            head.append(f'  <meta property="og:url" content="{self.site.address(lang, path)}">')
         if markdown_url:
             head.append(f'  <link rel="alternate" type="text/markdown" href="{markdown_url}">')
         if self.noindex or not indexed:
@@ -869,7 +872,8 @@ class Product:
 
     def doc_data(self, t, lang, page_name, title, description, translated):
         home = self.site.address(lang)
-        url = f"{home}docs/{page_name}/"
+        # The page's canonical address: the English one's when it is not translated.
+        url = f"{self.site.address(lang if translated else 'en-US')}docs/{page_name}/"
         content_lang = next(l[3] for l in self.languages if l[0] == (lang if translated else "en-US"))
         return [
             {"@context": "https://schema.org", "@type": "TechArticle", "headline": title, "description": description,
@@ -1010,19 +1014,44 @@ class Product:
 
     # ---- Writing.
 
+    def served_docs(self, page_name, lang):
+        """The version docs/<page>/ shows in `lang`: the latest release's where
+        it has the page in that language (what a console runs), else main's."""
+        return self.released_docs if self.release_serves(page_name, lang) else self.dev_docs
+
+    def translations(self):
+        """{path: the codes of the languages that have the page in their own
+        words}, for the pages some show in English: the documentation not
+        translated, and the changelog, whose notes are English."""
+        written = {"changelog/": ["en-US"]}
+        for name, _ in self.docs:
+            codes = []
+            for lang, *_ in self.languages:
+                self.docset = self.served_docs(name, lang)
+                if self.doc_source(name, lang)[1]:
+                    codes.append(lang)
+            written[f"docs/{name}/"] = codes
+        self.docset = self.dev_docs
+        return written
+
+    def last_changes(self):
+        """{path: when its source last changed, or {code: when}}, from git's
+        history: the sitemap's lastmod."""
+        when = {"": changed(self.root, "site", ".release-please-manifest.json"),
+                # Main's commits since the release are listed there too.
+                "changelog/": changed(self.root, *([] if self.unreleased_notes else ["CHANGELOG.md"]))}
+        for name, _ in self.docs:
+            dates = {}
+            for lang, *_ in self.languages:
+                self.docset = self.served_docs(name, lang)
+                dates[lang] = changed(self.root, self.doc_source(name, lang)[0], rev=self.docset.tag or "HEAD")
+            when[f"docs/{name}/"] = dates
+        self.docset = self.dev_docs
+        return when
+
     def sitemap(self, paths):
-        """Every page in every language, each with its other languages."""
-        entries = []
-        for path in paths:
-            alternates = "".join(
-                f'\n    <xhtml:link rel="alternate" hreflang="{hl}" href="{self.url}{f"{d}/" if d else ""}{path}"/>'
-                for _, d, _, hl in self.languages)
-            alternates += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{self.url}{path}"/>'
-            for _, d, _, _ in self.languages:
-                entries.append(f'  <url>\n    <loc>{self.url}{f"{d}/" if d else ""}{path}</loc>{alternates}\n  </url>')
-        return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-                + "\n".join(entries) + "\n</urlset>\n")
+        """Every page in every language it is written in (Site.sitemap())."""
+        return self.site.sitemap(paths, languages=self.translations(), lastmod=self.last_changes())
 
     def redirect_page(self, to, canonical, html_lang):
         """A page that sends its visitor on at once (GitHub Pages has no
@@ -1084,6 +1113,7 @@ class Product:
         assets = set()
         pages = 0
         md_langs = self.markdown_langs()
+        written = self.translations()
         for lang, folder, _, html_lang in self.languages:
             t = Texts(self, lang, version)
             base = f"{folder}/" if folder else ""
@@ -1096,9 +1126,8 @@ class Product:
             descriptions, texts, index = {}, [], []
             for name, _ in self.docs:
                 doc_root = to_root + "../../"
-                # The site's page: the latest release's where it has it in this
-                # language (what a console runs), else main's.
-                source = self.released_docs if self.release_serves(name, lang) else self.dev_docs
+                # The site's page (served_docs()).
+                source = self.served_docs(name, lang)
                 self.docset = DocSet(source.root, list(self.docs), source.tag, "docs/")
                 title, translated, description, content, body = self.doc_body(t, lang, doc_root, name, assets)
                 if not self.markdown_follows_release:
@@ -1114,7 +1143,8 @@ class Product:
                            self.page(t, lang, doc_root, f"docs/{name}/", shown, body, description=html.escape(description),
                                      hero=self.inner_hero(shown),
                                      structured=self.doc_data(t, lang, name, shown, description, translated),
-                                     markdown_url=f"{self.site.address(md_lang)}docs/{name}.md"))
+                                     markdown_url=f"{self.site.address(md_lang)}docs/{name}.md",
+                                     languages=written[f"docs/{name}/"]))
                 # The Markdown of each page, in the languages it is written in.
                 if text is not None:
                     self.write(out, f"{base}docs/{name}.md", text)
@@ -1130,7 +1160,8 @@ class Product:
             self.write(out, f"{base}changelog/index.html",
                        self.page(t, lang, to_root + "../", "changelog/", t("footer_changelog", escape=False),
                                  self.changelog_body(t, lang),
-                                 hero=self.inner_hero(t("footer_changelog", escape=False))))
+                                 hero=self.inner_hero(t("footer_changelog", escape=False)),
+                                 languages=written["changelog/"]))
             pages += 1
             # Each version at its own address, the one docs/ does not show beside
             # it: main's (docs/dev/) and the latest release's (docs/<tag>/, its
