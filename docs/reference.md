@@ -707,6 +707,31 @@ the browser's name, and the script adds the site's own to the latter.
 The footer's last line has a button not to be counted on that site, and to be
 again: it sets `umami.disabled` in the browser, which the tracker reads.
 
+## IndexNow
+
+Every site serves IndexNow's key at its root: `copy_assets()` writes
+`<key>.txt` in the built folder. `.github/workflows/indexnow.yml`, called after
+the deployment, sends Bing and the engines that share IndexNow the sitemap's
+addresses whose `lastmod` is at most `days` old (3):
+
+```yaml
+  indexnow:
+    needs: deploy
+    permissions: { contents: read }
+    uses: boreale-labs/boreale-site/.github/workflows/indexnow.yml@<sha>
+    with:
+      url: https://guard.boreale.dev/
+```
+
+A page with no date in the sitemap is never sent. A refusal is a warning, not a
+failure: the site is already out. Google does not take part.
+
+## A page's description
+
+`summary(text)` makes a description of at most 160 characters: the text when it
+fits, else its first sentences, else a cut between two words. The app sites use
+it for their documentation pages.
+
 ## Reusable workflow
 
 `.github/workflows/site.yml` is the part of a site's workflow that every site

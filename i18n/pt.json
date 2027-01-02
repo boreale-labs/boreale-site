@@ -37,5 +37,6 @@
   "sim_home": "Início",
   "sim_try": "Para experimentar primeiro",
   "sim_turn": "Rode o telemóvel: o ecrã cresce, com os botões de cada lado.",
-  "sim_foot": "Uma consola inventada: nada para instalar, e o que definir fica no seu navegador."
+  "sim_foot": "Uma consola inventada: nada para instalar, e o que definir fica no seu navegador.",
+  "changelog_description": "O que muda em cada versão do {{name}}, versão a versão, com a data."
 }

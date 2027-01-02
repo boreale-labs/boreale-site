@@ -96,3 +96,13 @@ jobs:
     with:
       build: python3 tools/sample_site.py build
       library: .
+
+  # The IndexNow workflow, sending nothing.
+  indexnow:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/indexnow.yml
+    with:
+      library: .
+      url: https://boreale.dev/
+      dry_run: true

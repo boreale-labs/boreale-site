@@ -1,0 +1,62 @@
+name: indexnow (reusable)
+
+# After a site's deployment: the pages that changed are sent to IndexNow (Bing
+# and the engines that share it), by library/boreale-site's tools/indexnow.py.
+#
+#   jobs:
+#     indexnow:
+#       needs: deploy
+#       permissions: { contents: read }
+#       uses: boreale-labs/boreale-site/.github/workflows/indexnow.yml@<sha>
+#       with:
+#         url: https://guard.boreale.dev/
+#
+# As site.yml, it runs in the caller's repository: the tool is the one of the
+# caller's submodule, which also writes the key file the site serves.
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: "The site's public address."
+        type: string
+        required: true
+      library:
+        description: "Where the caller has boreale-site: the submodule's path, `.` in boreale-site itself."
+        type: string
+        default: library/boreale-site
+      days:
+        description: "A page is sent when its sitemap lastmod is at most this many days old."
+        type: number
+        default: 3
+      dry_run:
+        description: "Say what would be sent, send nothing."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    name: send
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The library
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: test "$LIBRARY" = . || git submodule update --init --depth 1 -- "$LIBRARY"
+      - name: IndexNow
+        env:
+          LIBRARY: ${{ inputs.library }}
+          URL: ${{ inputs.url }}
+          DAYS: ${{ inputs.days }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          # shellcheck disable=SC2086 # empty or one flag
+          python3 "$LIBRARY/tools/indexnow.py" "$URL" --days "$DAYS" $DRY_RUN
