@@ -17,6 +17,7 @@ import json
 import re
 import os
 import shutil
+import subprocess
 import sys
 import urllib.request
 from datetime import date
@@ -130,6 +131,21 @@ def fill(text: str, values: dict) -> str:
         return values[key]
     # Twice: a text may hold a key ({{root}} in a catalog's links).
     return KEY.sub(one, KEY.sub(one, text))
+
+
+def changed(root, *paths, rev: str = "HEAD") -> str:
+    """The day (YYYY-MM-DD) of the last commit of `rev` that touched `paths` of the repository `root` (any, without
+    `paths`): a sitemap's lastmod. None where git cannot tell: no repository, paths it does not know, or a shallow
+    clone, whose oldest commit would pass for every file's (a workflow checks out with fetch-depth: 0)."""
+    def git(*args):
+        try:
+            return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    if git("rev-parse", "--is-shallow-repository") != "false":
+        return None
+    return git("log", "-1", "--format=%cs", rev, "--", *map(str, paths)) or None
 
 
 def attribute(text: str) -> str:
@@ -419,17 +435,28 @@ class Site:
         """A page's address in a language (its home page without a path)."""
         return self.url + folder(language) + path
 
-    def indexing(self, language: str, path: str, lost: bool = False) -> str:
+    def indexing(self, language: str, path: str, lost: bool = False, languages=None) -> str:
         """The page's canonical address and the other languages' for search
         engines; a page that is not there (404.html) is kept out of their
-        index instead."""
+        index instead. `languages`: the codes of those that have the page in
+        their own words (all by default). In another language the page shows
+        the English text: its canonical is the English page's, and it gives no
+        hreflang."""
         if lost:
             return '<meta name="robots" content="noindex">'
+        own = self._written(languages)
+        if language not in own:
+            return f'<link rel="canonical" href="{self.address(CODES[0], path)}">'
         lines = [f'<link rel="canonical" href="{self.address(language, path)}">']
         lines += [f'<link rel="alternate" hreflang="{hl}" href="{self.address(code, path)}">'
-                  for code, _, _, hl in LANGUAGES]
+                  for code, _, _, hl in LANGUAGES if code in own]
         lines.append(f'<link rel="alternate" hreflang="x-default" href="{self.address(CODES[0], path)}">')
         return "\n".join(lines)
+
+    @staticmethod
+    def _written(languages) -> set:
+        """The codes a page is written in: all of them, or those given, English always (the others' canonical)."""
+        return set(CODES) if languages is None else {CODES[0], *languages}
 
     def share_image(self, language: str, alt: str) -> str:
         """The <meta>s of the picture shown for a link to a page of the site, in
@@ -443,15 +470,27 @@ class Site:
             ("property", "og:image:width", width), ("property", "og:image:height", height),
             ("property", "og:image:alt", attribute(alt)), ("name", "twitter:card", "summary_large_image")))
 
-    def sitemap(self, paths) -> str:
-        """sitemap.xml: each page in each language, with every language's."""
+    def sitemap(self, paths, languages: dict = None, lastmod: dict = None) -> str:
+        """sitemap.xml: each page in each language it is written in, with those
+        languages'. `languages`: {path: codes} for the pages some languages
+        show in English (indexing()'s), which are left out in those; a path
+        not in it is in all. `lastmod`: {path: when the page's source last
+        changed (changed()), or {code: when} where each language has its own};
+        a page without a date says none."""
         urls = ""
         for path in paths:
+            own = self._written((languages or {}).get(path))
             alternates = "".join(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{self.address(code, path)}"/>\n'
-                                 for code, _, _, hl in LANGUAGES)
+                                 for code, _, _, hl in LANGUAGES if code in own)
             alternates += f'    <xhtml:link rel="alternate" hreflang="x-default" href="{self.address(CODES[0], path)}"/>\n'
-            urls += "".join(f"  <url>\n    <loc>{self.address(code, path)}</loc>\n{alternates}  </url>\n"
-                            for code in CODES)
+            for code in CODES:
+                if code not in own:
+                    continue
+                when = (lastmod or {}).get(path)
+                if isinstance(when, dict):
+                    when = when.get(code)
+                when = f"    <lastmod>{when}</lastmod>\n" if when else ""
+                urls += f"  <url>\n    <loc>{self.address(code, path)}</loc>\n{when}{alternates}  </url>\n"
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
                 f' xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{urls}</urlset>\n')
 

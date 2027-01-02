@@ -128,6 +128,30 @@ class Build(unittest.TestCase):
         self.assertIn("/pull/2", self.read("changelog/index.html"))
         self.assertEqual(json.loads(self.read("docs/search.json"))[-1]["h"], "1.0.0")
 
+    def test_search_engines(self):
+        """An English page shown in French is not a French page; lastmod is git's."""
+        (self.root / "docs" / "fr").mkdir()
+        (self.root / "docs" / "fr" / "getting-started.md").write_text("# Départ\n\nDe la carte.\n", encoding="utf-8")
+        App.docs = [("getting-started", "guide"), ("themes", "reference")]
+        self.addCleanup(setattr, App, "docs", [("getting-started", "guide")])
+        (self.root / "docs" / "themes.md").write_text("# Themes\n\nColours.\n", encoding="utf-8")
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-03-01T12:00:00Z"}):
+            git(self.root, "commit", "-qm", "docs: first")
+        build(self.root, self.out)
+        url = boreale.Site("playguard").url
+        shown, sitemap = self.read("fr/docs/themes/index.html"), self.read("sitemap.xml")
+        self.assertIn(f'<link rel="canonical" href="{url}docs/themes/">', shown)
+        self.assertNotIn('<link rel="alternate" hreflang=', shown)
+        self.assertNotIn(f"{url}fr/docs/themes/", self.read("docs/themes/index.html").split("<body")[0])
+        self.assertNotIn(f"{url}fr/docs/themes/", sitemap)
+        self.assertIn(f'<link rel="canonical" href="{url}changelog/">', self.read("fr/changelog/index.html"))
+        self.assertNotIn(f"{url}fr/changelog/", sitemap)
+        self.assertIn(f'<link rel="canonical" href="{url}fr/docs/getting-started/">',
+                      self.read("fr/docs/getting-started/index.html"))
+        self.assertIn(f"<loc>{url}fr/docs/getting-started/</loc>\n    <lastmod>2026-03-01</lastmod>", sitemap)
+
     def test_its_own_product_js(self):
         (self.root / "site" / "assets" / "product.js").write_text("", encoding="utf-8")
         with self.assertRaises(SystemExit):
