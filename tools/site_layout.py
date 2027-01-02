@@ -31,7 +31,8 @@ an iPhone and on a desktop (Chromium, the light theme, the pages of --wide):
 not wider than the screen, and none that stays small, its size in pixels.
 Its menus (a button that opens a popover: Boréale's sites, the languages) are
 opened too, on one page of each language, as they are the same on the others:
-inside the screen, their targets, axe. The scene is seen moving on the home page, on an iPhone and
+inside the screen, their targets, axe. What a page only draws near the screen
+(content-visibility: auto) is drawn whole for axe. The scene is seen moving on the home page, on an iPhone and
 on a desktop, in each browser; every other check asks for less motion.
 
 Usage:
@@ -116,6 +117,9 @@ SCREENS = [("iPhone", 402, 874, True), ("small phone", 320, 640, True), ("phone 
 # A visitor's own text size, 200% of the browser's, and the least a text is then: 14px, the smallest there is, has grown well over it.
 LARGE = 32
 LARGE_LEAST = 18
+# A page may leave what is far from the screen undrawn (content-visibility: auto); axe reads what is drawn, and finds
+# false faults in the rest (targets with no room, colours with no background): it is drawn whole before axe reads it.
+DRAWN = "* { content-visibility: visible !important; }"
 FOLDERS = [d for _, d, _, _ in LANGUAGES if d]
 # Images and videos not loaded: their boxes are in the pages.
 MEDIA = "**/*.{png,webp,jpg,jpeg,gif,mp4,webm}"
@@ -413,6 +417,7 @@ async def accessible(browser, base, theme, paths, menus, failures):
 
     async def visit(page, path):
         await page.goto(base + path, wait_until=OPTIONS.wait)
+        await page.add_style_tag(content=DRAWN)
         await page.add_script_tag(content=source)
         where = f"/{path}{' (dark)' if theme == 'dark' else ''}"
         found[path] = await axe(page, where)
